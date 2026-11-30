@@ -34,41 +34,41 @@
             <tr class="success" style="background-color: #90EE90;border:1px solid DimGray">
                 <td class="td-minwidth">(=) Faturamento Bruto</td>
 
-                    <td class="text-align-center Bold">84851,50</td>
+                    <td class="text-align-center Bold">100750,90</td>
                     <td class="text-align-center Bold">100%</td>
 
-                <td class="text-align-center Bold">84851,50</td>
+                <td class="text-align-center Bold">100750,90</td>
                 <td class="text-align-center Bold">100%</td>
             </tr>
             <tr style="background-color: #E0FFFF;border:1px solid DimGray">
                 <td class="td-minwidth">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Locacoes</td>
 
                     <td class="text-align-center">72901,50</td>
-                    <td class="text-align-center">85,9</td>
+                    <td class="text-align-center">72,4</td>
 
                 <td class="text-align-center Bold">72901,50</td>
-                <td class="text-align-center Bold">85,9</td>
+                <td class="text-align-center Bold">72,4</td>
             </tr>
 
             <tr style="background-color: #E0FFFF;border:1px solid DimGray">
                 <td class="td-minwidth">&nbsp;&nbsp;&nbsp;&nbsp;Vendas</td>
 
-                    <td class="text-align-center">11950,00</td>
-                    <td class="text-align-center">14,1</td>
+                    <td class="text-align-center">27849,40</td>
+                    <td class="text-align-center">27,6</td>
 
-                <td class="text-align-center Bold">11950,00</td>
-                <td class="text-align-center Bold">14,1</td>
+                <td class="text-align-center Bold">27849,40</td>
+                <td class="text-align-center Bold">27,6</td>
             </tr>
 
             <tr class="danger" style="background-color: #FA8072;border:1px solid DimGray">
                 <td class="td-minwidth">(-) Despesas</td>
 
                     <td class="text-align-center">111059,13</td>
-                    <td class="text-align-center">130,89</td>
+                    <td class="text-align-center">110,23</td>
 
 
                 <td class="text-align-center Bold">111059,13</td>
-                <td class="text-align-center Bold">130,89</td>
+                <td class="text-align-center Bold">110,23</td>
 
             </tr>
 
@@ -76,45 +76,45 @@
                 <tr class="warning" style="background-color: #FFDEAD;border:1px solid DimGray">
                     <td class="td-minwidth">Administrativo</td>
                         <td class="text-align-center">23268,91</td>
-                        <td class="text-align-center">27,4</td>
+                        <td class="text-align-center">23,1</td>
                     <td class="text-align-center">23268,91</td>
-                    <td class="text-align-center">27,4</td>
+                    <td class="text-align-center">23,1</td>
 
                 </tr>
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Aluguel</td>
                             <td class="text-align-center">6054,64</td>
-                            <td class="text-align-center">7,1</td>
+                            <td class="text-align-center">6,0</td>
                         <td class="text-align-center">6054,64</td>
-                        <td class="text-align-center">7,1</td>
+                        <td class="text-align-center">6,0</td>
                     </tr>
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Cart&#xE3;o de Cr&#xE9;dito</td>
                             <td class="text-align-center">2802,31</td>
-                            <td class="text-align-center">3,3</td>
+                            <td class="text-align-center">2,8</td>
                         <td class="text-align-center">2802,31</td>
-                        <td class="text-align-center">3,3</td>
+                        <td class="text-align-center">2,8</td>
                     </tr>
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Empr&#xE9;stimo</td>
                             <td class="text-align-center">6726,94</td>
-                            <td class="text-align-center">7,9</td>
+                            <td class="text-align-center">6,7</td>
                         <td class="text-align-center">6726,94</td>
-                        <td class="text-align-center">7,9</td>
+                        <td class="text-align-center">6,7</td>
                     </tr>
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Gastos gerais</td>
                             <td class="text-align-center">1670,43</td>
-                            <td class="text-align-center">2,0</td>
+                            <td class="text-align-center">1,7</td>
                         <td class="text-align-center">1670,43</td>
-                        <td class="text-align-center">2,0</td>
+                        <td class="text-align-center">1,7</td>
                     </tr>
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Impostos</td>
                             <td class="text-align-center">1585,86</td>
-                            <td class="text-align-center">1,9</td>
+                            <td class="text-align-center">1,6</td>
                         <td class="text-align-center">1585,86</td>
-                        <td class="text-align-center">1,9</td>
+                        <td class="text-align-center">1,6</td>
                     </tr>
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Juros banc&#xE1;rios</td>
@@ -126,16 +126,16 @@
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Luz</td>
                             <td class="text-align-center">1001,61</td>
-                            <td class="text-align-center">1,2</td>
+                            <td class="text-align-center">1,0</td>
                         <td class="text-align-center">1001,61</td>
-                        <td class="text-align-center">1,2</td>
+                        <td class="text-align-center">1,0</td>
                     </tr>
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Materiais de consumo (limpeza, higiene e etc...)</td>
                             <td class="text-align-center">1059,19</td>
-                            <td class="text-align-center">1,2</td>
+                            <td class="text-align-center">1,1</td>
                         <td class="text-align-center">1059,19</td>
-                        <td class="text-align-center">1,2</td>
+                        <td class="text-align-center">1,1</td>
                     </tr>
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Papelaria</td>
@@ -154,9 +154,9 @@
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Sistema Webloca&#xE7;&#xE3;o</td>
                             <td class="text-align-center">250,00</td>
-                            <td class="text-align-center">0,3</td>
+                            <td class="text-align-center">0,2</td>
                         <td class="text-align-center">250,00</td>
-                        <td class="text-align-center">0,3</td>
+                        <td class="text-align-center">0,2</td>
                     </tr>
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Tarifa banc&#xE1;ria</td>
@@ -168,89 +168,89 @@
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Tarifa Pix</td>
                             <td class="text-align-center">244,15</td>
-                            <td class="text-align-center">0,3</td>
+                            <td class="text-align-center">0,2</td>
                         <td class="text-align-center">244,15</td>
-                        <td class="text-align-center">0,3</td>
+                        <td class="text-align-center">0,2</td>
                     </tr>
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Telefone e internet</td>
                             <td class="text-align-center">859,67</td>
-                            <td class="text-align-center">1,0</td>
+                            <td class="text-align-center">0,9</td>
                         <td class="text-align-center">859,67</td>
-                        <td class="text-align-center">1,0</td>
+                        <td class="text-align-center">0,9</td>
                     </tr>
                 <tr class="warning" style="background-color: #FFDEAD;border:1px solid DimGray">
                     <td class="td-minwidth">Infraestrutura</td>
                         <td class="text-align-center">8857,80</td>
-                        <td class="text-align-center">10,4</td>
+                        <td class="text-align-center">8,8</td>
                     <td class="text-align-center">8857,80</td>
-                    <td class="text-align-center">10,4</td>
+                    <td class="text-align-center">8,8</td>
 
                 </tr>
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Obras e instala&#xE7;&#xF5;es el&#xE9;tricas</td>
                             <td class="text-align-center">8857,80</td>
-                            <td class="text-align-center">10,4</td>
+                            <td class="text-align-center">8,8</td>
                         <td class="text-align-center">8857,80</td>
-                        <td class="text-align-center">10,4</td>
+                        <td class="text-align-center">8,8</td>
                     </tr>
                 <tr class="warning" style="background-color: #FFDEAD;border:1px solid DimGray">
                     <td class="td-minwidth">Log&#xED;stica</td>
                         <td class="text-align-center">5188,74</td>
-                        <td class="text-align-center">6,1</td>
+                        <td class="text-align-center">5,2</td>
                     <td class="text-align-center">5188,74</td>
-                    <td class="text-align-center">6,1</td>
+                    <td class="text-align-center">5,2</td>
 
                 </tr>
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Combust&#xED;vel </td>
                             <td class="text-align-center">1873,77</td>
-                            <td class="text-align-center">2,2</td>
+                            <td class="text-align-center">1,9</td>
                         <td class="text-align-center">1873,77</td>
-                        <td class="text-align-center">2,2</td>
+                        <td class="text-align-center">1,9</td>
                     </tr>
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Mototaxi</td>
                             <td class="text-align-center">133,96</td>
-                            <td class="text-align-center">0,2</td>
+                            <td class="text-align-center">0,1</td>
                         <td class="text-align-center">133,96</td>
-                        <td class="text-align-center">0,2</td>
+                        <td class="text-align-center">0,1</td>
                     </tr>
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Transporte GRI - VIX -VIX - GRI</td>
                             <td class="text-align-center">3030,03</td>
-                            <td class="text-align-center">3,6</td>
+                            <td class="text-align-center">3,0</td>
                         <td class="text-align-center">3030,03</td>
-                        <td class="text-align-center">3,6</td>
+                        <td class="text-align-center">3,0</td>
                     </tr>
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Uber para colaboradoras </td>
                             <td class="text-align-center">150,98</td>
-                            <td class="text-align-center">0,2</td>
+                            <td class="text-align-center">0,1</td>
                         <td class="text-align-center">150,98</td>
-                        <td class="text-align-center">0,2</td>
+                        <td class="text-align-center">0,1</td>
                     </tr>
                 <tr class="warning" style="background-color: #FFDEAD;border:1px solid DimGray">
                     <td class="td-minwidth">Operacional</td>
                         <td class="text-align-center">489,75</td>
-                        <td class="text-align-center">0,6</td>
+                        <td class="text-align-center">0,5</td>
                     <td class="text-align-center">489,75</td>
-                    <td class="text-align-center">0,6</td>
+                    <td class="text-align-center">0,5</td>
 
                 </tr>
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Bazar - (logistica, aviamentos, papelaria e etc)</td>
                             <td class="text-align-center">489,75</td>
-                            <td class="text-align-center">0,6</td>
+                            <td class="text-align-center">0,5</td>
                         <td class="text-align-center">489,75</td>
-                        <td class="text-align-center">0,6</td>
+                        <td class="text-align-center">0,5</td>
                     </tr>
                 <tr class="warning" style="background-color: #FFDEAD;border:1px solid DimGray">
                     <td class="td-minwidth">Produ&#xE7;&#xE3;o</td>
                         <td class="text-align-center">5759,64</td>
-                        <td class="text-align-center">6,8</td>
+                        <td class="text-align-center">5,7</td>
                     <td class="text-align-center">5759,64</td>
-                    <td class="text-align-center">6,8</td>
+                    <td class="text-align-center">5,7</td>
 
                 </tr>
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
@@ -263,106 +263,106 @@
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Aviamentos </td>
                             <td class="text-align-center">1214,69</td>
-                            <td class="text-align-center">1,4</td>
+                            <td class="text-align-center">1,2</td>
                         <td class="text-align-center">1214,69</td>
-                        <td class="text-align-center">1,4</td>
+                        <td class="text-align-center">1,2</td>
                     </tr>
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Tecido para confec&#xE7;&#xE3;o de vestido</td>
                             <td class="text-align-center">4338,15</td>
-                            <td class="text-align-center">5,1</td>
+                            <td class="text-align-center">4,3</td>
                         <td class="text-align-center">4338,15</td>
-                        <td class="text-align-center">5,1</td>
+                        <td class="text-align-center">4,3</td>
                     </tr>
                 <tr class="warning" style="background-color: #FFDEAD;border:1px solid DimGray">
                     <td class="td-minwidth">RH</td>
                         <td class="text-align-center">57850,41</td>
-                        <td class="text-align-center">68,2</td>
+                        <td class="text-align-center">57,4</td>
                     <td class="text-align-center">57850,41</td>
-                    <td class="text-align-center">68,2</td>
+                    <td class="text-align-center">57,4</td>
 
                 </tr>
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">13&#xBA;,f&#xE9;rias, recis&#xF5;es</td>
                             <td class="text-align-center">15329,19</td>
-                            <td class="text-align-center">18,1</td>
+                            <td class="text-align-center">15,2</td>
                         <td class="text-align-center">15329,19</td>
-                        <td class="text-align-center">18,1</td>
+                        <td class="text-align-center">15,2</td>
                     </tr>
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Adiantametos - Vales</td>
                             <td class="text-align-center">3250,00</td>
-                            <td class="text-align-center">3,8</td>
+                            <td class="text-align-center">3,2</td>
                         <td class="text-align-center">3250,00</td>
-                        <td class="text-align-center">3,8</td>
+                        <td class="text-align-center">3,2</td>
                     </tr>
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Alimenta&#xE7;&#xE3;o na produ&#xE7;&#xE3;o (caf&#xE9;, lanches, &#xE1;gua, etc)</td>
                             <td class="text-align-center">1602,42</td>
-                            <td class="text-align-center">1,9</td>
+                            <td class="text-align-center">1,6</td>
                         <td class="text-align-center">1602,42</td>
-                        <td class="text-align-center">1,9</td>
+                        <td class="text-align-center">1,6</td>
                     </tr>
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Folha de pagamento</td>
                             <td class="text-align-center">25148,77</td>
-                            <td class="text-align-center">29,6</td>
+                            <td class="text-align-center">25,0</td>
                         <td class="text-align-center">25148,77</td>
-                        <td class="text-align-center">29,6</td>
+                        <td class="text-align-center">25,0</td>
                     </tr>
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Prestadores de servi&#xE7;os</td>
                             <td class="text-align-center">3406,00</td>
-                            <td class="text-align-center">4,0</td>
+                            <td class="text-align-center">3,4</td>
                         <td class="text-align-center">3406,00</td>
-                        <td class="text-align-center">4,0</td>
+                        <td class="text-align-center">3,4</td>
                     </tr>
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Tributos</td>
                             <td class="text-align-center">8509,33</td>
-                            <td class="text-align-center">10,0</td>
+                            <td class="text-align-center">8,4</td>
                         <td class="text-align-center">8509,33</td>
-                        <td class="text-align-center">10,0</td>
+                        <td class="text-align-center">8,4</td>
                     </tr>
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Vale transporte</td>
                             <td class="text-align-center">604,70</td>
-                            <td class="text-align-center">0,7</td>
+                            <td class="text-align-center">0,6</td>
                         <td class="text-align-center">604,70</td>
-                        <td class="text-align-center">0,7</td>
+                        <td class="text-align-center">0,6</td>
                     </tr>
                 <tr class="warning" style="background-color: #FFDEAD;border:1px solid DimGray">
                     <td class="td-minwidth">S&#xF3;cios </td>
                         <td class="text-align-center">9643,88</td>
-                        <td class="text-align-center">11,4</td>
+                        <td class="text-align-center">9,6</td>
                     <td class="text-align-center">9643,88</td>
-                    <td class="text-align-center">11,4</td>
+                    <td class="text-align-center">9,6</td>
 
                 </tr>
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Retirada Amanda</td>
                             <td class="text-align-center">3150,00</td>
-                            <td class="text-align-center">3,7</td>
+                            <td class="text-align-center">3,1</td>
                         <td class="text-align-center">3150,00</td>
-                        <td class="text-align-center">3,7</td>
+                        <td class="text-align-center">3,1</td>
                     </tr>
                     <tr style="background-color: #FFFAFA;border:1px solid DimGray">
                         <td class="td-minwidth">Retirada Raphael</td>
                             <td class="text-align-center">6493,88</td>
-                            <td class="text-align-center">7,7</td>
+                            <td class="text-align-center">6,4</td>
                         <td class="text-align-center">6493,88</td>
-                        <td class="text-align-center">7,7</td>
+                        <td class="text-align-center">6,4</td>
                     </tr>
 
 
             <tr>
                 <td class="success td-minwidth" style="background-color: #90EE90;border:1px solid DimGray">(=) Resultado Operacional</td>
 
-                        <td class="text-align-center Bold danger" style="background-color: #FA8072;border:1px solid DimGray">-26207,63</td>
-                        <td class="text-align-center Bold danger" style="background-color: #FA8072;border:1px solid DimGray">-30,9</td>
+                        <td class="text-align-center Bold danger" style="background-color: #FA8072;border:1px solid DimGray">-10308,23</td>
+                        <td class="text-align-center Bold danger" style="background-color: #FA8072;border:1px solid DimGray">-10,2</td>
 
-                    <td class="text-align-center danger" style="background-color: #FA8072;border:1px solid DimGray">-26207,63</td>
-                    <td class="text-align-center danger" style="background-color: #FA8072;border:1px solid DimGray">-30,9</td>
+                    <td class="text-align-center danger" style="background-color: #FA8072;border:1px solid DimGray">-10308,23</td>
+                    <td class="text-align-center danger" style="background-color: #FA8072;border:1px solid DimGray">-10,2</td>
 
 
 
