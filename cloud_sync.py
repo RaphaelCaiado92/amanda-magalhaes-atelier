@@ -92,10 +92,10 @@ def coletar_arquivos_para_nuvem():
             with open(arq, "rb") as f:
                 arquivos.append((arq, f.read()))
 
-    # Logos web otimizados (web_logo amanda-*.png)
+    # Logos web otimizados (web_logo amanda-*.png e app_icon_atelier.png)
     if os.path.isdir("assets_marca"):
         for f_logo in sorted(os.listdir("assets_marca")):
-            if f_logo.startswith("web_") and f_logo.endswith(".png"):
+            if (f_logo.startswith("web_") or f_logo == "app_icon_atelier.png") and f_logo.endswith(".png"):
                 c_full = os.path.join("assets_marca", f_logo)
                 if os.path.isfile(c_full):
                     with open(c_full, "rb") as f:

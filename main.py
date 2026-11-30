@@ -1,3 +1,4 @@
+import os
 import sys
 import asyncio
 import streamlit as st
@@ -34,9 +35,13 @@ MAPA_MODULO_PERMISSAO = {
 
 
 def main():
-    # Configuração da Página (initial_sidebar_state="auto" recolhe automaticamente no celular e expande no PC)
+    # Ícone oficial do Amanda Magalhães Atelier para a aba do navegador e para a tela inicial do celular (iPhone/Android)
+    caminho_icone_app = "assets_marca/app_icon_atelier.png"
+    icone_pagina = caminho_icone_app if os.path.exists(caminho_icone_app) else "atelier_icone.ico"
+
     st.set_page_config(
-        page_title="Gestão Financeira | Amanda Magalhães Atelier",
+        page_title="Amanda Magalhães Atelier",
+        page_icon=icone_pagina,
         layout="wide",
         initial_sidebar_state="auto"
     )

@@ -1260,5 +1260,194 @@
     "Nome no Sistema": "Marcelly Amaral Lima",
     "Categoria": "Prestadores de serviços",
     "Editado_Manualmente": true
+  },
+  "V2|27/11/2026|57.80|6b09c82b-d11b-4cc2-9a99-5034a5527aaa|COMPRA NO DEBITO - ELETRONIC": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Compra No Débito - Eletronic",
+    "Categoria": "Obras e instalações elétricas",
+    "Editado_Manualmente": true
+  },
+  "V2|24/11/2026|13.80|6b058cdc-0690-4010-a9e2-1caa4a0dd8db|COMPRA NO DEBITO - CENTER PANOS GUARAPAR": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Compra No Débito - Center Panos Guarapari",
+    "Categoria": "Tecido para confecção de vestido",
+    "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|56.90|6b0d71a9-a5d7-4d30-9e9d-63f8ff16e15b|COMPRA NO DEBITO - COMPLETA": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Compra No Débito - Completa",
+    "Categoria": "Materiais de consumo (limpeza, higiene e etc...)",
+    "Editado_Manualmente": true
+  },
+  "V2|17/11/2026|16.98|6afcd15e-4023-41ef-952f-6775fbda5d32|TRANSFERENCIA ENVIADA PELO PIX - UBER DO": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "uber",
+    "Categoria": "Uber para colaboradoras",
+    "Editado_Manualmente": true
+  },
+  "V2|19/11/2026|15.94|6aff55cb-6705-4cca-bdc1-79c2b436edf9|TRANSFERENCIA ENVIADA PELO PIX - UBER DO": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "uber",
+    "Categoria": "Uber para colaboradoras",
+    "Editado_Manualmente": true
+  },
+  "V2|26/11/2026|5.00|6b081ac1-32fb-4b0d-b4c8-ba2b9d23d2b1|TRANSFERENCIA ENVIADA PELO PIX - JEAN CO": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Jean Costa Da Silva - •••.149.997-•",
+    "Categoria": "Retirada Raphael",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|119.75|6b06ddb8-f10d-419e-8f6d-d98ad925fcbe|COMPRA NO DEBITO - COLIBRI GUARAPARI": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Compra No Débito - Colibri Guarapar",
+    "Categoria": "Bazar - (logistica, aviamentos, papelaria e etc)",
+    "Editado_Manualmente": true
+  },
+  "V2|27/11/2026|22.00|6b099aa1-fbc8-4958-a03c-bd68dc3b7d4b|COMPRA NO DEBITO - PTY*CLEAR PERFECT MUQ": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Compra No Débito - Pty*Clear Perfec",
+    "Categoria": "Recepção (biscoito, café e etc)",
+    "Editado_Manualmente": true
+  },
+  "V2|18/11/2026|40.00|6afdaa53-374e-41ae-9cf7-e4fc44de9f9c|COMPRA NO DEBITO - ARMARINHO FIO FORTE": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Armarinho fio forte",
+    "Categoria": "Aviamentos",
+    "Editado_Manualmente": true
+  },
+  "V2|18/11/2026|29.97|6afdae6d-7226-4650-82d3-5aec6f9d4c20|COMPRA NO DEBITO - VAREJAO DOS TECIDOS": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "varejao dos tecidos",
+    "Categoria": "Tecido para confecção de vestido",
+    "Editado_Manualmente": true
+  },
+  "V2|18/11/2026|93.23|6afdb0cb-a21e-4481-ba36-8b6b4677a0b4|COMPRA NO DEBITO - EXTRABOM  MUQUICABA": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Material variado",
+    "Categoria": "Materiais de consumo (limpeza, higiene e etc...)",
+    "Editado_Manualmente": true
+  },
+  "V2|19/11/2026|13.62|6afee5d5-ed70-4079-b5ee-34c7fd282e7f|COMPRA NO DEBITO - MP *PANIFICADORAR": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Padaria",
+    "Categoria": "Alimentação na produção (café, lanches, água, etc)",
+    "Editado_Manualmente": true
+  },
+  "V2|19/11/2026|31.60|6aff0b9a-ffe7-4941-8192-0b4f73978f9c|COMPRA NO DEBITO - MEGA COMERCIO": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Agulhas e afins",
+    "Categoria": "Aviamentos",
+    "Editado_Manualmente": true
+  },
+  "V2|23/11/2026|23.37|6b042aed-eff6-4855-a7ed-607cfe911142|COMPRA NO DEBITO - MP *PANIFICADORAR": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Padaria",
+    "Categoria": "Alimentação na produção (café, lanches, água, etc)",
+    "Editado_Manualmente": true
+  },
+  "V2|23/11/2026|44.95|6b047a3b-3bf9-41cc-9f43-4f4913de0add|COMPRA NO DEBITO - VAREJAO DOS TECIDOS": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "varejao dos tecidos",
+    "Categoria": "Tecido para confecção de vestido",
+    "Editado_Manualmente": true
+  },
+  "V2|23/11/2026|17.99|6b047e26-41d7-4f72-8ef8-ccd8edb81f1c|COMPRA NO DEBITO - EXTRABOM  MUQUICABA": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Material variado",
+    "Categoria": "Materiais de consumo (limpeza, higiene e etc...)",
+    "Editado_Manualmente": true
+  },
+  "V2|23/11/2026|9.00|6b047f52-cdbc-4b61-bf49-c28ac41c7fee|COMPRA NO DEBITO - PTY*CLEAR PERFECT MUQ": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Compra No Débito - Pty*Clear Perfec",
+    "Categoria": "Materiais de consumo (limpeza, higiene e etc...)",
+    "Editado_Manualmente": true
+  },
+  "V2|24/11/2026|20.91|6b057dd6-f9ac-4372-9e08-d297cfbeb347|COMPRA NO DEBITO - PANIFICADORA REPUBLIC": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Padaria",
+    "Categoria": "Alimentação na produção (café, lanches, água, etc)",
+    "Editado_Manualmente": true
+  },
+  "V2|24/11/2026|28.00|6b058a4e-5e89-44e8-83f6-3e92d7911a92|COMPRA NO DEBITO - PAPELARIA MIL FOLHAS": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Papelaria",
+    "Categoria": "Papelaria",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|130.50|6b06e3f4-35f5-4ec9-ac21-ff5f15a51c12|COMPRA NO DEBITO - PTY*CLEAR PERFECT MUQ": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Compra No Débito - Pty*Clear Perfec",
+    "Categoria": "Materiais de consumo (limpeza, higiene e etc...)",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|29.98|6b072d6e-fcb8-4327-ae6c-cc999444bf1a|COMPRA NO DEBITO - PANIFICADORA REPUBLIC": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Padaria",
+    "Categoria": "Alimentação na produção (café, lanches, água, etc)",
+    "Editado_Manualmente": true
+  },
+  "V2|27/11/2026|39.29|6b0963f8-0f3e-4e5a-b90a-81ae110b6d0a|COMPRA NO DEBITO - MP *PANIFICADORAR": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Padaria",
+    "Categoria": "Alimentação na produção (café, lanches, água, etc)",
+    "Editado_Manualmente": true
+  },
+  "V2|27/11/2026|123.54|6b099819-c4fa-4b57-b996-4bfbe84242b7|COMPRA NO DEBITO - EXTRABOM  MUQUICABA": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Material variado",
+    "Categoria": "Materiais de consumo (limpeza, higiene e etc...)",
+    "Editado_Manualmente": true
+  },
+  "V2|27/11/2026|9.00|6b099ad0-da08-4fe1-8a82-e690632518a6|COMPRA NO DEBITO - PTY*CLEAR PERFECT MUQ": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Compra No Débito - Pty*Clear Perfec",
+    "Categoria": "Materiais de consumo (limpeza, higiene e etc...)",
+    "Editado_Manualmente": true
+  },
+  "V2|27/11/2026|15.00|6b09c8e9-b5a9-4710-8025-284e5c3e9cff|COMPRA NO DEBITO - PAPELARIA PRISMA LTDA": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Papelaria",
+    "Categoria": "Papelaria",
+    "Editado_Manualmente": true
+  },
+  "V2|27/11/2026|15.99|6b09ce0e-04dc-4983-8144-049b39b28d24|COMPRA NO DEBITO - DROGARIAS PACHECO": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Compra No Débito - Drogarias Pachec",
+    "Categoria": "Gastos gerais",
+    "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|20.87|6b0d53dc-c56a-4506-b68d-70f7702fa278|COMPRA NO DEBITO - PANIFICADORA REPUBLIC": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Padaria",
+    "Categoria": "Alimentação na produção (café, lanches, água, etc)",
+    "Editado_Manualmente": true
   }
 }

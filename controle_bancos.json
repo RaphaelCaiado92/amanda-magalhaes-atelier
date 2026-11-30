@@ -18,12 +18,12 @@
     "atualizado_em": "25/11/2026 11:10"
   },
   "Nubank": {
-    "ultima_data_iso": "2026-11-17",
-    "ultima_data_br": "17/11/2026",
-    "periodo_ofx": "11/11/2026 até 17/11/2026",
+    "ultima_data_iso": "2026-11-30",
+    "ultima_data_br": "30/11/2026",
+    "periodo_ofx": "17/11/2026 até 30/11/2026",
     "conta": "909162728-8",
-    "nome_arquivo": "6980b7ea-8c29-4646-8766-916b7cb9409b-2026-11-11-2026-11-17.ofx",
-    "status_conciliacao": "Extrato OFX Carregado",
-    "atualizado_em": "17/11/2026 16:51"
+    "nome_arquivo": "6980b7ea-8c29-4646-8766-916b7cb9409b-2026-11-17-2026-11-30.ofx",
+    "status_conciliacao": "Lançado no Web Locação (27 itens)",
+    "atualizado_em": "30/11/2026 16:34"
   }
 }

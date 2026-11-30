@@ -1,14 +1,18 @@
 import os
 import json
 import time
+import hmac
+import base64
 import hashlib
 import secrets
 import streamlit as st
+import streamlit.components.v1 as components
 
 from config import ARQUIVO_USUARIOS_AUTH, obter_data_uri_logo
 
 EMAIL_ADM_MAXIMO = "raphaelfcaiado@gmail.com"
 SENHA_INICIAL_PADRAO = "Senha123!"
+CHAVE_STORAGE_TOKEN = "atelier_amanda_auth_token_v1"
 
 # Catálogo oficial de funções liberáveis pelo Administrador Máximo (Raphael Caiado)
 CATALOGO_PERMISSOES = {
@@ -236,19 +240,157 @@ def alterar_senha_socio(email_socio, senha_atual, nova_senha, confirmar_nova_sen
     return True, "Senha atualizada com sucesso."
 
 
-def obter_usuario_logado():
-    """Retorna o dicionário atualizado do sócio autenticado na sessão atual (ou None)."""
-    em_logado = st.session_state.get("auth_email_logado", "")
-    if not em_logado:
+def _gerar_token_lembrar(u_obj):
+    """
+    Gera um token assinado criptograficamente (HMAC-SHA256) vinculado ao e-mail e ao hash atual da senha do sócio.
+    Se o sócio trocar a senha ou for desativado pelo Administrador Máximo, o token antigo deixa de valer automaticamente.
+    """
+    email_norm = str(u_obj.get("email", "")).strip().lower()
+    pw_hash = str(u_obj.get("password_hash", ""))
+    salt = str(u_obj.get("salt", ""))
+    segredo = f"ATELIER_REMEMBER_V1|{salt}|{pw_hash}".encode("utf-8")
+    assinatura = hmac.new(segredo, email_norm.encode("utf-8"), hashlib.sha256).hexdigest()[:28]
+    raw_token = f"{email_norm}|{assinatura}"
+    return base64.urlsafe_b64encode(raw_token.encode("utf-8")).decode("ascii").rstrip("=")
+
+
+def _validar_token_lembrar(token_str):
+    """
+    Valida um token 'Lembrar de mim' e retorna o dicionário do sócio caso o token seja autêntico e ativo.
+    """
+    if not token_str or not isinstance(token_str, str):
         return None
+    try:
+        pad = "=" * ((4 - len(token_str) % 4) % 4)
+        dec = base64.urlsafe_b64decode((token_str + pad).encode("ascii")).decode("utf-8")
+        if "|" not in dec:
+            return None
+        email_norm, assinatura_rec = dec.split("|", 1)
+        email_norm = email_norm.strip().lower()
+    except Exception:
+        return None
+
     dados = carregar_usuarios_seguranca()
-    u = dados.get("usuarios", {}).get(em_logado.lower())
+    u = dados.get("usuarios", {}).get(email_norm)
     if not u:
         return None
-    if not u.get("ativo", True) and em_logado.lower() != EMAIL_ADM_MAXIMO:
-        st.session_state.pop("auth_email_logado", None)
+    if not u.get("ativo", True) and email_norm != EMAIL_ADM_MAXIMO:
         return None
-    return u
+
+    esperado = _gerar_token_lembrar(u)
+    if secrets.compare_digest(token_str.strip(), esperado):
+        return u
+    return None
+
+
+def _injetar_script_persistencia_navegador(acao="restaurar", token_valor=""):
+    """
+    Sincroniza o token 'Lembrar de mim' entre o localStorage do navegador (celular/PC) e a URL (?remember=...),
+    permitindo login automático mesmo se o usuário fechar a aba, reiniciar o celular ou abrir pelo ícone da tela inicial.
+    """
+    icone_uri = obter_data_uri_logo(tema="claro", variante="icone_app")
+    token_safe = json.dumps(str(token_valor or ""))
+    acao_safe = json.dumps(str(acao or "restaurar"))
+
+    components.html(
+        f"""
+        <script>
+        (function() {{
+            const KEY = "{CHAVE_STORAGE_TOKEN}";
+            const acao = {acao_safe};
+            const token = {token_safe};
+            const iconUri = "{icone_uri}";
+
+            try {{
+                const doc = window.parent.document;
+                if (doc && iconUri) {{
+                    // Aplica o ícone oficial do Amanda Magalhães Atelier para iOS (apple-touch-icon) e Android/Favicon
+                    ['apple-touch-icon', 'apple-touch-icon-precomposed', 'icon', 'shortcut icon'].forEach(rel => {{
+                        let el = doc.querySelector(`link[rel="${{rel}}"]`);
+                        if (!el) {{
+                            el = doc.createElement('link');
+                            el.rel = rel;
+                            doc.head.appendChild(el);
+                        }}
+                        el.href = iconUri;
+                    }});
+                }}
+            }} catch (e) {{}}
+
+            try {{
+                const storage = window.parent.localStorage || window.localStorage;
+                if (acao === "salvar" && token) {{
+                    storage.setItem(KEY, token);
+                }} else if (acao === "limpar") {{
+                    storage.removeItem(KEY);
+                }} else if (acao === "restaurar") {{
+                    const salvo = storage.getItem(KEY);
+                    if (salvo) {{
+                        const url = new URL(window.parent.location.href);
+                        if (url.searchParams.get("remember") !== salvo) {{
+                            url.searchParams.set("remember", salvo);
+                            window.parent.location.replace(url.toString());
+                        }}
+                    }}
+                }}
+            }} catch (e) {{}}
+        }})();
+        </script>
+        """,
+        height=0,
+        width=0
+    )
+
+
+def obter_usuario_logado():
+    """
+    Retorna o dicionário atualizado do sócio autenticado:
+    1. Verifica a sessão ativa (`st.session_state["auth_email_logado"]`);
+    2. Se a sessão for nova (ex: abriu o celular ou recarregou a página), verifica automaticamente o token `?remember=...`
+       da URL ou resgatado do `localStorage` do navegador!
+    """
+    em_logado = st.session_state.get("auth_email_logado", "")
+    dados = carregar_usuarios_seguranca()
+    usuarios = dados.get("usuarios", {})
+
+    if em_logado:
+        u = usuarios.get(em_logado.lower())
+        if u and (u.get("ativo", True) or em_logado.lower() == EMAIL_ADM_MAXIMO):
+            # Garante que se "Lembrar de mim" estiver ativo, o token continue salvo na URL e no localStorage
+            if st.session_state.get("auth_lembrar_ativo", True):
+                tok = _gerar_token_lembrar(u)
+                try:
+                    if st.query_params.get("remember") != tok:
+                        st.query_params["remember"] = tok
+                except Exception:
+                    pass
+                _injetar_script_persistencia_navegador("salvar", tok)
+            return u
+        st.session_state.pop("auth_email_logado", None)
+
+    # Tenta restaurar automaticamente a partir do parâmetro ?remember= na URL (alimentado pelo localStorage ou favorito)
+    if not st.session_state.get("auth_logout_explicito", False):
+        try:
+            tok_url = st.query_params.get("remember", "")
+            if isinstance(tok_url, list):
+                tok_url = tok_url[0] if tok_url else ""
+            if tok_url:
+                u_lembrado = _validar_token_lembrar(str(tok_url))
+                if u_lembrado:
+                    st.session_state["auth_email_logado"] = u_lembrado["email"]
+                    st.session_state["auth_lembrar_ativo"] = True
+                    _injetar_script_persistencia_navegador("salvar", str(tok_url))
+                    return u_lembrado
+                else:
+                    try:
+                        st.query_params.pop("remember", None)
+                    except Exception:
+                        pass
+                    _injetar_script_persistencia_navegador("limpar")
+        except Exception:
+            pass
+
+    return None
 
 
 def usuario_tem_permissao(chave_permissao):
@@ -263,7 +405,11 @@ def usuario_tem_permissao(chave_permissao):
 
 
 def renderizar_tela_login():
-    """Renderiza a tela de login exclusiva para os 3 sócios com estética editorial e responsiva para celular."""
+    """Renderiza a tela de login exclusiva para os 3 sócios com opção 'Lembrar de mim neste dispositivo'."""
+    # Se o usuário não clicou em Sair explicitamente, tenta buscar o token salvo no localStorage do celular/computador
+    if not st.session_state.get("auth_logout_explicito", False):
+        _injetar_script_persistencia_navegador("restaurar")
+
     tema = st.session_state.get("tema_atelier", "claro")
     logo_uri = obter_data_uri_logo(tema=tema, variante="completo_duplo")
 
@@ -292,6 +438,10 @@ def renderizar_tela_login():
                 type="password",
                 placeholder="Digite sua senha pessoal"
             )
+            lembrar_mim = st.checkbox(
+                "Lembrar de mim neste computador / celular (entrar automaticamente)",
+                value=True
+            )
             st.write("")
             btn_entrar = st.form_submit_button("Acessar Sistema do Atelier", type="primary", use_container_width=True)
 
@@ -299,6 +449,21 @@ def renderizar_tela_login():
                 ok, msg, u_dados = autenticar_socio(email_in, senha_in)
                 if ok and u_dados:
                     st.session_state["auth_email_logado"] = u_dados["email"]
+                    st.session_state["auth_lembrar_ativo"] = bool(lembrar_mim)
+                    st.session_state["auth_logout_explicito"] = False
+                    if lembrar_mim:
+                        tok = _gerar_token_lembrar(u_dados)
+                        try:
+                            st.query_params["remember"] = tok
+                        except Exception:
+                            pass
+                        _injetar_script_persistencia_navegador("salvar", tok)
+                    else:
+                        try:
+                            st.query_params.pop("remember", None)
+                        except Exception:
+                            pass
+                        _injetar_script_persistencia_navegador("limpar")
                     st.success(msg)
                     st.rerun()
                 else:
@@ -341,6 +506,13 @@ def renderizar_painel_conta_e_admin_sidebar():
         if st.button("Sair (Logout)", use_container_width=True, key="btn_sb_logout"):
             st.session_state.pop("auth_email_logado", None)
             st.session_state.pop("exibir_painel_adm_maximo", None)
+            st.session_state["auth_lembrar_ativo"] = False
+            st.session_state["auth_logout_explicito"] = True
+            try:
+                st.query_params.pop("remember", None)
+            except Exception:
+                pass
+            _injetar_script_persistencia_navegador("limpar")
             st.rerun()
 
     if st.session_state.get("exibir_modal_troca_senha", False):

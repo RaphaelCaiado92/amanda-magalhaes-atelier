@@ -200,6 +200,8 @@ def obter_data_uri_logo(tema="claro", variante="completo"):
         ("escuro", "completo_duplo"): "assets_marca/web_logo amanda-10.png",
         ("escuro", "assinatura"): "assets_marca/web_logo amanda-11.png",
         ("escuro", "simbolo"): "assets_marca/web_logo amanda-12.png",
+        ("claro", "icone_app"): "assets_marca/app_icon_atelier.png",
+        ("escuro", "icone_app"): "assets_marca/app_icon_atelier.png",
     }
     chave = (str(tema or "claro").lower(), str(variante or "completo").lower())
     caminho_preferido = mapa_arquivos.get(chave, "assets_marca/web_logo amanda-01.png")
