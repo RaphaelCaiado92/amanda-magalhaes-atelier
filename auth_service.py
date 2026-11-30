@@ -307,16 +307,13 @@ def renderizar_tela_login():
 
 def renderizar_painel_conta_e_admin_sidebar():
     """
-    Renderiza na barra lateral:
-    1. Identificação do Sócio Logado + Botão de Sair (Logout)
-    2. Meu Perfil: Alterar Minha Senha (disponível para todos os 3 sócios)
-    3. Botão de Acesso ao Painel do Administrador Máximo (exclusivo para Raphael Caiado)
+    Renderiza na barra lateral apenas:
+    1. Identificação do Sócio Logado + Botão de Trocar Senha e Sair (Logout)
+    (Todas as configurações administrativas e de sistema ficam centralizadas no menu '04 · Configurações & Preferências' exclusivo do Raphael Caiado).
     """
     u = obter_usuario_logado()
     if not u:
         return
-
-    eh_adm_max = bool(u.get("is_master_admin") or u.get("email", "").lower() == EMAIL_ADM_MAXIMO)
 
     st.markdown('<div class="sidebar-section-label">Sócio Conectado</div>', unsafe_allow_html=True)
     st.markdown(
@@ -361,22 +358,10 @@ def renderizar_painel_conta_e_admin_sidebar():
                 else:
                     st.error(msg_s)
 
-    if eh_adm_max:
-        st.write("")
-        ativo_painel = st.session_state.get("exibir_painel_adm_maximo", False)
-        if st.button(
-            "Fechar Painel de Permissões" if ativo_painel else "Gerenciar Acessos dos Sócios (Adm)",
-            type="primary" if not ativo_painel else "secondary",
-            use_container_width=True,
-            key="btn_sb_adm_maximo"
-        ):
-            st.session_state["exibir_painel_adm_maximo"] = not ativo_painel
-            st.rerun()
-
     st.divider()
 
 
-def renderizar_painel_adm_maximo():
+def renderizar_painel_adm_maximo(forcar_exibicao=False):
     """
     Painel exclusivo do Administrador Máximo (Raphael Caiado - raphaelfcaiado@gmail.com)
     para liberar ou bloquear individualmente cada módulo e função para Amanda Magalhães e Breno Meira,
@@ -385,7 +370,7 @@ def renderizar_painel_adm_maximo():
     u_logado = obter_usuario_logado()
     if not u_logado or (not u_logado.get("is_master_admin") and u_logado.get("email", "").lower() != EMAIL_ADM_MAXIMO):
         return
-    if not st.session_state.get("exibir_painel_adm_maximo", False):
+    if not forcar_exibicao and not st.session_state.get("exibir_painel_adm_maximo", False):
         return
 
     dados = carregar_usuarios_seguranca()

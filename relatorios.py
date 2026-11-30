@@ -1476,8 +1476,7 @@ def renderizar_tela_relatorios(email_robo, senha_robo):
         st.markdown(f"#### Consultoria Google Gemini IA · Análise de `{comp_ini}` a `{comp_fim}`")
 
         if not api_key_gem:
-            st.warning("Para usar o Gemini, salve abaixo sua Chave gratuita da API do Google Gemini (`AIza...`):")
-            renderizar_painel_config_google_e_gemini(contexto_key="rel_gemini")
+            st.warning("A Chave da API do Google Gemini pode ser ajustada pelo Administrador Máximo no menu '04 · Configurações & Preferências'.")
         else:
             c_g1, c_g2 = st.columns([2.2, 1.5])
             with c_g1:
@@ -1542,7 +1541,7 @@ def renderizar_tela_relatorios(email_robo, senha_robo):
             )
 
         if tem_credencial_nuvem:
-            col_sh1, col_sh2, col_sh3 = st.columns([1.8, 1.8, 1.1])
+            col_sh1, col_sh2 = st.columns([1.8, 1.8])
             with col_sh1:
                 lbl_btn_share = "Gerar Link Google Agora" if tem_google else "Gerar Link Permanente Agora"
                 if st.button(lbl_btn_share, type="primary", use_container_width=True, key="btn_disparar_link_nuvem"):
@@ -1578,12 +1577,9 @@ def renderizar_tela_relatorios(email_robo, senha_robo):
                                 msg_zap = chamar_gemini_api(prompt_zap, system_instruction=sys_i, api_key=api_k)
                                 st.session_state["ultima_msg_whatsapp_gemini"] = msg_zap
                             else:
-                                st.warning("Link gerado. Configure a Chave do Gemini para gerar também o texto automático do WhatsApp.")
+                                st.warning("Link gerado.")
                         except Exception as e:
                             st.error(f"Erro ao gerar link/resumo: {e}")
-            with col_sh3:
-                if st.button("Configurar Google & IA", use_container_width=True, key="btn_trocar_token"):
-                    st.session_state["forcar_config_token"] = not st.session_state.get("forcar_config_token", False)
 
             if st.session_state.get("ultimo_link_gerado"):
                 link_pronto = st.session_state["ultimo_link_gerado"]
@@ -1602,10 +1598,8 @@ def renderizar_tela_relatorios(email_robo, senha_robo):
             if st.session_state.get("ultima_msg_whatsapp_gemini"):
                 st.markdown("##### Mensagem Pronta para Copiar e Colar no WhatsApp dos Sócios:")
                 st.code(st.session_state["ultima_msg_whatsapp_gemini"], language="markdown")
-
-        if not tem_credencial_nuvem or st.session_state.get("forcar_config_token", False):
-            st.markdown("---")
-            renderizar_painel_config_google_e_gemini(contexto_key="painel_share")
+        else:
+            st.info("As configurações de publicação externa podem ser definidas pelo Administrador Máximo no menu '04 · Configurações & Preferências'.")
         st.markdown("</div>", unsafe_allow_html=True)
 
     altura_iframe = 5500 if (dados_processados.get("cx", {}).get("tem_caixa") or parecer_salvo) else 4300

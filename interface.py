@@ -55,14 +55,18 @@ from gemini_service import (
     sugerir_classificacao_ofx_gemini
 )
 from auth_service import (
+    EMAIL_ADM_MAXIMO,
+    obter_usuario_logado,
     usuario_tem_permissao,
-    renderizar_painel_conta_e_admin_sidebar
+    renderizar_painel_conta_e_admin_sidebar,
+    renderizar_painel_adm_maximo
 )
 
 OPCOES_MENU_SISTEMA = [
     "01 · Conciliação Bancária (OFX)",
     "02 · DRE & Fluxo de Caixa",
-    "03 · Consultoria Executiva IA"
+    "03 · Consultoria Executiva IA",
+    "04 · Configurações & Preferências"
 ]
 
 
@@ -329,22 +333,113 @@ def aplicar_estilos_e_cabecalho(exibir_banner=True):
             color: var(--text-main) !important;
         }}
 
-        /* Inputs, Selectboxes e Expanders */
+        /* Inputs, DateInputs, NumberInputs, Selectboxes, Code Tags e Alertas (100% adaptados ao Tema Claro e Escuro) */
+        div[data-baseweb="input"],
         div[data-baseweb="input"] > div,
+        div[data-baseweb="base-input"],
         div[data-baseweb="select"] > div,
+        div[data-testid="stDateInput"] div[data-baseweb="input"],
+        div[data-testid="stDateInput"] div[data-baseweb="input"] > div,
+        div[data-testid="stNumberInput"] div[data-baseweb="input"] > div,
+        div[data-testid="stTextInput"] div[data-baseweb="input"] > div,
         div[data-testid="stFileUploader"] section {{
             background-color: var(--bg-input) !important;
-            border-color: var(--border-color) !important;
+            border-color: var(--border-strong) !important;
             color: var(--text-main) !important;
             border-radius: 10px !important;
         }}
-        div[data-baseweb="input"] input {{
+        div[data-baseweb="input"] input,
+        div[data-baseweb="base-input"] input,
+        div[data-testid="stDateInput"] input,
+        div[data-testid="stNumberInput"] input,
+        div[data-testid="stTextInput"] input,
+        div[data-baseweb="select"] span,
+        div[data-baseweb="select"] div {{
+            background-color: transparent !important;
+            color: var(--text-main) !important;
+            -webkit-text-fill-color: var(--text-main) !important;
+        }}
+        div[data-baseweb="input"] input::placeholder,
+        textarea::placeholder {{
+            color: var(--text-soft) !important;
+            -webkit-text-fill-color: var(--text-soft) !important;
+            opacity: 0.85 !important;
+        }}
+        div[data-baseweb="input"] svg,
+        div[data-baseweb="select"] svg,
+        div[data-testid="stDateInput"] svg {{
+            fill: var(--text-muted) !important;
+            color: var(--text-muted) !important;
+        }}
+
+        /* Menus Dropdown Flutuantes (Popover / Listbox / Calendar) */
+        div[data-baseweb="popover"] > div,
+        ul[data-baseweb="menu"],
+        div[data-baseweb="calendar"] {{
+            background-color: var(--bg-card) !important;
+            color: var(--text-main) !important;
+            border: 1px solid var(--border-strong) !important;
+        }}
+        ul[data-baseweb="menu"] li {{
             color: var(--text-main) !important;
         }}
+        ul[data-baseweb="menu"] li:hover {{
+            background-color: var(--peach-soft) !important;
+        }}
+
+        /* Badges inline de código (`01/2026`, `AIza...`, etc.) — evita fundo preto no Tema Claro */
+        .stMarkdown code,
+        .stCaption code,
+        [data-testid="stCaptionContainer"] code,
+        label code,
+        p code,
+        li code {{
+            background-color: var(--peach-soft) !important;
+            color: var(--text-main) !important;
+            border: 1px solid var(--border-strong) !important;
+            padding: 2px 7px !important;
+            border-radius: 6px !important;
+            font-family: 'Montserrat', sans-serif !important;
+            font-size: 0.8em !important;
+            font-weight: 600 !important;
+        }}
+
+        /* Caixas de Alerta (st.success, st.info, st.warning, st.error) — evita verde/azul escuro ilegível */
+        div[data-testid="stAlert"],
+        div[data-baseweb="notification"] {{
+            background-color: var(--bg-card-elev) !important;
+            color: var(--text-main) !important;
+            border: 1px solid var(--border-strong) !important;
+            border-left: 4px solid var(--accent) !important;
+            border-radius: 12px 3px 12px 3px !important;
+        }}
+        div[data-testid="stAlert"] p,
+        div[data-testid="stAlert"] span,
+        div[data-testid="stAlert"] div,
+        div[data-baseweb="notification"] p,
+        div[data-baseweb="notification"] span {{
+            color: var(--text-main) !important;
+        }}
+
+        /* Chat Input inferior */
+        div[data-testid="stChatInput"],
+        div[data-testid="stChatInput"] > div,
+        div[data-testid="stChatInput"] textarea {{
+            background-color: var(--bg-input) !important;
+            color: var(--text-main) !important;
+            -webkit-text-fill-color: var(--text-main) !important;
+            border-color: var(--border-strong) !important;
+        }}
+
         details[data-testid="stExpander"] {{
             background-color: var(--bg-card) !important;
             border: 1px solid var(--border-color) !important;
             border-radius: 14px 3px 14px 3px !important;
+        }}
+        details[data-testid="stExpander"] summary,
+        details[data-testid="stExpander"] summary p,
+        details[data-testid="stExpander"] summary span {{
+            color: var(--text-main) !important;
         }}
 
         /* Métricas (KPI Cards) */
@@ -865,13 +960,28 @@ def renderizar_editor_travado(df_fatia, colunas_exibir, config_colunas, chave_ed
 
 
 def renderizar_sidebar(lista_categorias):
-    """Renderiza a barra lateral com Conta do Sócio, Seletor de Tema Claro/Escuro, navegação filtrada por permissão e configurações."""
+    """
+    Renderiza a barra lateral limpa e executiva:
+    - Sócio Conectado (Trocar Senha e Logout)
+    - Aparência / Tema (Tema Claro | Tema Escuro)
+    - Navegação entre os módulos liberados
+    (Todas as configurações, regras, chaves de IA, credenciais do robô e permissões ficam centralizadas no menu '04 · Configurações & Preferências', exclusivo para Raphael Caiado).
+    """
+    u_atual = obter_usuario_logado()
+    eh_adm_max = bool(
+        u_atual and (
+            u_atual.get("is_master_admin")
+            or u_atual.get("email", "").lower() == EMAIL_ADM_MAXIMO
+        )
+    )
     mapa_perm = {
         OPCOES_MENU_SISTEMA[0]: "mod_conciliacao_ofx",
         OPCOES_MENU_SISTEMA[1]: "mod_relatorio_dre",
         OPCOES_MENU_SISTEMA[2]: "mod_consultoria_ia"
     }
-    opcoes_menu = [m for m in OPCOES_MENU_SISTEMA if usuario_tem_permissao(mapa_perm[m])]
+    opcoes_menu = [m for m in OPCOES_MENU_SISTEMA[:3] if usuario_tem_permissao(mapa_perm[m])]
+    if eh_adm_max:
+        opcoes_menu.append(OPCOES_MENU_SISTEMA[3])
     if not opcoes_menu:
         opcoes_menu = [OPCOES_MENU_SISTEMA[1]]
 
@@ -879,18 +989,17 @@ def renderizar_sidebar(lista_categorias):
         st.session_state["modulo_navegacao"] = opcoes_menu[0]
 
     tema_atual = obter_tema_atual()
-    pode_config_sistema = usuario_tem_permissao("acao_config_sistema")
-    pode_gerenciar_regras = usuario_tem_permissao("acao_gerenciar_regras")
 
     def _ao_mudar_sidebar():
         st.session_state["modulo_navegacao"] = st.session_state["radio_menu_sidebar"]
 
-    email_robo = "rosario.kenneth3387@emailhub.kr"
-    senha_robo = "UsuárioAI1!04"
-    incluir_obs = False
+    cfg_g = carregar_config_ia_e_google()
+    email_robo = str(cfg_g.get("weblocacao_email", "rosario.kenneth3387@emailhub.kr")).strip() or "rosario.kenneth3387@emailhub.kr"
+    senha_robo = str(cfg_g.get("weblocacao_senha", "UsuárioAI1!04")).strip() or "UsuárioAI1!04"
+    incluir_obs = bool(cfg_g.get("weblocacao_incluir_obs", False))
 
     with st.sidebar:
-        # 1. Identificação do Sócio Logado, Troca de Senha e Painel do Administrador Máximo (Raphael Caiado)
+        # 1. Identificação do Sócio Logado, Troca de Senha e Logout
         renderizar_painel_conta_e_admin_sidebar()
 
         # 2. Seletor de Tema Claro / Tema Escuro
@@ -929,50 +1038,72 @@ def renderizar_sidebar(lista_categorias):
             label_visibility="collapsed"
         )
 
-        if pode_config_sistema:
+        # Atalho rápido de 1 clique para Sincronizar com a Nuvem (visível somente para Raphael Caiado)
+        if eh_adm_max:
             st.divider()
-            st.markdown('<div class="sidebar-section-label">Acesso Web Locação</div>', unsafe_allow_html=True)
-            email_robo = st.text_input("E-mail / Login do Agente", value="rosario.kenneth3387@emailhub.kr")
-            senha_robo = st.text_input("Senha", value="UsuárioAI1!04", type="password")
-            incluir_obs = st.checkbox("Incluir código FITID nas Observações", value=False)
+            st.markdown('<div class="sidebar-section-label">Nuvem dos Sócios</div>', unsafe_allow_html=True)
+            if st.button("Sincronizar Dados com a Nuvem", type="primary", use_container_width=True, key="btn_sb_sync_cloud_fast"):
+                with st.spinner("Enviando memória histórica, DRE, Caixa e configurações para a nuvem..."):
+                    try:
+                        from cloud_sync import sincronizar_sistema_com_github
+                        res_sync = sincronizar_sistema_com_github()
+                        st.success(f"Nuvem atualizada ({res_sync['arquivos_sincronizados']} arquivos · commit {res_sync['commit_sha']}).")
+                    except Exception as e_sync:
+                        st.error(f"Erro ao sincronizar com a nuvem: {e_sync}")
 
-        st.divider()
-        cfg_g = carregar_config_ia_e_google()
-        key_gem = obter_gemini_api_key()
-        tem_link_g = bool(cfg_g.get("google_webapp_url") or cfg_g.get("google_bucket_name"))
-        st.markdown('<div class="sidebar-section-label">Google Gemini &amp; Cloud</div>', unsafe_allow_html=True)
-        cor_ia = "#4B8F6E" if key_gem else "#B8846F"
-        cor_lk = "#4B8F6E" if tem_link_g else "#B8846F"
-        st.markdown(
-            f'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">'
-            f'<span class="status-pill"><span class="status-dot" style="background:{cor_ia}"></span>IA: {"Conectada" if key_gem else "Pendente"}</span>'
-            f'<span class="status-pill"><span class="status-dot" style="background:{cor_lk}"></span>Google: {"Ativo" if tem_link_g else "Configurar"}</span>'
-            f'</div>',
-            unsafe_allow_html=True
+    return email_robo, senha_robo, incluir_obs
+
+
+def renderizar_tela_configuracoes_e_preferencias(lista_categorias):
+    """
+    Módulo dedicado '04 · Configurações & Preferências' (EXCLUSIVO PARA RAPHAEL CAIADO - raphaelfcaiado@gmail.com).
+    Reúne em um único lugar organizado por abas todas as configurações do sistema, sem nada espalhado pelas outras telas:
+    1. Permissões & Acessos dos Sócios (Amanda e Breno)
+    2. Regras Automáticas (De-Para) & Catálogo de Tipos de Pagamento
+    3. Inteligência Artificial (Chave Gemini), Link Permanente Google & Nuvem
+    4. Robô Web Locação, Base Histórica & Controle de Datas dos Bancos
+    """
+    u_atual = obter_usuario_logado()
+    eh_adm_max = bool(
+        u_atual and (
+            u_atual.get("is_master_admin")
+            or u_atual.get("email", "").lower() == EMAIL_ADM_MAXIMO
         )
-        if pode_config_sistema:
-            with st.expander("Configurar Chave Gemini & Link Google"):
-                st.caption("Obtenha sua chave gratuita em [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey)")
-                in_k = st.text_input("Chave API Gemini (`AIza...`):", value=key_gem, type="password", key="sb_gemini_key")
-                in_u = st.text_input(
-                    "URL WebApp Google Drive (`https://script.google.com/.../exec`):",
-                    value=cfg_g.get("google_webapp_url", ""),
-                    key="sb_google_url"
-                )
-                if st.button("Salvar Google & Gemini", use_container_width=True, key="btn_sb_save_google"):
-                    salvar_config_ia_e_google({
-                        "gemini_api_key": in_k.strip(),
-                        "google_webapp_url": in_u.strip()
-                    })
-                    st.session_state["gemini_api_key_ativa"] = in_k.strip()
-                    st.success("Configurações salvas com sucesso.")
-                    st.rerun()
+    )
+    if not eh_adm_max:
+        st.error("Acesso restrito ao Administrador Máximo (Raphael Caiado).")
+        return
 
-        if pode_gerenciar_regras:
-            st.divider()
-            st.markdown('<div class="sidebar-section-label">Tipos de Pagamento</div>', unsafe_allow_html=True)
-            st.caption(f"**{len(lista_categorias) - 1}** tipos de pagamento ativos no catálogo.")
-            if st.button("Sincronizar Tipos com Web Locação", use_container_width=True):
+    from gemini_service import renderizar_painel_config_google_e_gemini
+
+    st.markdown('<div class="section-heading">04 · Configurações &amp; Preferências do Sistema (Exclusivo Administrador Máximo)</div>', unsafe_allow_html=True)
+    st.caption(
+        "Central administrativa exclusiva de **Raphael Caiado** (`raphaelfcaiado@gmail.com`). "
+        "Todas as configurações técnicas, permissões de sócios, regras De-Para, chaves de IA e sincronização em nuvem ficam concentradas aqui."
+    )
+
+    aba_perm, aba_regras, aba_ia_google, aba_robo_hist = st.tabs([
+        "1 · Acessos & Permissões dos Sócios",
+        "2 · Regras Automáticas & Tipos",
+        "3 · Chave Gemini IA & Link Google",
+        "4 · Robô Web Locação & Base Histórica"
+    ])
+
+    with aba_perm:
+        renderizar_painel_adm_maximo(forcar_exibicao=True)
+
+    with aba_regras:
+        cfg_g = carregar_config_ia_e_google()
+        email_robo = str(cfg_g.get("weblocacao_email", "rosario.kenneth3387@emailhub.kr")).strip() or "rosario.kenneth3387@emailhub.kr"
+        senha_robo = str(cfg_g.get("weblocacao_senha", "UsuárioAI1!04")).strip() or "UsuárioAI1!04"
+
+        st.markdown('<div class="action-box">', unsafe_allow_html=True)
+        c_tp1, c_tp2 = st.columns([2.5, 1.5])
+        with c_tp1:
+            st.markdown("#### Catálogo de Tipos de Pagamento do Web Locação")
+            st.caption(f"Atualmente há **{len(lista_categorias) - 1}** tipos de pagamento ativos sincronizados com o Web Locação.")
+        with c_tp2:
+            if st.button("Sincronizar Tipos com Web Locação", use_container_width=True, key="btn_cfg_sync_tipos"):
                 box_sync = st.empty()
                 try:
                     novos_t, total_wl = sincronizar_tipos_weblocacao(email_robo, senha_robo, box_sync)
@@ -980,171 +1111,143 @@ def renderizar_sidebar(lista_categorias):
                         box_sync.success(f"{len(novos_t)} novo(s) tipo(s) adicionado(s): {', '.join(novos_t)}")
                     else:
                         box_sync.success(f"Catálogo sincronizado ({total_wl} tipos atualizados).")
-                    time.sleep(1.2)
+                    time.sleep(1.0)
                     st.rerun()
                 except Exception as e:
                     box_sync.error(f"Erro ao sincronizar tipos: {e}")
+        st.markdown("</div>", unsafe_allow_html=True)
 
-            regras_atuais = carregar_regras_customizadas()
-            cats_validas_regra = [c for c in lista_categorias if c != "Ignorar / Não Lançar"]
-
-            st.markdown('<div class="sidebar-section-label">Regras Automáticas (De-Para)</div>', unsafe_allow_html=True)
-            st.caption(f"**{len(regras_atuais)}** regras personalizadas salvas.")
-
-            if st.button("Gerenciar Tabela de Regras", use_container_width=True, key="btn_abrir_painel_regras"):
-                st.session_state["exibir_gerenciador_regras"] = not st.session_state.get("exibir_gerenciador_regras", False)
-                if st.session_state["exibir_gerenciador_regras"] and OPCOES_MENU_SISTEMA[0] in opcoes_menu:
-                    st.session_state["modulo_navegacao"] = OPCOES_MENU_SISTEMA[0]
-                st.rerun()
-
-            with st.expander("Criar / Editar / Excluir Regra"):
-                aba_sb_criar, aba_sb_editar = st.tabs([
-                    "Nova Regra",
-                    f"Editar ({len(regras_atuais)})"
-                ])
-
-                with aba_sb_criar:
-                    st.caption("Associe uma palavra do extrato a um Tipo de Pagamento para classificação direta em 'Prontos'.")
-                    nova_palavra = st.text_input("Palavra no Extrato (ex: CESAN)", key="sb_nova_palavra")
-                    novo_nome_sis = st.text_input("Nome a lançar (ex: agua atelier)", key="sb_novo_nome")
-                    nova_cat_regra = st.selectbox("Tipo de Pagamento", options=cats_validas_regra, key="sb_nova_cat")
-                    if st.button("Salvar Nova Regra", type="primary", use_container_width=True, key="btn_sb_criar_regra"):
-                        if nova_palavra.strip() and novo_nome_sis.strip():
-                            salvar_regra_customizada(nova_palavra, novo_nome_sis, nova_cat_regra)
-                            st.session_state.pop("df_master", None)
-                            limpar_bases_editores()
-                            st.session_state["editor_ver"] = st.session_state.get("editor_ver", 0) + 1
-                            st.success(f"Regra '{nova_palavra.strip().upper()}' salva.")
-                            st.rerun()
-                        else:
-                            st.warning("Preencha a Palavra no Extrato e o Nome a lançar.")
-
-                with aba_sb_editar:
-                    if not regras_atuais:
-                        st.info("Nenhuma regra personalizada criada ainda.")
-                    else:
-                        chaves_ord = list(reversed(list(regras_atuais.keys())))
-                        opcoes_fmt = {
-                            ch: f"{ch} → {regras_atuais[ch][0]} ({regras_atuais[ch][1].strip()})"
-                            for ch in chaves_ord
-                        }
-                        chave_sel = st.selectbox(
-                            "Escolha a regra para editar ou excluir:",
-                            options=chaves_ord,
-                            format_func=lambda k: opcoes_fmt.get(k, k),
-                            key="sb_sel_regra_existente"
-                        )
-                        nome_atual_r, cat_atual_r = regras_atuais[chave_sel]
-                        cat_norm_r = normalizar_categoria_valida(cat_atual_r, cats_validas_regra)
-                        idx_cat_r = cats_validas_regra.index(cat_norm_r) if cat_norm_r in cats_validas_regra else 0
-
-                        ed_palavra = st.text_input(
-                            "Palavra no Extrato:",
-                            value=chave_sel,
-                            key=f"sb_ed_pal_{chave_sel}"
-                        )
-                        ed_nome = st.text_input(
-                            "Nome a lançar:",
-                            value=nome_atual_r,
-                            key=f"sb_ed_nom_{chave_sel}"
-                        )
-                        ed_cat = st.selectbox(
-                            "Tipo de Pagamento:",
-                            options=cats_validas_regra,
-                            index=idx_cat_r,
-                            key=f"sb_ed_cat_{chave_sel}"
-                        )
-                        c_ed1, c_ed2 = st.columns(2)
-                        with c_ed1:
-                            if st.button("Salvar", type="primary", use_container_width=True, key=f"btn_sb_save_{chave_sel}"):
-                                if ed_palavra.strip() and ed_nome.strip():
-                                    atualizar_regra_customizada(chave_sel, ed_palavra, ed_nome, ed_cat)
-                                    st.session_state.pop("df_master", None)
-                                    limpar_bases_editores()
-                                    st.session_state["editor_ver"] = st.session_state.get("editor_ver", 0) + 1
-                                    st.success("Regra atualizada.")
-                                    st.rerun()
-                        with c_ed2:
-                            if st.button("Excluir", use_container_width=True, key=f"btn_sb_del_{chave_sel}"):
-                                excluir_regra_customizada(chave_sel)
-                                st.session_state.pop("df_master", None)
-                                limpar_bases_editores()
-                                st.session_state["editor_ver"] = st.session_state.get("editor_ver", 0) + 1
-                                st.success(f"Regra '{chave_sel}' excluída.")
-                                st.rerun()
-
-        st.divider()
-        st.markdown('<div class="sidebar-section-label">Base Histórica &amp; Aprendizado</div>', unsafe_allow_html=True)
-        if pode_gerenciar_regras:
-            planilha_antiga = st.file_uploader("Importar planilha Contas a Pagar (.xlsx)", type=["xlsx"])
-            if planilha_antiga is not None:
-                id_planilha = f"{planilha_antiga.name}_{planilha_antiga.size}"
-                if st.session_state.get("planilha_carregada_id") != id_planilha:
-                    try:
-                        df_antigo = pd.read_excel(planilha_antiga)
-                        if "DataPagamento" in df_antigo.columns and "Valor" in df_antigo.columns:
-                            novas_ch = []
-                            for _, r_ant in df_antigo.iterrows():
-                                if pd.notna(r_ant["DataPagamento"]) and pd.notna(r_ant["Valor"]):
-                                    d_fmt = pd.to_datetime(r_ant["DataPagamento"]).strftime("%d/%m/%Y")
-                                    novas_ch.append(f"{d_fmt}_{float(r_ant['Valor']):.2f}")
-                            salvar_no_historico_batch([], novas_ch)
-                            qtd_aprendida = aprender_regras_da_planilha(df_antigo)
-                            qtd_mem_ia = registrar_planilha_na_memoria_historica(df_antigo, nome_arquivo=planilha_antiga.name)
-                            st.session_state["planilha_carregada_id"] = id_planilha
-                            st.session_state.pop("df_master", None)
-                            st.success(f"Planilha importada ({qtd_aprendida} novos padrões e {qtd_mem_ia} lançamentos salvos na memória da IA).")
-                    except Exception as e:
-                        st.error(f"Erro ao processar planilha: {e}")
+        # Formulário rápido de criação + Tabela completa de edição/exclusão
+        cats_validas_regra = [c for c in lista_categorias if c != "Ignorar / Não Lançar"]
+        st.markdown('<div class="action-box">', unsafe_allow_html=True)
+        st.markdown("#### Cadastrar Nova Regra Automática (De-Para)")
+        c_nr1, c_nr2, c_nr3, c_nr4 = st.columns([1.4, 1.4, 1.6, 1.0])
+        with c_nr1:
+            nova_palavra = st.text_input("Palavra no Extrato (ex: CESAN)", key="cfg_nova_palavra")
+        with c_nr2:
+            novo_nome_sis = st.text_input("Nome a lançar (ex: agua atelier)", key="cfg_novo_nome")
+        with c_nr3:
+            nova_cat_regra = st.selectbox("Tipo de Pagamento", options=cats_validas_regra, key="cfg_nova_cat")
+        with c_nr4:
+            st.write("")
+            if st.button("Adicionar Regra", type="primary", use_container_width=True, key="btn_cfg_criar_regra"):
+                if nova_palavra.strip() and novo_nome_sis.strip():
+                    salvar_regra_customizada(nova_palavra, novo_nome_sis, nova_cat_regra)
+                    st.session_state.pop("df_master", None)
+                    limpar_bases_editores()
+                    st.session_state["editor_ver"] = st.session_state.get("editor_ver", 0) + 1
+                    st.success(f"Regra '{nova_palavra.strip().upper()}' adicionada.")
+                    st.rerun()
                 else:
-                    st.success("Planilha ativa na base de aprendizado e na memória da IA.")
+                    st.warning("Preencha a Palavra e o Nome.")
+        st.markdown("</div>", unsafe_allow_html=True)
+
+        st.session_state["exibir_gerenciador_regras"] = True
+        renderizar_painel_gerenciador_regras(lista_categorias, permitir_fechar=False)
+
+    with aba_ia_google:
+        st.markdown('<div class="action-box">', unsafe_allow_html=True)
+        st.markdown("#### Configurações do Google Gemini IA & Link Permanente via Google")
+        st.caption("Estas chaves e URLs são exclusivas da administração e nunca aparecem para os demais sócios.")
+        renderizar_painel_config_google_e_gemini(contexto_key="menu_config_central")
+        st.markdown("</div>", unsafe_allow_html=True)
+
+    with aba_robo_hist:
+        cfg_g = carregar_config_ia_e_google()
+        st.markdown('<div class="action-box">', unsafe_allow_html=True)
+        st.markdown("#### Credenciais do Robô Web Locação")
+        c_rb1, c_rb2, c_rb3 = st.columns([1.6, 1.4, 1.2])
+        with c_rb1:
+            em_w = st.text_input("E-mail / Login do Agente no Web Locação:", value=cfg_g.get("weblocacao_email", "rosario.kenneth3387@emailhub.kr"), key="cfg_wl_email")
+        with c_rb2:
+            sh_w = st.text_input("Senha do Web Locação:", value=cfg_g.get("weblocacao_senha", "UsuárioAI1!04"), type="password", key="cfg_wl_senha")
+        with c_rb3:
+            st.write("")
+            obs_w = st.checkbox("Incluir FITID nas Observações", value=bool(cfg_g.get("weblocacao_incluir_obs", False)), key="cfg_wl_obs")
+        if st.button("Salvar Credenciais do Web Locação", type="primary", key="btn_cfg_save_wl"):
+            salvar_config_ia_e_google({
+                "weblocacao_email": em_w.strip(),
+                "weblocacao_senha": sh_w.strip(),
+                "weblocacao_incluir_obs": obs_w
+            })
+            st.success("Credenciais do Web Locação salvas.")
+        st.markdown("</div>", unsafe_allow_html=True)
+
+        st.markdown('<div class="action-box">', unsafe_allow_html=True)
+        st.markdown("#### Importação de Planilhas & Manutenção da Base Histórica")
+        planilha_antiga = st.file_uploader("Importar planilha Contas a Pagar (.xlsx) para a Memória Permanente da IA e Anti-Duplicidade", type=["xlsx"], key="cfg_up_xlsx")
+        if planilha_antiga is not None:
+            id_planilha = f"{planilha_antiga.name}_{planilha_antiga.size}"
+            if st.session_state.get("planilha_carregada_id") != id_planilha:
+                try:
+                    df_antigo = pd.read_excel(planilha_antiga)
+                    if "DataPagamento" in df_antigo.columns and "Valor" in df_antigo.columns:
+                        novas_ch = []
+                        for _, r_ant in df_antigo.iterrows():
+                            if pd.notna(r_ant["DataPagamento"]) and pd.notna(r_ant["Valor"]):
+                                d_fmt = pd.to_datetime(r_ant["DataPagamento"]).strftime("%d/%m/%Y")
+                                novas_ch.append(f"{d_fmt}_{float(r_ant['Valor']):.2f}")
+                        salvar_no_historico_batch([], novas_ch)
+                        qtd_aprendida = aprender_regras_da_planilha(df_antigo)
+                        qtd_mem_ia = registrar_planilha_na_memoria_historica(df_antigo, nome_arquivo=planilha_antiga.name)
+                        st.session_state["planilha_carregada_id"] = id_planilha
+                        st.session_state.pop("df_master", None)
+                        st.success(f"Planilha importada ({qtd_aprendida} novos padrões e {qtd_mem_ia} lançamentos salvos na memória da IA).")
+                except Exception as e:
+                    st.error(f"Erro ao processar planilha: {e}")
 
         hist_atual = carregar_historico()
         mem_ia_sb = carregar_memoria_historica_ia()
         qtd_mem_ia_total = len(mem_ia_sb.get("transacoes", {}))
         st.caption(
-            f"**{len(hist_atual['fitids'])}** identificadores anti-duplicidade · "
+            f"**{len(hist_atual['fitids'])}** identificadores anti-duplicidade registrados · "
             f"**{qtd_mem_ia_total}** lançamentos salvos na Memória Permanente da IA."
         )
-        if pode_config_sistema:
-            if st.button("Sincronizar Dados com a Nuvem (Sócios)", type="primary", use_container_width=True, key="btn_sb_sync_cloud"):
-                with st.spinner("Enviando memória histórica, DRE, Caixa e regras para o servidor em nuvem dos sócios..."):
-                    try:
-                        from cloud_sync import sincronizar_sistema_com_github
-                        res_sync = sincronizar_sistema_com_github()
-                        st.success(f"Nuvem atualizada ({res_sync['arquivos_sincronizados']} arquivos · commit {res_sync['commit_sha']}).")
-                    except Exception as e_sync:
-                        st.error(f"Erro ao sincronizar com a nuvem: {e_sync}")
-            if st.button("Limpar Histórico Anti-Duplicidade", use_container_width=True):
+        c_m1, c_m2 = st.columns(2)
+        with c_m1:
+            if st.button("Limpar Histórico Anti-Duplicidade Local", use_container_width=True, key="btn_cfg_limpar_hist"):
                 if os.path.exists(ARQUIVO_HISTORICO):
                     os.remove(ARQUIVO_HISTORICO)
                 st.session_state.pop("planilha_carregada_id", None)
                 st.session_state.pop("df_master", None)
+                st.success("Histórico anti-duplicidade reiniciado.")
                 st.rerun()
+        with c_m2:
+            if st.button("Limpar Datas dos Cartões de Bancos (OFX)", use_container_width=True, key="btn_cfg_limpar_bancos"):
+                if os.path.exists(ARQUIVO_CONTROLE_BANCOS):
+                    os.remove(ARQUIVO_CONTROLE_BANCOS)
+                st.success("Controle de datas dos bancos reiniciado.")
+                st.rerun()
+        st.markdown("</div>", unsafe_allow_html=True)
 
-    return email_robo, senha_robo, incluir_obs
 
-
-def renderizar_painel_gerenciador_regras(lista_categorias):
-    """Renderiza na tela principal uma tabela interativa completa para ver, editar, apagar e adicionar Regras Automáticas."""
-    if not st.session_state.get("exibir_gerenciador_regras", False):
+def renderizar_painel_gerenciador_regras(lista_categorias, permitir_fechar=True):
+    """Renderiza uma tabela interativa completa para ver, editar, apagar e adicionar Regras Automáticas."""
+    if permitir_fechar and not st.session_state.get("exibir_gerenciador_regras", False):
         return
 
     regras_dict = carregar_regras_customizadas()
     cats_validas = [c for c in lista_categorias if c != "Ignorar / Não Lançar"]
 
     st.markdown('<div class="action-box">', unsafe_allow_html=True)
-    c_tit, c_fechar = st.columns([3.5, 1.0])
-    with c_tit:
-        st.markdown("#### Gerenciador de Regras Automáticas (De-Para)")
+    if permitir_fechar:
+        c_tit, c_fechar = st.columns([3.5, 1.0])
+        with c_tit:
+            st.markdown("#### Gerenciador de Regras Automáticas (De-Para)")
+            st.caption(
+                "Edite com duplo clique qualquer palavra, nome ou tipo de pagamento. "
+                "Para remover regras, marque a coluna `Excluir?` e clique em **Salvar Alterações nas Regras**."
+            )
+        with c_fechar:
+            if st.button("Fechar Painel", use_container_width=True, key="btn_fechar_ger_regras"):
+                st.session_state["exibir_gerenciador_regras"] = False
+                st.rerun()
+    else:
+        st.markdown("#### Tabela Completa de Regras Automáticas (Editar / Excluir)")
         st.caption(
             "Edite com duplo clique qualquer palavra, nome ou tipo de pagamento. "
             "Para remover regras, marque a coluna `Excluir?` e clique em **Salvar Alterações nas Regras**."
         )
-    with c_fechar:
-        if st.button("Fechar Painel", use_container_width=True, key="btn_fechar_ger_regras"):
-            st.session_state["exibir_gerenciador_regras"] = False
-            st.rerun()
 
     linhas_regras = []
     for k_reg, val_reg in reversed(list(regras_dict.items())):
@@ -1213,8 +1316,6 @@ def renderizar_painel_gerenciador_regras(lista_categorias):
 
 def renderizar_tela_principal(email_robo, senha_robo, incluir_obs, lista_categorias):
     """Renderiza a tela principal de controle de bancos, upload OFX, busca, abas de edição e disparo para o Web Locação."""
-    renderizar_painel_gerenciador_regras(lista_categorias)
-
     container_painel_bancos = st.container()
 
     arquivo_ofx = st.file_uploader("Selecione ou arraste o extrato bancário (.OFX) do Atelier (Bradesco, Stone, Nubank)", type=["ofx"])
@@ -1267,23 +1368,6 @@ def renderizar_tela_principal(email_robo, senha_robo, incluir_obs, lista_categor
             f"**Última data no OFX:** `{resumo_datas_atual.get('ultima_data_br') or 'N/D'}` · "
             f"**Memória de Seleção Ativa:** `{len(st.session_state['memoria_fitid'])}` item(ns) preservado(s)"
         )
-
-        with st.expander("Opções do Controle de Datas deste Arquivo OFX", expanded=False):
-            c_op1, c_op2 = st.columns([2, 1.5])
-            with c_op1:
-                if st.button(f"Fixar data deste OFX ({resumo_datas_atual.get('ultima_data_br')}) como data atual do {banco_chave_atual}", use_container_width=True):
-                    registrar_ofx_no_controle_bancos(
-                        conteudo_ofx,
-                        nome_arquivo=arquivo_ofx.name,
-                        status_acao="Confirmado via OFX",
-                        forcar_data=True
-                    )
-                    st.rerun()
-            with c_op2:
-                if st.button("Limpar Datas de Todos os Bancos", use_container_width=True):
-                    if os.path.exists(ARQUIVO_CONTROLE_BANCOS):
-                        os.remove(ARQUIVO_CONTROLE_BANCOS)
-                    st.rerun()
 
     with container_painel_bancos:
         renderizar_painel_controle_bancos()

@@ -26,6 +26,7 @@ ARQUIVOS_RAIZ_SYNC = [
     "cloud_sync.py",
     "requirements.txt",
     ".gitignore",
+    ".streamlit/config.toml",
     "usuarios_seguranca.json",
     "memoria_historica_atelier.json",
     "historico_lancados.json",

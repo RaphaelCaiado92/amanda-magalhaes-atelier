@@ -10,16 +10,17 @@ if sys.platform == "win32" and hasattr(asyncio, "WindowsProactorEventLoopPolicy"
 
 from persistencia import carregar_tipos_pagamento
 from auth_service import (
+    EMAIL_ADM_MAXIMO,
     obter_usuario_logado,
     usuario_tem_permissao,
-    renderizar_tela_login,
-    renderizar_painel_adm_maximo
+    renderizar_tela_login
 )
 from interface import (
     OPCOES_MENU_SISTEMA,
     aplicar_estilos_e_cabecalho,
     renderizar_sidebar,
-    renderizar_tela_principal
+    renderizar_tela_principal,
+    renderizar_tela_configuracoes_e_preferencias
 )
 from relatorios import renderizar_tela_relatorios
 from gemini_service import renderizar_tela_consultor_gemini
@@ -27,7 +28,8 @@ from gemini_service import renderizar_tela_consultor_gemini
 MAPA_MODULO_PERMISSAO = {
     OPCOES_MENU_SISTEMA[0]: "mod_conciliacao_ofx",
     OPCOES_MENU_SISTEMA[1]: "mod_relatorio_dre",
-    OPCOES_MENU_SISTEMA[2]: "mod_consultoria_ia"
+    OPCOES_MENU_SISTEMA[2]: "mod_consultoria_ia",
+    OPCOES_MENU_SISTEMA[3]: "acao_config_sistema"
 }
 
 
@@ -50,20 +52,26 @@ def main():
     # Carrega lista atualizada de Tipos de Pagamento
     lista_categorias = carregar_tipos_pagamento()
 
-    # Barra Lateral (identificação do sócio, troca de senha, tema Claro/Escuro e módulos liberados)
+    # Barra Lateral limpa (apenas Conta do Sócio, Tema Claro/Escuro e Navegação)
     email_robo, senha_robo, incluir_obs = renderizar_sidebar(lista_categorias)
 
     # Identidade Visual Oficial e Cabeçalho Editorial Responsivo
     aplicar_estilos_e_cabecalho(exibir_banner=True)
 
-    # Painel do Administrador Máximo (Raphael Caiado) quando aberto
-    renderizar_painel_adm_maximo()
+    eh_adm_max = bool(
+        usuario_atual.get("is_master_admin")
+        or usuario_atual.get("email", "").lower() == EMAIL_ADM_MAXIMO
+    )
 
-    # Filtra apenas os módulos que o Administrador Máximo (Raphael Caiado) liberou para o sócio logado
-    opcoes_liberadas = [
-        m for m in OPCOES_MENU_SISTEMA
-        if usuario_tem_permissao(MAPA_MODULO_PERMISSAO[m])
-    ]
+    # Filtra apenas os módulos liberados para o sócio logado
+    # O módulo 04 · Configurações & Preferências é estritamente exclusivo do Raphael Caiado (Adm Máximo)
+    opcoes_liberadas = []
+    for m in OPCOES_MENU_SISTEMA:
+        if m == OPCOES_MENU_SISTEMA[3]:
+            if eh_adm_max:
+                opcoes_liberadas.append(m)
+        elif usuario_tem_permissao(MAPA_MODULO_PERMISSAO[m]):
+            opcoes_liberadas.append(m)
 
     if not opcoes_liberadas:
         st.warning("Nenhum módulo está liberado para o seu perfil no momento. Solicite a liberação ao Administrador Máximo (Raphael Caiado).")
@@ -99,6 +107,8 @@ def main():
         renderizar_tela_relatorios(email_robo, senha_robo)
     elif modulo_atual == OPCOES_MENU_SISTEMA[2]:
         renderizar_tela_consultor_gemini()
+    elif modulo_atual == OPCOES_MENU_SISTEMA[3] and eh_adm_max:
+        renderizar_tela_configuracoes_e_preferencias(lista_categorias)
     else:
         renderizar_tela_principal(email_robo, senha_robo, incluir_obs, lista_categorias)
 
