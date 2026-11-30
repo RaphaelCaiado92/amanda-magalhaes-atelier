@@ -761,11 +761,11 @@
   },
   "V2|17/11/2026|20.00|6afc5aaf-ef8d-4838-a1be-0e8cf7ebae38|COMPRA NO DEBITO - MEGA COMERCIO": {
     "Lançar?": false,
-    "Grupo_Salvo": "Pronto"
+    "Grupo_Salvo": "Duplicidade"
   },
   "V2|17/11/2026|2.00|6afc8180-61d4-4e58-9fe6-51a60b307b91|COMPRA NO DEBITO - MEGA COMERCIO": {
     "Lançar?": false,
-    "Grupo_Salvo": "Pronto"
+    "Grupo_Salvo": "Duplicidade"
   },
   "V2|16/11/2026|1.80|N10177|TARIFA BANCARIA LIQUIDACAO QRCODE PIX": {
     "Lançar?": true,
@@ -1110,20 +1110,20 @@
     "Editado_Manualmente": true
   },
   "V2|19/11/2026|359.74|N101AC|PAGTO ELETRON  COBRANCA SAO CAETANO": {
-    "Lançar?": false,
-    "Grupo_Salvo": "Duplicidade"
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
   },
   "V2|19/11/2026|1.75|N101C2|TARIFA BANCARIA TRANSF PGTO PIX": {
-    "Lançar?": false,
-    "Grupo_Salvo": "Duplicidade"
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
   },
   "V2|19/11/2026|1.75|N101D8|TARIFA BANCARIA TRANSF PGTO PIX": {
-    "Lançar?": false,
-    "Grupo_Salvo": "Duplicidade"
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
   },
   "V2|19/11/2026|150.00|N101EE|PIX ENVIADO DES: MARISMAR DAS GRACAS F 1": {
-    "Lançar?": false,
-    "Grupo_Salvo": "Duplicidade"
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
   },
   "V2|19/11/2026|100.00|N10204|PIX ENVIADO DES: MAGALHAES CAIADO LTDA 1": {
     "Lançar?": false,
@@ -1135,8 +1135,8 @@
     "Detalhe_Manual": "Movido manualmente para Duplicidades"
   },
   "V2|19/11/2026|170.00|N1021A|PIX ENVIADO DES: DANIEL DE AZEVEDO MAR 1": {
-    "Lançar?": false,
-    "Grupo_Salvo": "Duplicidade"
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
   },
   "V2|19/11/2026|170.00|N10230|PIX ENVIADO DES: NICOLY SILVA ALVES BA 1": {
     "Lançar?": false,
@@ -1148,49 +1148,49 @@
     "Detalhe_Manual": "Movido manualmente para Duplicidades"
   },
   "V2|19/11/2026|50.00|N10246|PIX ENVIADO DES: LESLEY KATTHEN DOMING 1": {
-    "Lançar?": false,
-    "Grupo_Salvo": "Duplicidade",
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão",
     "Nome no Sistema": "Lesley Katthen",
     "Categoria": "Adiantametos - Vales",
     "Editado_Manualmente": true
   },
   "V2|19/11/2026|400.00|N1025C|PIX ENVIADO DES: JOSILENE SALES DA SIL 1": {
-    "Lançar?": false,
-    "Grupo_Salvo": "Duplicidade"
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
   },
   "V2|19/11/2026|60.00|N10272|PIX ENVIADO DES: ODILAINE PEREIRA BARR 1": {
-    "Lançar?": false,
-    "Grupo_Salvo": "Duplicidade",
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão",
     "Nome no Sistema": "Colchetes de Body",
     "Categoria": "Aviamentos",
     "Editado_Manualmente": true
   },
   "V2|19/11/2026|100.00|N10288|PIX ENVIADO DES: AMANDA DE MEIRA MAGAL 1": {
-    "Lançar?": false,
-    "Grupo_Salvo": "Duplicidade"
+    "Lançar?": true,
+    "Grupo_Salvo": "Sócios"
   },
   "V2|19/11/2026|150.00|N1029E|PIX ENVIADO DES: VANDERLEA GUEDES PINT 1": {
-    "Lançar?": false,
-    "Grupo_Salvo": "Duplicidade",
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão",
     "Nome no Sistema": "Vanderlea Guedes",
     "Categoria": "Prestadores de serviços",
     "Editado_Manualmente": true
   },
   "V2|19/11/2026|240.00|N102B4|PIX ENVIADO DES: DANIEL DE AZEVEDO MAR 1": {
-    "Lançar?": false,
-    "Grupo_Salvo": "Duplicidade"
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
   },
   "V2|19/11/2026|400.00|N102CA|PIX ENVIADO DES: WENDEL MACEDO PRIMO   1": {
-    "Lançar?": false,
-    "Grupo_Salvo": "Duplicidade"
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
   },
   "V2|19/11/2026|16.96|N102E0|PIX QR CODE DINAMICO DES: UBER DO BRASIL": {
-    "Lançar?": false,
-    "Grupo_Salvo": "Duplicidade"
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
   },
   "V2|19/11/2026|60.95|N102F6|PIX QR CODE DINAMICO DES: UBER DO BRASIL": {
-    "Lançar?": false,
-    "Grupo_Salvo": "Duplicidade",
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto",
     "Nome no Sistema": "uber",
     "Categoria": "Uber para colaboradoras",
     "Editado_Manualmente": true
@@ -1448,6 +1448,1429 @@
     "Grupo_Salvo": "Duplicidade",
     "Nome no Sistema": "Padaria",
     "Categoria": "Alimentação na produção (café, lanches, água, etc)",
+    "Editado_Manualmente": true
+  },
+  "V2|23/11/2026|119.90|N103A2|PAGTO ELETRON  COBRANCA INTERNET FABRICA": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|23/11/2026|320.00|N103B8|PAGTO ELETRON  COBRANCA TECIDOS SAO CAET": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|23/11/2026|1043.44|N103CE|PAGTO ELETRON  COBRANCA TECIDOS SAO CAET": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|23/11/2026|0.90|N103E4|TARIFA BANCARIA LIQUIDACAO QRCODE PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|23/11/2026|1.75|N103FA|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|1.75|N10410|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|1.75|N10426|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|46.00|N1043C|PIX ENVIADO DES: MAYNAH EVELYN DA ROCH 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|100.00|N10452|PIX ENVIADO DES: ODILAINE PEREIRA BARR 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|150.00|N10468|PIX ENVIADO DES: MARIA CORREA DA ROCHA 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|240.00|N1047E|PIX ENVIADO DES: LIVIA DE SOUZA SANT A 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|42.00|N10494|PIX ENVIADO DES: DANIELA LIMA DOS SANT 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|300.00|N104AA|PIX ENVIADO DES: WALDIRENE IONE DE MEI 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|500.00|N104C0|PIX ENVIADO DES: AMANDA DE MEIRA MAGAL 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|85.00|N104D6|PIX ENVIADO DES: FIO A FIO COMERCIAL L 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|100.00|N104EC|PIX ENVIADO DES: MILHOLI AGUAS LTDA    2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|200.00|N10502|PIX ENVIADO DES: MAGALHAES CAIADO LTDA 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|23/11/2026|34.60|N10518|PIX ENVIADO DES: ODILAINE PEREIRA BARR 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|200.00|N1052E|PIX ENVIADO DES: LORENA SILVA LEAO     2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|15.00|N10544|PIX ENVIADO DES: DANIEL DE AZEVEDO MAR 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|10.00|N1055A|PIX ENVIADO DES: ODILAINE PEREIRA BARR 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|130.00|N10570|PIX ENVIADO DES: DANIEL DE AZEVEDO MAR 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|100.00|N10586|PIX ENVIADO DES: AMANDA DE MEIRA MAGAL 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|150.00|N1059C|PIX ENVIADO DES: VANDERLEA GUEDES PINT 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|68.79|N105B2|PIX QR CODE ESTATICO DES: PIX MARKETPLAC": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|8800.00|N105C8|PIX QR CODE DINAMICO DES: RECEBTO PAGTO ": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|2932.77|N105DE|PIX QR CODE DINAMICO DES: MINISTERIO DA ": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|50.08|N105F4|CONTA DE TELEFONE INTERNET --VIVO/ES": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|24/11/2026|3.60|N1064C|TARIFA BANCARIA LIQUIDACAO QRCODE PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|24/11/2026|1.75|N10662|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|24/11/2026|1.75|N10678|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|24/11/2026|1.75|N1068E|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|24/11/2026|1.75|N106A4|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|24/11/2026|1.75|N106BA|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|24/11/2026|1.75|N106D0|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|24/11/2026|1.75|N106E6|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|24/11/2026|1.75|N106FC|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|24/11/2026|1.75|N10712|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|24/11/2026|1.75|N10728|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|24/11/2026|1.75|N1073E|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|24/11/2026|300.00|N10754|PIX ENVIADO DES: ODILAINE PEREIRA BARR 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|24/11/2026|120.00|N1076A|PIX ENVIADO DES: DANIEL DE AZEVEDO MAR 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|24/11/2026|21.99|N10780|PIX QR CODE DINAMICO DES: UBER DO BRASIL": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|25/11/2026|0.90|N107EE|TARIFA BANCARIA LIQUIDACAO QRCODE PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|25/11/2026|1.80|N10804|TARIFA BANCARIA LIQUIDACAO QRCODE PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|25/11/2026|1.75|N1081A|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|25/11/2026|1.75|N10830|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|25/11/2026|1.75|N10846|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|25/11/2026|1.75|N1085C|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|25/11/2026|1.75|N10872|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|25/11/2026|1.75|N10888|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|25/11/2026|1.75|N1089E|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|25/11/2026|1.75|N108B4|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|25/11/2026|1.75|N108CA|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|25/11/2026|1.75|N108E0|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|25/11/2026|1.75|N108F6|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|25/11/2026|1.75|N1090C|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|25/11/2026|1.75|N10922|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|25/11/2026|1.75|N10938|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|25/11/2026|1.75|N1094E|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|25/11/2026|1.75|N10964|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|25/11/2026|1.75|N1097A|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|25/11/2026|200.00|N10990|PIX ENVIADO DES: MAGALHAES CAIADO LTDA 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|25/11/2026|79.90|N109A6|PIX ENVIADO DES: ODILAINE PEREIRA BARR 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|25/11/2026|150.00|N109BC|PIX ENVIADO DES: MAGALHAES CAIADO LTDA 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|25/11/2026|2170.00|N109D2|PIX ENVIADO DES: REGIANE FELIX DOS SAN 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|25/11/2026|144.00|N109E8|PIX ENVIADO DES: AMANDA DE O BORTOLOTT 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|25/11/2026|20.00|N109FE|PIX ENVIADO DES: ODILAINE PEREIRA BARR 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|25/11/2026|50.00|N10A14|PIX ENVIADO DES: ODILAINE PEREIRA BARR 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|25/11/2026|77.85|N10A40|PIX QR CODE DINAMICO DES: IFOOD.COM AGEN": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|26/11/2026|1.75|N10B48|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|26/11/2026|1.75|N10B5E|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|26/11/2026|100.00|N10B74|PIX ENVIADO DES: ODILAINE PEREIRA BARR 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|26/11/2026|300.00|N10B8A|PIX ENVIADO DES: MARISMAR DAS GRACAS F 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|26/11/2026|120.00|N10BA0|PIX ENVIADO DES: DANIEL DE AZEVEDO MAR 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|26/11/2026|150.00|N10BB6|PIX ENVIADO DES: MARLUCI WERNER PAIVA  2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|26/11/2026|100.00|N10BCC|PIX QR CODE ESTATICO DES: AMANDA DE MEIR": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Sócios"
+  },
+  "V2|27/11/2026|1.75|N10CD4|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|27/11/2026|1.75|N10CEA|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|27/11/2026|1.75|N10D00|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|27/11/2026|1.75|N10D16|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|27/11/2026|1.75|N10D2C|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|27/11/2026|1.75|N10D42|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|27/11/2026|1.75|N10D58|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|27/11/2026|104.44|N10D6E|TITULO DE CAPITALIZACAO CAPITALIZACAO  1": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Sócios"
+  },
+  "V2|27/11/2026|100.00|N10D84|PIX ENVIADO DES: ODILAINE PEREIRA BARR 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|27/11/2026|190.00|N10D9A|PIX ENVIADO DES: AMANDA DE MEIRA MAGAL 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Sócios"
+  },
+  "V2|27/11/2026|150.00|N10DB0|PIX ENVIADO DES: MAGALHAES CAIADO LTDA 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|27/11/2026|100.00|N10DC6|PIX ENVIADO DES: DANIEL DE AZEVEDO MAR 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|27/11/2026|80.00|N10DDC|PIX ENVIADO DES: MAGALHAES CAIADO LTDA 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|27/11/2026|320.00|N10DF2|PIX ENVIADO DES: LIVIA DE SOUZA SANT A 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|27/11/2026|150.00|N10E08|PIX ENVIADO DES: ODILAINE PEREIRA BARR 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|27/11/2026|50.00|N10E1E|PIX ENVIADO DES: ODILAINE PEREIRA BARR 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|27/11/2026|158.29|N10E34|PIX QR CODE DINAMICO DES: IFOOD.COM AGEN": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|30/11/2026|21.00|N10E60|PIX ENVIADO DES: MAYNAH EVELYN DA ROCH 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|100.00|N10E76|PIX ENVIADO DES: AMANDA DE MEIRA MAGAL 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Sócios"
+  },
+  "V2|30/11/2026|440.00|N10E8C|PIX ENVIADO DES: RAPHAEL FROZI CAIADO  2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Sócios"
+  },
+  "V2|30/11/2026|104.44|N10EB8|LANCAMENTO A DEBITO": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|1975.46|N10ECC|OPERACAO CAPITAL GIRO": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|30/11/2026|150.00|N10EE0|PIX ENVIADO DES: MAGALHAES CAIADO LTDA 3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|122.88|N10EF6|PIX QR CODE DINAMICO DES: BRASIL RADIOWA": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|30/11/2026|500.00|N10F0C|PIX ENVIADO DES: RAPHAEL FROZI CAIADO  3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Sócios"
+  },
+  "V2|30/11/2026|35.90|N10F22|PIX ENVIADO DES: MARCIA MARIA ZANON AL 3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|30/11/2026|103.50|N10F38|PIX QR CODE ESTATICO DES: FIO A FIO COME": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|30/11/2026|155.53|N10F64|PIX ENVIADO DES: LESLEY KATTHEN DOMING 3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|1200.59|N10F7A|PIX ENVIADO DES: LEILA PEREIRA BATISTA 3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|1979.71|N10F90|PIX ENVIADO DES: MAYNAH EVELYN DA ROCH 3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|1000.57|N10FA6|PIX ENVIADO DES: JOSEANE LIMA DA SILVA 3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|1698.74|N10FBC|PIX ENVIADO DES: WALCLEA MARIA CRISTO  3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|1465.27|N10FD2|PIX ENVIADO DES: AESHILEY ANDRADE FERR 3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|1186.12|N10FE8|PIX ENVIADO DES: ODILAINE PEREIRA BARR 3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|926.52|N10FFE|PIX ENVIADO DES: JOSILENE SALES DA SIL 3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|1181.09|N11014|PIX ENVIADO DES: NICOLY SILVA ALVES BA 3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|1479.71|N1102A|PIX ENVIADO DES: DANIELA LIMA DOS SANT 3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|885.34|N11040|PIX ENVIADO DES: VANDERLEA GUEDES PINT 3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|100.00|N1106C|PIX ENVIADO DES: MILHOLI AGUAS LTDA    3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|30/11/2026|7.00|N11082|PIX ENVIADO DES: ANDREA SANTOS TRINDAD 3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|27/11/2026|1.75|N111DC|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|27/11/2026|1.75|N111F2|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|27/11/2026|1.75|N11208|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|27/11/2026|1.75|N1121E|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|27/11/2026|1.75|N11234|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|27/11/2026|1.75|N1124A|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|27/11/2026|1.75|N11260|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|27/11/2026|104.44|N11276|TITULO DE CAPITALIZACAO CAPITALIZACAO  1": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Sócios"
+  },
+  "V2|27/11/2026|100.00|N1128C|PIX ENVIADO DES: ODILAINE PEREIRA BARR 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|27/11/2026|190.00|N112A2|PIX ENVIADO DES: AMANDA DE MEIRA MAGAL 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Sócios"
+  },
+  "V2|27/11/2026|150.00|N112B8|PIX ENVIADO DES: MAGALHAES CAIADO LTDA 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|27/11/2026|100.00|N112CE|PIX ENVIADO DES: DANIEL DE AZEVEDO MAR 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|27/11/2026|80.00|N112E4|PIX ENVIADO DES: MAGALHAES CAIADO LTDA 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|27/11/2026|320.00|N112FA|PIX ENVIADO DES: LIVIA DE SOUZA SANT A 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|27/11/2026|150.00|N11310|PIX ENVIADO DES: ODILAINE PEREIRA BARR 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|27/11/2026|50.00|N11326|PIX ENVIADO DES: ODILAINE PEREIRA BARR 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|27/11/2026|158.29|N1133C|PIX QR CODE DINAMICO DES: IFOOD.COM AGEN": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|30/11/2026|21.00|N11368|PIX ENVIADO DES: MAYNAH EVELYN DA ROCH 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|100.00|N1137E|PIX ENVIADO DES: AMANDA DE MEIRA MAGAL 2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Sócios"
+  },
+  "V2|30/11/2026|440.00|N11394|PIX ENVIADO DES: RAPHAEL FROZI CAIADO  2": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Sócios"
+  },
+  "V2|30/11/2026|104.44|N113C0|LANCAMENTO A DEBITO": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|1975.46|N113D4|OPERACAO CAPITAL GIRO": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|30/11/2026|150.00|N113E8|PIX ENVIADO DES: MAGALHAES CAIADO LTDA 3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|122.88|N113FE|PIX QR CODE DINAMICO DES: BRASIL RADIOWA": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|30/11/2026|500.00|N11414|PIX ENVIADO DES: RAPHAEL FROZI CAIADO  3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Sócios"
+  },
+  "V2|30/11/2026|35.90|N1142A|PIX ENVIADO DES: MARCIA MARIA ZANON AL 3": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|30/11/2026|103.50|N11440|PIX QR CODE ESTATICO DES: FIO A FIO COME": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|30/11/2026|155.53|N1146C|PIX ENVIADO DES: LESLEY KATTHEN DOMING 3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|1200.59|N11482|PIX ENVIADO DES: LEILA PEREIRA BATISTA 3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|1979.71|N11498|PIX ENVIADO DES: MAYNAH EVELYN DA ROCH 3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|1000.57|N114AE|PIX ENVIADO DES: JOSEANE LIMA DA SILVA 3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|1698.74|N114C4|PIX ENVIADO DES: WALCLEA MARIA CRISTO  3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|1465.27|N114DA|PIX ENVIADO DES: AESHILEY ANDRADE FERR 3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|1186.12|N114F0|PIX ENVIADO DES: ODILAINE PEREIRA BARR 3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|926.52|N11506|PIX ENVIADO DES: JOSILENE SALES DA SIL 3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|1181.09|N1151C|PIX ENVIADO DES: NICOLY SILVA ALVES BA 3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|1479.71|N11532|PIX ENVIADO DES: DANIELA LIMA DOS SANT 3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|885.34|N11548|PIX ENVIADO DES: VANDERLEA GUEDES PINT 3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|100.00|N11574|PIX ENVIADO DES: MILHOLI AGUAS LTDA    3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|30/11/2026|7.00|N1158A|PIX ENVIADO DES: ANDREA SANTOS TRINDAD 3": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|30/11/2026|104.44|N115E4|TITULO DE CAPITALIZACAO CAPITALIZACAO  1": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Sócios"
+  },
+  "V2|02/12/2026|275.59|N11606|ENCARGOS LIMITE DE CRED": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|04/12/2026|3700.46|N11626|OPERACAO CAPITAL GIRO": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|07/12/2026|1084.69|N11646|OPERACAO CAPITAL GIRO": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|10/12/2026|707.68|N11666|PAGTO ELETRON  COBRANCA 0703741333010730": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|10/12/2026|6239.62|N1167A|GASTOS CARTAO DE CREDITO": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|23/11/2026|119.90|N10192|PAGTO ELETRON  COBRANCA INTERNET FABRICA": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|320.00|N101A8|PAGTO ELETRON  COBRANCA TECIDOS SAO CAET": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|1043.44|N101BE|PAGTO ELETRON  COBRANCA TECIDOS SAO CAET": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|0.90|N101D4|TARIFA BANCARIA LIQUIDACAO QRCODE PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|1.75|N101EA|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|23/11/2026|1.75|N10200|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|23/11/2026|1.75|N10216|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|23/11/2026|46.00|N1022C|PIX ENVIADO DES: MAYNAH EVELYN DA ROCH 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|100.00|N10242|PIX ENVIADO DES: ODILAINE PEREIRA BARR 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Grupo_Manual": "Duplicidade",
+    "Detalhe_Manual": "Movido manualmente para Duplicidades",
+    "Nome no Sistema": "Odilaine",
+    "Categoria": "Vale transporte",
+    "Editado_Manualmente": true
+  },
+  "V2|23/11/2026|150.00|N10258|PIX ENVIADO DES: MARIA CORREA DA ROCHA 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "faxina semanal",
+    "Categoria": "Prestadores de serviços",
+    "Editado_Manualmente": true
+  },
+  "V2|23/11/2026|240.00|N1026E|PIX ENVIADO DES: LIVIA DE SOUZA SANT A 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Livia De Souza Sant A 23/11",
+    "Categoria": "Prestadores de serviços",
+    "Editado_Manualmente": true
+  },
+  "V2|23/11/2026|42.00|N10284|PIX ENVIADO DES: DANIELA LIMA DOS SANT 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|300.00|N1029A|PIX ENVIADO DES: WALDIRENE IONE DE MEI 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "salario wal",
+    "Categoria": "Folha de pagamento",
+    "Editado_Manualmente": true
+  },
+  "V2|23/11/2026|500.00|N102B0|PIX ENVIADO DES: AMANDA DE MEIRA MAGAL 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Retirada Amanda",
+    "Categoria": "Retirada Amanda",
+    "Editado_Manualmente": true
+  },
+  "V2|23/11/2026|85.00|N102C6|PIX ENVIADO DES: FIO A FIO COMERCIAL L 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "aviamentos fio a fio",
+    "Categoria": "Aviamentos",
+    "Editado_Manualmente": true
+  },
+  "V2|23/11/2026|100.00|N102DC|PIX ENVIADO DES: MILHOLI AGUAS LTDA    2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "copo de agua",
+    "Categoria": "Recepção (biscoito, café e etc)",
+    "Editado_Manualmente": true
+  },
+  "V2|23/11/2026|200.00|N102F2|PIX ENVIADO DES: MAGALHAES CAIADO LTDA 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Grupo_Manual": "Duplicidade",
+    "Detalhe_Manual": "Movido manualmente para Duplicidades",
+    "Nome no Sistema": "Compras diversas pelo cartão do atelier",
+    "Categoria": "Alimentação na produção (café, lanches, água, etc)",
+    "Editado_Manualmente": true
+  },
+  "V2|23/11/2026|34.60|N10308|PIX ENVIADO DES: ODILAINE PEREIRA BARR 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|200.00|N1031E|PIX ENVIADO DES: LORENA SILVA LEAO     2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|15.00|N10334|PIX ENVIADO DES: DANIEL DE AZEVEDO MAR 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "motouber daniel",
+    "Categoria": "Transporte GRI - VIX -VIX - GRI",
+    "Editado_Manualmente": true
+  },
+  "V2|23/11/2026|10.00|N1034A|PIX ENVIADO DES: ODILAINE PEREIRA BARR 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|130.00|N10360|PIX ENVIADO DES: DANIEL DE AZEVEDO MAR 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|100.00|N10376|PIX ENVIADO DES: AMANDA DE MEIRA MAGAL 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|150.00|N1038C|PIX ENVIADO DES: VANDERLEA GUEDES PINT 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|68.79|N103A2|PIX QR CODE ESTATICO DES: PIX MARKETPLAC": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|8800.00|N103B8|PIX QR CODE DINAMICO DES: RECEBTO PAGTO ": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|2932.77|N103CE|PIX QR CODE DINAMICO DES: MINISTERIO DA ": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|50.08|N103E4|CONTA DE TELEFONE INTERNET --VIVO/ES": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|24/11/2026|3.60|N1043C|TARIFA BANCARIA LIQUIDACAO QRCODE PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|24/11/2026|1.75|N10452|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|24/11/2026|1.75|N10468|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|24/11/2026|1.75|N1047E|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|24/11/2026|1.75|N10494|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|24/11/2026|1.75|N104AA|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|24/11/2026|1.75|N104C0|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|24/11/2026|1.75|N104D6|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|24/11/2026|1.75|N104EC|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|24/11/2026|1.75|N10502|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|24/11/2026|1.75|N10518|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|24/11/2026|1.75|N1052E|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|24/11/2026|300.00|N10544|PIX ENVIADO DES: ODILAINE PEREIRA BARR 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|24/11/2026|120.00|N1055A|PIX ENVIADO DES: DANIEL DE AZEVEDO MAR 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "motouber daniel",
+    "Categoria": "Transporte GRI - VIX -VIX - GRI",
+    "Editado_Manualmente": true
+  },
+  "V2|24/11/2026|21.99|N10570|PIX QR CODE DINAMICO DES: UBER DO BRASIL": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "uber",
+    "Categoria": "Transporte GRI - VIX -VIX - GRI",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|0.90|N105DE|TARIFA BANCARIA LIQUIDACAO QRCODE PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|1.80|N105F4|TARIFA BANCARIA LIQUIDACAO QRCODE PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|1.75|N1060A|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|1.75|N10620|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|1.75|N10636|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|1.75|N1064C|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|1.75|N10662|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|1.75|N10678|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|1.75|N1068E|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|1.75|N106A4|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|1.75|N106BA|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|1.75|N106D0|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|1.75|N106E6|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|1.75|N106FC|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|1.75|N10712|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|1.75|N10728|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|1.75|N1073E|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|1.75|N10754|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|1.75|N1076A|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|200.00|N10780|PIX ENVIADO DES: MAGALHAES CAIADO LTDA 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Grupo_Manual": "Duplicidade",
+    "Detalhe_Manual": "Movido manualmente para Duplicidades",
+    "Nome no Sistema": "Compras diversas pelo cartão do atelier",
+    "Categoria": "Alimentação na produção (café, lanches, água, etc)",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|79.90|N10796|PIX ENVIADO DES: ODILAINE PEREIRA BARR 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Festa aniverário produção",
+    "Categoria": "Alimentação na produção (café, lanches, água, etc)",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|150.00|N107AC|PIX ENVIADO DES: MAGALHAES CAIADO LTDA 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Grupo_Manual": "Duplicidade",
+    "Detalhe_Manual": "Movido manualmente para Duplicidades",
+    "Nome no Sistema": "Compras diversas pelo cartão do atelier",
+    "Categoria": "Alimentação na produção (café, lanches, água, etc)",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|2170.00|N107C2|PIX ENVIADO DES: REGIANE FELIX DOS SAN 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Regiane Felix",
+    "Categoria": "13º,férias, recisões",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|144.00|N107D8|PIX ENVIADO DES: AMANDA DE O BORTOLOTT 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Bolo de aniversário",
+    "Categoria": "Alimentação na produção (café, lanches, água, etc)",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|20.00|N107EE|PIX ENVIADO DES: ODILAINE PEREIRA BARR 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Odilaine",
+    "Categoria": "Bazar - (logistica, aviamentos, papelaria e etc)",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|50.00|N10804|PIX ENVIADO DES: ODILAINE PEREIRA BARR 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Odilaine",
+    "Categoria": "Bazar - (logistica, aviamentos, papelaria e etc)",
+    "Editado_Manualmente": true
+  },
+  "V2|25/11/2026|77.85|N10830|PIX QR CODE DINAMICO DES: IFOOD.COM AGEN": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Ifood Pago Instituica",
+    "Categoria": "Alimentação na produção (café, lanches, água, etc)",
+    "Editado_Manualmente": true
+  },
+  "V2|26/11/2026|1.75|N10938|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|26/11/2026|1.75|N1094E|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|26/11/2026|100.00|N10964|PIX ENVIADO DES: ODILAINE PEREIRA BARR 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Odilaine",
+    "Categoria": "Bazar - (logistica, aviamentos, papelaria e etc)",
+    "Editado_Manualmente": true
+  },
+  "V2|26/11/2026|300.00|N1097A|PIX ENVIADO DES: MARISMAR DAS GRACAS F 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Marismar Das Gracas F",
+    "Categoria": "Prestadores de serviços",
+    "Editado_Manualmente": true
+  },
+  "V2|26/11/2026|120.00|N10990|PIX ENVIADO DES: DANIEL DE AZEVEDO MAR 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "motouber daniel",
+    "Categoria": "Transporte GRI - VIX -VIX - GRI",
+    "Editado_Manualmente": true
+  },
+  "V2|26/11/2026|150.00|N109A6|PIX ENVIADO DES: MARLUCI WERNER PAIVA  2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "marluci plissado",
+    "Categoria": "Prestadores de serviços",
+    "Editado_Manualmente": true
+  },
+  "V2|26/11/2026|100.00|N109BC|PIX QR CODE ESTATICO DES: AMANDA DE MEIR": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Retirada Amanda",
+    "Categoria": "Retirada Amanda",
+    "Editado_Manualmente": true
+  },
+  "V2|27/11/2026|1.75|N10AEA|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|27/11/2026|1.75|N10B00|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|27/11/2026|1.75|N10B16|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|27/11/2026|1.75|N10B2C|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|27/11/2026|1.75|N10B42|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|27/11/2026|1.75|N10B58|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|27/11/2026|1.75|N10B6E|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|27/11/2026|104.44|N10B84|TITULO DE CAPITALIZACAO CAPITALIZACAO  1": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Capitalização",
+    "Categoria": "Retirada Raphael",
+    "Editado_Manualmente": true
+  },
+  "V2|27/11/2026|100.00|N10B9A|PIX ENVIADO DES: ODILAINE PEREIRA BARR 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Odilaine",
+    "Categoria": "Adiantametos - Vales",
+    "Editado_Manualmente": true
+  },
+  "V2|27/11/2026|190.00|N10BB0|PIX ENVIADO DES: AMANDA DE MEIRA MAGAL 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Retirada Amanda",
+    "Categoria": "Retirada Amanda",
+    "Editado_Manualmente": true
+  },
+  "V2|27/11/2026|150.00|N10BC6|PIX ENVIADO DES: MAGALHAES CAIADO LTDA 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Compras diversas pelo cartão do atelier",
+    "Categoria": "Alimentação na produção (café, lanches, água, etc)",
+    "Editado_Manualmente": true
+  },
+  "V2|27/11/2026|100.00|N10BDC|PIX ENVIADO DES: DANIEL DE AZEVEDO MAR 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "motouber daniel",
+    "Categoria": "Transporte GRI - VIX -VIX - GRI",
+    "Editado_Manualmente": true
+  },
+  "V2|27/11/2026|80.00|N10BF2|PIX ENVIADO DES: MAGALHAES CAIADO LTDA 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Compras diversas pelo cartão do atelier",
+    "Categoria": "Alimentação na produção (café, lanches, água, etc)",
+    "Editado_Manualmente": true
+  },
+  "V2|27/11/2026|320.00|N10C08|PIX ENVIADO DES: LIVIA DE SOUZA SANT A 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Livia De Souza Sant A 27/11",
+    "Categoria": "Prestadores de serviços",
+    "Editado_Manualmente": true
+  },
+  "V2|27/11/2026|150.00|N10C1E|PIX ENVIADO DES: ODILAINE PEREIRA BARR 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Odilaine",
+    "Categoria": "Bazar - (logistica, aviamentos, papelaria e etc)",
+    "Editado_Manualmente": true
+  },
+  "V2|27/11/2026|50.00|N10C34|PIX ENVIADO DES: ODILAINE PEREIRA BARR 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Odilaine",
+    "Categoria": "Bazar - (logistica, aviamentos, papelaria e etc)",
+    "Editado_Manualmente": true
+  },
+  "V2|27/11/2026|158.29|N10C4A|PIX QR CODE DINAMICO DES: IFOOD.COM AGEN": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Ifood Pago Instituica",
+    "Categoria": "Alimentação na produção (café, lanches, água, etc)",
+    "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|21.00|N10C76|PIX ENVIADO DES: MAYNAH EVELYN DA ROCH 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Maynah",
+    "Categoria": "Uber para colaboradoras",
+    "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|100.00|N10C8C|PIX ENVIADO DES: AMANDA DE MEIRA MAGAL 2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Retirada Amanda",
+    "Categoria": "Retirada Amanda",
+    "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|440.00|N10CA2|PIX ENVIADO DES: RAPHAEL FROZI CAIADO  2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Retirada Raphael",
+    "Categoria": "Retirada Raphael",
+    "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|104.44|N10CCE|LANCAMENTO A DEBITO": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Lancamento A Debito",
+    "Categoria": "Gastos gerais",
+    "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|1975.46|N10CE2|OPERACAO CAPITAL GIRO": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "emprestimo",
+    "Categoria": "Empréstimo",
+    "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|150.00|N10CF6|PIX ENVIADO DES: MAGALHAES CAIADO LTDA 3": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Compras diversas pelo cartão do atelier",
+    "Categoria": "Alimentação na produção (café, lanches, água, etc)",
+    "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|122.88|N10D0C|PIX QR CODE DINAMICO DES: BRASIL RADIOWA": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "internet produção",
+    "Categoria": "Telefone e internet",
+    "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|500.00|N10D22|PIX ENVIADO DES: RAPHAEL FROZI CAIADO  3": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Retirada Raphael",
+    "Categoria": "Retirada Raphael",
+    "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|35.90|N10D38|PIX ENVIADO DES: MARCIA MARIA ZANON AL 3": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Marcia Maria Zanon Al",
+    "Categoria": "Aviamentos",
+    "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|103.50|N10D4E|PIX QR CODE ESTATICO DES: FIO A FIO COME": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "aviamentos fio a fio",
+    "Categoria": "Aviamentos",
+    "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|155.53|N10D7A|PIX ENVIADO DES: LESLEY KATTHEN DOMING 3": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Lesley Katthen",
+    "Categoria": "13º,férias, recisões",
+    "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|1200.59|N10D90|PIX ENVIADO DES: LEILA PEREIRA BATISTA 3": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Leila Pereira",
+    "Categoria": "13º,férias, recisões",
+    "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|1979.71|N10DA6|PIX ENVIADO DES: MAYNAH EVELYN DA ROCH 3": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Maynah",
+    "Categoria": "13º,férias, recisões",
+    "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|1000.57|N10DBC|PIX ENVIADO DES: JOSEANE LIMA DA SILVA 3": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Joseane Lima",
+    "Categoria": "13º,férias, recisões",
+    "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|1698.74|N10DD2|PIX ENVIADO DES: WALCLEA MARIA CRISTO  3": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Walclea Maria",
+    "Categoria": "13º,férias, recisões",
+    "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|1465.27|N10DE8|PIX ENVIADO DES: AESHILEY ANDRADE FERR 3": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Aeshiley",
+    "Categoria": "13º,férias, recisões",
+    "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|1186.12|N10DFE|PIX ENVIADO DES: ODILAINE PEREIRA BARR 3": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Odilaine",
+    "Categoria": "13º,férias, recisões",
+    "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|926.52|N10E14|PIX ENVIADO DES: JOSILENE SALES DA SIL 3": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Josilene",
+    "Categoria": "13º,férias, recisões",
+    "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|1181.09|N10E2A|PIX ENVIADO DES: NICOLY SILVA ALVES BA 3": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Nicoly Silva",
+    "Categoria": "13º,férias, recisões",
+    "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|1479.71|N10E40|PIX ENVIADO DES: DANIELA LIMA DOS SANT 3": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Daniela Lima",
+    "Categoria": "13º,férias, recisões",
+    "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|885.34|N10E56|PIX ENVIADO DES: VANDERLEA GUEDES PINT 3": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Vanderlea Guedes",
+    "Categoria": "13º,férias, recisões",
+    "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|100.00|N10E82|PIX ENVIADO DES: MILHOLI AGUAS LTDA    3": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "copo de agua",
+    "Categoria": "Recepção (biscoito, café e etc)",
+    "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|7.00|N10E98|PIX ENVIADO DES: ANDREA SANTOS TRINDAD 3": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Andrea Santos Trindad 30/11",
+    "Categoria": "Gastos gerais",
+    "Editado_Manualmente": true
+  },
+  "V2|23/11/2026|80.00|6b049f40-0fe3-4c38-9d4b-195cc422e109|TRANSFERENCIA ENVIADA PELO PIX - ROSALIN": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|23/11/2026|80.00|6b049f58-f344-4d70-b2f3-0b3d4397c516|TRANSFERENCIA ENVIADA PELO PIX - ROSALIN": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|25/11/2026|284.20|N1081A|PIX QR CODE DINAMICO DES: RAIZEN SOLUCOE": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Shell Box",
+    "Categoria": "Combustível",
+    "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|285.21|N10CB8|PIX QR CODE DINAMICO DES: RAIZEN SOLUCOE": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Shell Box",
+    "Categoria": "Combustível",
     "Editado_Manualmente": true
   }
 }
