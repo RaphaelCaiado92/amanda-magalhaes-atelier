@@ -1,0 +1,476 @@
+import os
+import json
+import time
+import hashlib
+import secrets
+import streamlit as st
+
+from config import ARQUIVO_USUARIOS_AUTH, obter_data_uri_logo
+
+EMAIL_ADM_MAXIMO = "raphaelfcaiado@gmail.com"
+SENHA_INICIAL_PADRAO = "Senha123!"
+
+# Catálogo oficial de funções liberáveis pelo Administrador Máximo (Raphael Caiado)
+CATALOGO_PERMISSOES = {
+    "mod_conciliacao_ofx": "Módulo 01 · Conciliação Bancária (OFX)",
+    "acao_lancar_weblocacao": "↳ Autorizar e Lançar Contas no Web Locação (Robô)",
+    "acao_gerenciar_regras": "↳ Criar, Editar e Excluir Regras Automáticas (De-Para)",
+    "mod_relatorio_dre": "Módulo 02 · Relatório DRE & Fluxo de Caixa",
+    "acao_extrair_dre_weblocacao": "↳ Extrair / Atualizar DRE e Caixa no Web Locação",
+    "acao_compartilhar_relatorio": "↳ Gerar Link Externo / Compartilhar Relatório",
+    "mod_consultoria_ia": "Módulo 03 · Consultoria Executiva IA (Gemini)",
+    "acao_config_sistema": "Configurações Técnicas (Credenciais Web Locação, Chave IA e Histórico)"
+}
+
+SOCIOS_INICIAIS = [
+    {
+        "email": "raphaelfcaiado@gmail.com",
+        "nome": "Raphael Caiado",
+        "cargo": "Sócio · Administrador Máximo",
+        "is_master_admin": True
+    },
+    {
+        "email": "amandammbarbalho@gmail.com",
+        "nome": "Amanda Magalhães",
+        "cargo": "Sócia · Diretora Criativa",
+        "is_master_admin": False
+    },
+    {
+        "email": "correiodobreno@gmail.com",
+        "nome": "Breno Meira",
+        "cargo": "Sócio · Gestão & Marketing",
+        "is_master_admin": False
+    }
+]
+
+
+def _gerar_hash_senha(senha_texto, salt_hex=None):
+    """Gera hash PBKDF2-HMAC-SHA256 com 120.000 iterações e salt aleatório."""
+    if not salt_hex:
+        salt_hex = secrets.token_hex(16)
+    dk = hashlib.pbkdf2_hmac(
+        "sha256",
+        str(senha_texto).encode("utf-8"),
+        bytes.fromhex(salt_hex),
+        120000
+    )
+    return salt_hex, dk.hex()
+
+
+def _verificar_hash_senha(senha_digitada, salt_hex, hash_salvo):
+    """Compara de forma segura contra timing-attack a senha digitada com o hash salvo."""
+    if not salt_hex or not hash_salvo:
+        return False
+    try:
+        _, calc_hex = _gerar_hash_senha(senha_digitada, salt_hex=salt_hex)
+        return secrets.compare_digest(calc_hex, hash_salvo)
+    except Exception:
+        return False
+
+
+def _permissoes_padrao(is_master=False):
+    """Retorna o dicionário de permissões iniciais."""
+    if is_master:
+        return {k: True for k in CATALOGO_PERMISSOES.keys()}
+    # Por padrão inicial, os demais sócios acessam DRE, Consultoria IA e visualização de Conciliação,
+    # e o Raphael Caiado pode ligar/desligar qualquer função a qualquer momento.
+    return {
+        "mod_conciliacao_ofx": True,
+        "acao_lancar_weblocacao": True,
+        "acao_gerenciar_regras": True,
+        "mod_relatorio_dre": True,
+        "acao_extrair_dre_weblocacao": True,
+        "acao_compartilhar_relatorio": True,
+        "mod_consultoria_ia": True,
+        "acao_config_sistema": False
+    }
+
+
+def carregar_usuarios_seguranca():
+    """Carrega ou inicializa a base criptografada dos 3 sócios em `usuarios_seguranca.json`."""
+    dados = {"usuarios": {}, "atualizado_em": ""}
+    if os.path.exists(ARQUIVO_USUARIOS_AUTH):
+        try:
+            with open(ARQUIVO_USUARIOS_AUTH, "r", encoding="utf-8") as f:
+                lido = json.load(f)
+                if isinstance(lido, dict) and isinstance(lido.get("usuarios"), dict):
+                    dados = lido
+        except Exception:
+            pass
+
+    usuarios = dados.get("usuarios", {})
+    alterou = False
+
+    for socio in SOCIOS_INICIAIS:
+        em_norm = socio["email"].strip().lower()
+        is_adm = (em_norm == EMAIL_ADM_MAXIMO)
+        if em_norm not in usuarios:
+            salt, h_val = _gerar_hash_senha(SENHA_INICIAL_PADRAO)
+            usuarios[em_norm] = {
+                "email": em_norm,
+                "nome": socio["nome"],
+                "cargo": socio["cargo"],
+                "is_master_admin": is_adm,
+                "ativo": True,
+                "salt": salt,
+                "password_hash": h_val,
+                "senha_alterada_em": "Padrão Inicial",
+                "ultimo_acesso": "Nunca",
+                "permissoes": _permissoes_padrao(is_master=is_adm)
+            }
+            alterou = True
+        else:
+            # Garante que Raphael Caiado seja sempre o Administrador Máximo com 100% das permissões
+            u_obj = usuarios[em_norm]
+            if is_adm:
+                if not u_obj.get("is_master_admin") or not u_obj.get("ativo", True):
+                    u_obj["is_master_admin"] = True
+                    u_obj["ativo"] = True
+                    alterou = True
+                perms_adm = _permissoes_padrao(is_master=True)
+                if u_obj.get("permissoes") != perms_adm:
+                    u_obj["permissoes"] = perms_adm
+                    alterou = True
+            else:
+                perms_atuais = u_obj.get("permissoes", {})
+                padrao_s = _permissoes_padrao(is_master=False)
+                for k_p, v_p in padrao_s.items():
+                    if k_p not in perms_atuais:
+                        perms_atuais[k_p] = v_p
+                        alterou = True
+                u_obj["permissoes"] = perms_atuais
+
+    dados["usuarios"] = usuarios
+    if alterou:
+        salvar_usuarios_seguranca(dados)
+    return dados
+
+
+def salvar_usuarios_seguranca(dados):
+    """Persiste `usuarios_seguranca.json` com segurança."""
+    dados["atualizado_em"] = time.strftime("%d/%m/%Y %H:%M:%S")
+    for _ in range(3):
+        try:
+            with open(ARQUIVO_USUARIOS_AUTH, "w", encoding="utf-8") as f:
+                json.dump(dados, f, ensure_ascii=False, indent=2)
+            break
+        except Exception:
+            time.sleep(0.2)
+
+
+def autenticar_socio(email_input, senha_input):
+    """
+    Valida login de um sócio.
+    Retorna (sucesso: bool, mensagem: str, dados_usuario: dict | None).
+    Inclui proteção contra tentativas de força bruta.
+    """
+    tentativas = st.session_state.get("auth_tentativas_falhas", 0)
+    bloqueado_ate = st.session_state.get("auth_bloqueado_ate", 0)
+    agora = time.time()
+
+    if agora < bloqueado_ate:
+        restante = int(bloqueado_ate - agora)
+        return False, f"Muitas tentativas incorretas. Aguarde {restante} segundos para tentar novamente.", None
+
+    em = str(email_input or "").strip().lower()
+    sh = str(senha_input or "")
+    if not em or not sh:
+        return False, "Informe seu e-mail corporativo e sua senha.", None
+
+    dados = carregar_usuarios_seguranca()
+    usuarios = dados.get("usuarios", {})
+
+    if em not in usuarios:
+        st.session_state["auth_tentativas_falhas"] = tentativas + 1
+        if st.session_state["auth_tentativas_falhas"] >= 5:
+            st.session_state["auth_bloqueado_ate"] = agora + 45
+            st.session_state["auth_tentativas_falhas"] = 0
+        return False, "Acesso negado. Este e-mail não pertence ao quadro societário autorizado.", None
+
+    u = usuarios[em]
+    if not u.get("ativo", True) and em != EMAIL_ADM_MAXIMO:
+        return False, "Seu acesso está temporariamente suspenso pelo Administrador Máximo (Raphael Caiado).", None
+
+    if not _verificar_hash_senha(sh, u.get("salt"), u.get("password_hash")):
+        st.session_state["auth_tentativas_falhas"] = tentativas + 1
+        if st.session_state["auth_tentativas_falhas"] >= 5:
+            st.session_state["auth_bloqueado_ate"] = agora + 45
+            st.session_state["auth_tentativas_falhas"] = 0
+        return False, "E-mail ou senha inválidos.", None
+
+    st.session_state["auth_tentativas_falhas"] = 0
+    u["ultimo_acesso"] = time.strftime("%d/%m/%Y %H:%M")
+    usuarios[em] = u
+    dados["usuarios"] = usuarios
+    salvar_usuarios_seguranca(dados)
+    return True, f"Bem-vindo(a), {u['nome']}.", u
+
+
+def alterar_senha_socio(email_socio, senha_atual, nova_senha, confirmar_nova_senha, ignorar_senha_atual=False):
+    """Permite que o próprio sócio altere sua senha (ou que Raphael Caiado redefina a senha de um sócio)."""
+    em = str(email_socio or "").strip().lower()
+    dados = carregar_usuarios_seguranca()
+    usuarios = dados.get("usuarios", {})
+    if em not in usuarios:
+        return False, "Usuário não encontrado."
+
+    u = usuarios[em]
+    if not ignorar_senha_atual:
+        if not _verificar_hash_senha(senha_atual, u.get("salt"), u.get("password_hash")):
+            return False, "A senha atual informada está incorreta."
+
+    nova_s = str(nova_senha or "").strip()
+    conf_s = str(confirmar_nova_senha or "").strip()
+    if len(nova_s) < 6:
+        return False, "A nova senha deve ter pelo menos 6 caracteres."
+    if nova_s != conf_s:
+        return False, "A confirmação da nova senha não confere."
+
+    novo_salt, novo_hash = _gerar_hash_senha(nova_s)
+    u["salt"] = novo_salt
+    u["password_hash"] = novo_hash
+    u["senha_alterada_em"] = time.strftime("%d/%m/%Y %H:%M")
+    usuarios[em] = u
+    dados["usuarios"] = usuarios
+    salvar_usuarios_seguranca(dados)
+    return True, "Senha atualizada com sucesso."
+
+
+def obter_usuario_logado():
+    """Retorna o dicionário atualizado do sócio autenticado na sessão atual (ou None)."""
+    em_logado = st.session_state.get("auth_email_logado", "")
+    if not em_logado:
+        return None
+    dados = carregar_usuarios_seguranca()
+    u = dados.get("usuarios", {}).get(em_logado.lower())
+    if not u:
+        return None
+    if not u.get("ativo", True) and em_logado.lower() != EMAIL_ADM_MAXIMO:
+        st.session_state.pop("auth_email_logado", None)
+        return None
+    return u
+
+
+def usuario_tem_permissao(chave_permissao):
+    """Verifica se o sócio logado tem permissão para acessar determinado módulo ou ação."""
+    u = obter_usuario_logado()
+    if not u:
+        return False
+    if u.get("is_master_admin") or u.get("email", "").lower() == EMAIL_ADM_MAXIMO:
+        return True
+    perms = u.get("permissoes", {})
+    return bool(perms.get(chave_permissao, False))
+
+
+def renderizar_tela_login():
+    """Renderiza a tela de login exclusiva para os 3 sócios com estética editorial e responsiva para celular."""
+    tema = st.session_state.get("tema_atelier", "claro")
+    logo_uri = obter_data_uri_logo(tema=tema, variante="completo_duplo")
+
+    _, col_centro, _ = st.columns([1.0, 1.35, 1.0])
+    with col_centro:
+        st.markdown(
+            f"""
+            <div class="action-box" style="text-align:center; padding: 32px 28px; margin-top: 1.5rem;">
+                <img src="{logo_uri}" style="max-width: 220px; height: auto; margin: 0 auto 10px auto; display: block;" alt="Amanda Magalhães Atelier">
+                <div class="brand-system-tag" style="margin-bottom: 14px;">Portal Financeiro &amp; Estratégico · Acesso Restrito</div>
+                <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 6px;">
+                    Acesso exclusivo aos sócios autorizados do <b>Amanda Magalhães Atelier</b>.
+                </p>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+
+        with st.form("form_login_socios", clear_on_submit=False):
+            email_in = st.text_input(
+                "E-mail do Sócio:",
+                placeholder="ex: raphaelfcaiado@gmail.com"
+            )
+            senha_in = st.text_input(
+                "Senha de Acesso:",
+                type="password",
+                placeholder="Digite sua senha pessoal"
+            )
+            st.write("")
+            btn_entrar = st.form_submit_button("Acessar Sistema do Atelier", type="primary", use_container_width=True)
+
+            if btn_entrar:
+                ok, msg, u_dados = autenticar_socio(email_in, senha_in)
+                if ok and u_dados:
+                    st.session_state["auth_email_logado"] = u_dados["email"]
+                    st.success(msg)
+                    st.rerun()
+                else:
+                    st.error(msg)
+
+
+def renderizar_painel_conta_e_admin_sidebar():
+    """
+    Renderiza na barra lateral:
+    1. Identificação do Sócio Logado + Botão de Sair (Logout)
+    2. Meu Perfil: Alterar Minha Senha (disponível para todos os 3 sócios)
+    3. Botão de Acesso ao Painel do Administrador Máximo (exclusivo para Raphael Caiado)
+    """
+    u = obter_usuario_logado()
+    if not u:
+        return
+
+    eh_adm_max = bool(u.get("is_master_admin") or u.get("email", "").lower() == EMAIL_ADM_MAXIMO)
+
+    st.markdown('<div class="sidebar-section-label">Sócio Conectado</div>', unsafe_allow_html=True)
+    st.markdown(
+        f"""
+        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px 3px 12px 3px; padding: 10px 12px; margin-bottom: 8px;">
+            <div style="font-family: 'Josefin Sans', sans-serif; font-weight: 600; font-size: 0.9rem; color: var(--text-main);">
+                {u['nome']}
+            </div>
+            <div style="font-size: 0.73rem; color: var(--accent); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin-top: 1px;">
+                {u['cargo']}
+            </div>
+            <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px;">
+                {u['email']}
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    c_p1, c_p2 = st.columns(2)
+    with c_p1:
+        if st.button("Trocar Senha", use_container_width=True, key="btn_sb_abrir_senha"):
+            st.session_state["exibir_modal_troca_senha"] = not st.session_state.get("exibir_modal_troca_senha", False)
+    with c_p2:
+        if st.button("Sair (Logout)", use_container_width=True, key="btn_sb_logout"):
+            st.session_state.pop("auth_email_logado", None)
+            st.session_state.pop("exibir_painel_adm_maximo", None)
+            st.rerun()
+
+    if st.session_state.get("exibir_modal_troca_senha", False):
+        with st.expander("Alterar Minha Senha Pessoal", expanded=True):
+            s_atual = st.text_input("Senha Atual:", type="password", key="in_troca_s_atual")
+            s_nova = st.text_input("Nova Senha (mín. 6 caracteres):", type="password", key="in_troca_s_nova")
+            s_conf = st.text_input("Confirmar Nova Senha:", type="password", key="in_troca_s_conf")
+            if st.button("Salvar Nova Senha", type="primary", use_container_width=True, key="btn_confirmar_troca_senha"):
+                ok_s, msg_s = alterar_senha_socio(u["email"], s_atual, s_nova, s_conf)
+                if ok_s:
+                    st.success(msg_s)
+                    st.session_state["exibir_modal_troca_senha"] = False
+                    time.sleep(0.8)
+                    st.rerun()
+                else:
+                    st.error(msg_s)
+
+    if eh_adm_max:
+        st.write("")
+        ativo_painel = st.session_state.get("exibir_painel_adm_maximo", False)
+        if st.button(
+            "Fechar Painel de Permissões" if ativo_painel else "Gerenciar Acessos dos Sócios (Adm)",
+            type="primary" if not ativo_painel else "secondary",
+            use_container_width=True,
+            key="btn_sb_adm_maximo"
+        ):
+            st.session_state["exibir_painel_adm_maximo"] = not ativo_painel
+            st.rerun()
+
+    st.divider()
+
+
+def renderizar_painel_adm_maximo():
+    """
+    Painel exclusivo do Administrador Máximo (Raphael Caiado - raphaelfcaiado@gmail.com)
+    para liberar ou bloquear individualmente cada módulo e função para Amanda Magalhães e Breno Meira,
+    além de redefinir senhas quando necessário.
+    """
+    u_logado = obter_usuario_logado()
+    if not u_logado or (not u_logado.get("is_master_admin") and u_logado.get("email", "").lower() != EMAIL_ADM_MAXIMO):
+        return
+    if not st.session_state.get("exibir_painel_adm_maximo", False):
+        return
+
+    dados = carregar_usuarios_seguranca()
+    usuarios = dados.get("usuarios", {})
+
+    st.markdown('<div class="action-box">', unsafe_allow_html=True)
+    c_t, c_f = st.columns([3.5, 1.0])
+    with c_t:
+        st.markdown("#### Painel do Administrador Máximo · Controle de Permissões dos Sócios")
+        st.caption(
+            "Controle exclusivo de **Raphael Caiado** (`raphaelfcaiado@gmail.com`). "
+            "Marque ou desmarque abaixo exatamente quais módulos e funções **Amanda Magalhães** e **Breno Meira** podem acessar."
+        )
+    with c_f:
+        if st.button("Fechar Painel Adm", use_container_width=True, key="btn_fechar_adm_top"):
+            st.session_state["exibir_painel_adm_maximo"] = False
+            st.rerun()
+
+    emails_gerenciaveis = ["amandammbarbalho@gmail.com", "correiodobreno@gmail.com"]
+    cols_socios = st.columns(2)
+
+    novas_config_socios = {}
+
+    for idx_s, em_s in enumerate(emails_gerenciaveis):
+        u_s = usuarios.get(em_s, {})
+        if not u_s:
+            continue
+        perms_s = u_s.get("permissoes", {})
+
+        with cols_socios[idx_s]:
+            st.markdown(
+                f"""
+                <div style="padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 12px 3px 12px 3px; background: var(--bg-card-elev); margin-bottom: 10px;">
+                    <div style="font-family: 'Josefin Sans', sans-serif; font-weight: 600; font-size: 1rem;">{u_s['nome']}</div>
+                    <div style="font-size: 0.78rem; color: var(--text-muted);">{u_s['email']}</div>
+                    <div style="font-size: 0.72rem; color: var(--text-soft); margin-top: 4px;">
+                        Último acesso: <b>{u_s.get('ultimo_acesso', 'Nunca')}</b> · Senha alterada: <b>{u_s.get('senha_alterada_em', 'Padrão Inicial')}</b>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
+
+            ativo_s = st.checkbox(
+                f"Permitir Login de {u_s['nome']} no Sistema",
+                value=bool(u_s.get("ativo", True)),
+                key=f"chk_ativo_{em_s}"
+            )
+            st.markdown("**Funções e Módulos Liberados:**")
+            perms_editadas = {}
+            for ch_p, rotulo_p in CATALOGO_PERMISSOES.items():
+                perms_editadas[ch_p] = st.checkbox(
+                    rotulo_p,
+                    value=bool(perms_s.get(ch_p, True)),
+                    key=f"perm_{em_s}_{ch_p}"
+                )
+
+            novas_config_socios[em_s] = {
+                "ativo": ativo_s,
+                "permissoes": perms_editadas
+            }
+
+            with st.expander(f"Redefinir Senha de {u_s['nome']}"):
+                nova_s_adm = st.text_input(
+                    "Nova senha para este sócio:",
+                    value=SENHA_INICIAL_PADRAO,
+                    key=f"adm_reset_pw_{em_s}"
+                )
+                if st.button(f"Aplicar Senha para {u_s['nome']}", key=f"btn_adm_reset_{em_s}", use_container_width=True):
+                    ok_r, msg_r = alterar_senha_socio(em_s, "", nova_s_adm, nova_s_adm, ignorar_senha_atual=True)
+                    if ok_r:
+                        st.success(f"Senha de {u_s['nome']} redefinida para '{nova_s_adm}'.")
+                    else:
+                        st.error(msg_r)
+
+    st.write("")
+    if st.button("Salvar Permissões de Todos os Sócios", type="primary", use_container_width=True, key="btn_salvar_matriz_permissoes"):
+        for em_k, cfg_k in novas_config_socios.items():
+            if em_k in usuarios:
+                usuarios[em_k]["ativo"] = cfg_k["ativo"]
+                usuarios[em_k]["permissoes"] = cfg_k["permissoes"]
+        dados["usuarios"] = usuarios
+        salvar_usuarios_seguranca(dados)
+        st.success("Permissões dos sócios atualizadas e salvas imediatamente.")
+        time.sleep(0.6)
+        st.rerun()
+
+    st.markdown("</div>", unsafe_allow_html=True)

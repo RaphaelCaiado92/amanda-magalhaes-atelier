@@ -1,0 +1,29 @@
+{
+  "Bradesco": {
+    "ultima_data_iso": "2026-11-24",
+    "ultima_data_br": "24/11/2026",
+    "periodo_ofx": "19/11/2026 até 24/11/2026",
+    "conta": "51166",
+    "nome_arquivo": "Bradesco_24112026_170956.OFX",
+    "status_conciliacao": "Extrato OFX Carregado",
+    "atualizado_em": "25/11/2026 12:12"
+  },
+  "Stone": {
+    "ultima_data_iso": "2026-11-24",
+    "ultima_data_br": "24/11/2026",
+    "periodo_ofx": "17/11/2026 até 24/11/2026",
+    "conta": "58119802-5",
+    "nome_arquivo": "db8f4cd0-30c7-42d7-893a-abc0050bb2c7-1795558798.ofx",
+    "status_conciliacao": "Extrato OFX Carregado",
+    "atualizado_em": "25/11/2026 11:10"
+  },
+  "Nubank": {
+    "ultima_data_iso": "2026-11-17",
+    "ultima_data_br": "17/11/2026",
+    "periodo_ofx": "11/11/2026 até 17/11/2026",
+    "conta": "909162728-8",
+    "nome_arquivo": "6980b7ea-8c29-4646-8766-916b7cb9409b-2026-11-11-2026-11-17.ofx",
+    "status_conciliacao": "Extrato OFX Carregado",
+    "atualizado_em": "17/11/2026 16:51"
+  }
+}

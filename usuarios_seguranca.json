@@ -1,0 +1,68 @@
+{
+  "usuarios": {
+    "raphaelfcaiado@gmail.com": {
+      "email": "raphaelfcaiado@gmail.com",
+      "nome": "Raphael Caiado",
+      "cargo": "Sócio · Administrador Máximo",
+      "is_master_admin": true,
+      "ativo": true,
+      "salt": "01630584621267631bfcd7051e8a24ee",
+      "password_hash": "0f85ee6dd69049bc5a555cc01066c97faeda04c8c086d0ad877fbd044398e5ee",
+      "senha_alterada_em": "Padrão Inicial",
+      "ultimo_acesso": "30/11/2026 14:44",
+      "permissoes": {
+        "mod_conciliacao_ofx": true,
+        "acao_lancar_weblocacao": true,
+        "acao_gerenciar_regras": true,
+        "mod_relatorio_dre": true,
+        "acao_extrair_dre_weblocacao": true,
+        "acao_compartilhar_relatorio": true,
+        "mod_consultoria_ia": true,
+        "acao_config_sistema": true
+      }
+    },
+    "amandammbarbalho@gmail.com": {
+      "email": "amandammbarbalho@gmail.com",
+      "nome": "Amanda Magalhães",
+      "cargo": "Sócia · Diretora Criativa",
+      "is_master_admin": false,
+      "ativo": true,
+      "salt": "82096568206b348cb3cd9939026eb09f",
+      "password_hash": "de36c5ecc433de75d83f0f37065ebe119f5bada6278c5437c2767fc8fcd99e7a",
+      "senha_alterada_em": "Padrão Inicial",
+      "ultimo_acesso": "30/11/2026 14:37",
+      "permissoes": {
+        "mod_conciliacao_ofx": true,
+        "acao_lancar_weblocacao": true,
+        "acao_gerenciar_regras": true,
+        "mod_relatorio_dre": true,
+        "acao_extrair_dre_weblocacao": true,
+        "acao_compartilhar_relatorio": true,
+        "mod_consultoria_ia": true,
+        "acao_config_sistema": false
+      }
+    },
+    "correiodobreno@gmail.com": {
+      "email": "correiodobreno@gmail.com",
+      "nome": "Breno Meira",
+      "cargo": "Sócio · Gestão & Marketing",
+      "is_master_admin": false,
+      "ativo": true,
+      "salt": "2366371977cfe2debd27799aaa3adc8f",
+      "password_hash": "5090db30e4821b3cb313c94e75f92d13a228c042f4dfa850d3f3a3cdf97ea8c7",
+      "senha_alterada_em": "30/11/2026 14:37",
+      "ultimo_acesso": "30/11/2026 14:37",
+      "permissoes": {
+        "mod_conciliacao_ofx": true,
+        "acao_lancar_weblocacao": true,
+        "acao_gerenciar_regras": true,
+        "mod_relatorio_dre": true,
+        "acao_extrair_dre_weblocacao": true,
+        "acao_compartilhar_relatorio": true,
+        "mod_consultoria_ia": true,
+        "acao_config_sistema": false
+      }
+    }
+  },
+  "atualizado_em": "30/11/2026 14:44:29"
+}

@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+sessao_weblocacao/
+backups_sistema/
+ultima_varredura_weblocacao.txt
+.env

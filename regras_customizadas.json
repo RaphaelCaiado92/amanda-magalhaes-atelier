@@ -1,0 +1,262 @@
+{
+  "POSTO": [
+    "combustível",
+    "Combustível"
+  ],
+  "VAREJAO": [
+    "Tecidos",
+    "Tecido para confecção de vestido"
+  ],
+  "COUROS": [
+    "aviamentos",
+    "Aviamentos"
+  ],
+  "PAPELARIA": [
+    "Papelaria",
+    "Papelaria"
+  ],
+  "ELETRICO": [
+    "Lâmpadas e etc",
+    "Obras e instalações elétricas"
+  ],
+  "VERDURAO": [
+    "Desinfetante, amaciante e etc",
+    "Materiais de consumo (limpeza, higiene e etc...)"
+  ],
+  "KASACLEAN": [
+    "Saco de lixo, produto de limpeza e etc.",
+    "Materiais de consumo (limpeza, higiene e etc...)"
+  ],
+  "PANIFICADORA": [
+    "Padaria",
+    "Alimentação na produção (café, lanches, água, etc)"
+  ],
+  "EXTRABOM": [
+    "Material variado",
+    "Materiais de consumo (limpeza, higiene e etc...)"
+  ],
+  "TOP": [
+    "agua clientes",
+    "Recepção (biscoito, café e etc)"
+  ],
+  "TARIFA PIX": [
+    "tarifa pix",
+    "Tarifa Pix"
+  ],
+  "TAILAN": [
+    "Mototaxi",
+    "Transporte GRI - VIX -VIX - GRI"
+  ],
+  "SPP": [
+    "aviamentos shopee",
+    "Aviamentos"
+  ],
+  "SHPP": [
+    "aviamentos shopee",
+    "Aviamentos"
+  ],
+  "GOIN": [
+    "Internet",
+    "Telefone e internet"
+  ],
+  "NAYARA": [
+    "retirada",
+    "Pró-labore"
+  ],
+  "SUPERFRUTI": [
+    "Biscoitos e água",
+    "Recepção (biscoito, café e etc)"
+  ],
+  "DOCE": [
+    "Biscoitos para recepção",
+    "Recepção (biscoito, café e etc)"
+  ],
+  "MEGA COMERCIO": [
+    "Agulhas e afins",
+    "Aviamentos"
+  ],
+  "GASTOS DA OBRA NO CARTAO": [
+    "Gastos da obra no cartão",
+    "Obras e instalações elétricas"
+  ],
+  "LORENA SILVA LEAO": [
+    "Lorena Silva Leao",
+    "Gastos gerais"
+  ],
+  "MICANGAS": [
+    "Miçangas",
+    "Aviamentos"
+  ],
+  "UBER PARA VESTIDO CLIENTE": [
+    "Uber para vestido cliente",
+    "Mototaxi"
+  ],
+  "CONTA DE TELEFONE": [
+    "Conta De Telefone",
+    "Telefone e internet"
+  ],
+  "PIX MARKETPLACE": [
+    "Pix Marketplace",
+    "Gastos gerais"
+  ],
+  "MOTOUBER DANIEL": [
+    "motouber daniel",
+    "Transporte GRI - VIX -VIX - GRI"
+  ],
+  "COPO DE AGUA": [
+    "copo de agua",
+    "Recepção (biscoito, café e etc)"
+  ],
+  "AVIAMENTOS FIO A FIO": [
+    "aviamentos fio a fio",
+    "Aviamentos"
+  ],
+  "SALARIO WAL": [
+    "salario wal",
+    "Folha de pagamento"
+  ],
+  "LIVIA DE SOUZA SANT A": [
+    "Livia De Souza Sant A",
+    "Prestadores de serviços"
+  ],
+  "FAXINA SEMANAL": [
+    "faxina semanal",
+    "Prestadores de serviços"
+  ],
+  "TECIDOS SAO CAETANO": [
+    "tecidos sao caetano",
+    "Tecido para confecção de vestido"
+  ],
+  "INTERNET FABRICA": [
+    "Internet Fabrica",
+    "Telefone e internet"
+  ],
+  "COLCHETES DE BODY": [
+    "Colchetes de Body",
+    "Aviamentos"
+  ],
+  "WENDELL": [
+    "wendell",
+    "Transporte GRI - VIX -VIX - GRI"
+  ],
+  "MARISMAR DAS GRACAS F": [
+    "Marismar Das Gracas F",
+    "Prestadores de serviços"
+  ],
+  "IFOOD PAGO INSTITUICA": [
+    "Ifood Pago Instituica",
+    "Alimentação na produção (café, lanches, água, etc)"
+  ],
+  "IMPRESSORA TERMICA PARA O BAZAR": [
+    "Impressora térmica para o Bazar",
+    "Aquisição Maquinário"
+  ],
+  "COMPRA AROMATIZANTE DE AMBIENTE": [
+    "Compra aromatizante de ambiente",
+    "Materiais de consumo (limpeza, higiene e etc...)"
+  ],
+  "AGULHAS E AFINS": [
+    "Agulhas e afins",
+    "Aviamentos"
+  ],
+  "PAGAMENTO DONA DELZA": [
+    "Pagamento Dona Delza",
+    "Folha de pagamento"
+  ],
+  "BISCOITOS PARA RECEPCAO": [
+    "Biscoitos para recepção",
+    "Recepção (biscoito, café e etc)"
+  ],
+  "DESINFETANTE, AMACIANTE E ETC": [
+    "Desinfetante, amaciante e etc",
+    "Materiais de consumo (limpeza, higiene e etc...)"
+  ],
+  "SACO DE LIXO, PRODUTO DE LIMPEZA E ETC.": [
+    "Saco de lixo, produto de limpeza e etc.",
+    "Materiais de consumo (limpeza, higiene e etc...)"
+  ],
+  "ALUGUEL FABRICA": [
+    "aluguel fabrica",
+    "Aluguel"
+  ],
+  "VAREJAO DOS TECIDOS": [
+    "varejao dos tecidos",
+    "Tecido para confecção de vestido"
+  ],
+  "TARIFAS BANCARIAS": [
+    "tarifas bancarias",
+    "Tarifa bancária"
+  ],
+  "ALUGHEY VITORIA": [
+    "Alughey Vitória",
+    "Aluguel"
+  ],
+  "ARMARINHO FIO FORTE": [
+    "Armarinho fio forte",
+    "Aviamentos"
+  ],
+  "LANCHE FABRICA": [
+    "Lanche fábrica",
+    "Alimentação na produção (café, lanches, água, etc)"
+  ],
+  "WEBLOCACAO": [
+    "weblocação",
+    "Sistema Weblocação"
+  ],
+  "CALDO DE CANA GARAPA": [
+    "Caldo De Cana Garapa",
+    "Alimentação na produção (café, lanches, água, etc)"
+  ],
+  "BECAR PETR LEO LTDA": [
+    "Becar Petr Leo Ltda",
+    "Combustível"
+  ],
+  "FARLEY JEFTER DE OLIV": [
+    "Farley Jefter De Oliv",
+    "Transporte GRI - VIX -VIX - GRI"
+  ],
+  "MATERIAIS DE BORDADO": [
+    "Materiais de bordado",
+    "Aviamentos"
+  ],
+  "CARTAO DE CREDITO": [
+    "Cartão de crédito",
+    "Cartão de Crédito"
+  ],
+  "PTY*CLEAR PERFEC": [
+    "Compra No Débito - Pty*Clear Perfec",
+    "Materiais de consumo (limpeza, higiene e etc...)"
+  ],
+  "RODRIGO MOTOBOY MENSAL": [
+    "Rodrigo motoboy mensal",
+    "Transporte GRI - VIX -VIX - GRI"
+  ],
+  "MERCADAO DE NEGOCIOS": [
+    "Mercadao De Negocios",
+    "Gastos gerais"
+  ],
+  "JUROS / IOF LIMITE": [
+    "juros / iof limite",
+    "Juros bancários"
+  ],
+  "DROGARIAS PACHEC": [
+    "Compra No Débito - Drogarias Pachec",
+    "Gastos gerais"
+  ],
+  "AERODOCES LTDA": [
+    "Compra No Débito - Aerodoces Ltda",
+    "Gastos gerais"
+  ],
+  "ADRIANA CRISTINA FERN": [
+    "Adriana Cristina Fern",
+    "Gastos gerais"
+  ],
+  "CAPITALIZACAO": [
+    "Capitalização",
+    "Retirada Raphael"
+  ],
+  "JUROS LIMITE": [
+    "juros limite",
+    "Juros bancários"
+  ]
+}
