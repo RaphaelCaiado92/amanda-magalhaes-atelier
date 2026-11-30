@@ -72,13 +72,23 @@ def identificar_banco_ofx(file_content, nome_arquivo=""):
     codigo = bankid or fid
     return f"{chave_curta} (Conta: {acctid})" if acctid else (f"{chave_curta} (Cód: {codigo})" if codigo else chave_curta)
 
-def extrair_resumo_datas_ofx(file_content):
-    """Reconhece diretamente pelo arquivo OFX a data do último lançamento (DTPOSTED) e o período do extrato."""
+def extrair_resumo_datas_ofx(file_content, ignorar_lancamentos_futuros=True):
+    """
+    Reconhece diretamente pelo arquivo OFX a data do último lançamento efetivo (DTPOSTED) e o período do extrato.
+    Por padrão ignora agendamentos / lançamentos futuros (datas posteriores ao dia de hoje),
+    como o Bradesco costuma exportar no final do arquivo OFX.
+    """
+    hoje = date.today()
     datas_postadas = []
+    datas_futuras_ignoradas = 0
     for m in re.finditer(r'<DTPOSTED>\s*(\d{8})', file_content, re.IGNORECASE):
         raw = m.group(1)
         try:
-            datas_postadas.append(datetime.strptime(raw, "%Y%m%d"))
+            dt_obj = datetime.strptime(raw, "%Y%m%d")
+            if ignorar_lancamentos_futuros and dt_obj.date() > hoje:
+                datas_futuras_ignoradas += 1
+                continue
+            datas_postadas.append(dt_obj)
         except ValueError:
             pass
 
@@ -94,7 +104,11 @@ def extrair_resumo_datas_ofx(file_content):
             pass
     if len(dtend_raw) == 8:
         try:
-            dt_fim_hdr = datetime.strptime(dtend_raw, "%Y%m%d")
+            dt_fim_cand = datetime.strptime(dtend_raw, "%Y%m%d")
+            if ignorar_lancamentos_futuros and dt_fim_cand.date() > hoje:
+                dt_fim_hdr = datetime.combine(hoje, datetime.min.time())
+            else:
+                dt_fim_hdr = dt_fim_cand
         except ValueError:
             pass
 
@@ -109,13 +123,15 @@ def extrair_resumo_datas_ofx(file_content):
         "ultima_data_br": data_ref.strftime("%d/%m/%Y") if data_ref else "",
         "data_ini_br": data_ini.strftime("%d/%m/%Y") if data_ini else "",
         "dtend_br": dt_fim_hdr.strftime("%d/%m/%Y") if dt_fim_hdr else "",
-        "total_movimentacoes": len(datas_postadas)
+        "total_movimentacoes": len(datas_postadas),
+        "lancamentos_futuros_ignorados": datas_futuras_ignoradas
     }
 
 def registrar_ofx_no_controle_bancos(file_content, nome_arquivo="", status_acao="Reconhecido via OFX", forcar_data=False):
-    """Atualiza o controle permanente de bancos diretamente a partir do arquivo OFX enviado."""
+    """Atualiza o controle permanente de bancos diretamente a partir do arquivo OFX enviado (sem permitir datas futuras > hoje)."""
+    hoje_iso = date.today().strftime("%Y-%m-%d")
     banco_chave, conta_ofx = classificar_banco_controle(file_content, nome_arquivo)
-    resumo_dt = extrair_resumo_datas_ofx(file_content)
+    resumo_dt = extrair_resumo_datas_ofx(file_content, ignorar_lancamentos_futuros=True)
     nova_iso = resumo_dt["ultima_data_iso"]
     if not nova_iso:
         return banco_chave, resumo_dt
@@ -123,8 +139,10 @@ def registrar_ofx_no_controle_bancos(file_content, nome_arquivo="", status_acao=
     controle = carregar_controle_bancos()
     atual = controle.get(banco_chave, {})
     iso_anterior = atual.get("ultima_data_iso", "")
+    # Se a data anterior salva por engano era futura (> hoje), permite substituir pela data real até hoje
+    anterior_era_futura = bool(iso_anterior and iso_anterior > hoje_iso)
 
-    if forcar_data or not iso_anterior or nova_iso >= iso_anterior:
+    if forcar_data or not iso_anterior or anterior_era_futura or nova_iso >= iso_anterior:
         periodo_str = (
             f"{resumo_dt['data_ini_br']} até {resumo_dt['ultima_data_br']}"
             if resumo_dt["data_ini_br"]
@@ -144,15 +162,19 @@ def registrar_ofx_no_controle_bancos(file_content, nome_arquivo="", status_acao=
     return banco_chave, resumo_dt
 
 def atualizar_controle_apos_lancamento(banco_chave, df_lancados):
-    """Atualiza o status e garante a maior data lançada após o robô cadastrar no Web Locação."""
+    """Atualiza o status e garante a maior data lançada (limitada à data de hoje) após o robô cadastrar no Web Locação."""
+    hoje_dt = pd.Timestamp(date.today())
+    hoje_iso = date.today().strftime("%Y-%m-%d")
     controle = carregar_controle_bancos()
     atual = controle.get(banco_chave, {})
     datas_validas = pd.to_datetime(df_lancados["Data"], format="%d/%m/%Y", errors="coerce").dropna()
-    if not datas_validas.empty:
-        max_dt = datas_validas.max()
+    datas_ate_hoje = datas_validas[datas_validas <= hoje_dt]
+    if not datas_ate_hoje.empty:
+        max_dt = datas_ate_hoje.max()
         max_iso = max_dt.strftime("%Y-%m-%d")
         max_br = max_dt.strftime("%d/%m/%Y")
-        if not atual.get("ultima_data_iso") or max_iso >= atual.get("ultima_data_iso", ""):
+        iso_ant = atual.get("ultima_data_iso", "")
+        if not iso_ant or iso_ant > hoje_iso or max_iso >= iso_ant:
             atual["ultima_data_iso"] = max_iso
             atual["ultima_data_br"] = max_br
     atual["status_conciliacao"] = f"Lançado no Web Locação ({len(df_lancados)} itens)"
@@ -181,7 +203,13 @@ def formatar_status_data_banco(data_iso):
         return data_extenso, f"Último lançamento há {diff} dias", "#A6763C"
     return data_extenso, f"Último lançamento há {diff} dias", "#B85D4B"
 
-def parse_ofx(file_content):
+def parse_ofx(file_content, ignorar_lancamentos_futuros=True):
+    """
+    Faz a leitura das transações de saída (débito) do arquivo OFX.
+    Quando `ignorar_lancamentos_futuros=True` (padrão), descarta agendamentos futuros (DTPOSTED > data de hoje)
+    que o Bradesco costuma incluir no final do extrato OFX (ex: parcelas/boletos agendados para o mês seguinte).
+    """
+    hoje = date.today()
     transactions = []
     estornos = set()
     blocks = re.findall(r'<STMTTRN>(.*?)</STMTTRN>', file_content, re.DOTALL | re.IGNORECASE)
@@ -222,6 +250,12 @@ def parse_ofx(file_content):
         if trn_type == "DEBIT" or val_signed < 0:
             data_raw = re.sub(r'\D', '', dt_posted)[:8]
             if len(data_raw) == 8:
+                try:
+                    dt_trn = datetime.strptime(data_raw, "%Y%m%d").date()
+                    if ignorar_lancamentos_futuros and dt_trn > hoje:
+                        continue
+                except ValueError:
+                    pass
                 data_formatada = f"{data_raw[6:8]}/{data_raw[4:6]}/{data_raw[:4]}"
             else:
                 data_formatada = dt_posted[:10]

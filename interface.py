@@ -1,3 +1,4 @@
+from datetime import datetime, date
 import os
 import re
 import time
@@ -24,6 +25,7 @@ from persistencia import (
     carregar_historico,
     salvar_no_historico_batch,
     carregar_controle_bancos,
+    salvar_controle_bancos,
     carregar_rascunho_fitid,
     registrar_na_memoria_fitid,
     aplicar_memoria_fitid,
@@ -487,19 +489,54 @@ def aplicar_estilos_e_cabecalho(exibir_banner=True):
             border-bottom: 1px solid var(--border-color);
         }}
 
-        /* Abas de Navegação */
+        /* Abas de Navegação no Padrão Windows Desktop (Folder / Ribbon Tabs) */
+        div[data-baseweb="tab-list"] {{
+            background-color: var(--bg-sidebar) !important;
+            border: 1px solid var(--border-strong) !important;
+            border-bottom: 2px solid var(--accent) !important;
+            border-radius: 10px 10px 0 0 !important;
+            padding: 6px 8px 0 8px !important;
+            gap: 6px !important;
+        }}
         button[data-baseweb="tab"] {{
-            font-family: 'Josefin Sans', sans-serif !important;
+            font-family: 'Montserrat', sans-serif !important;
             font-size: 0.82rem !important;
             font-weight: 600 !important;
-            letter-spacing: 0.12em !important;
-            text-transform: uppercase !important;
+            letter-spacing: 0.04em !important;
+            text-transform: none !important;
             color: var(--text-muted) !important;
-            padding: 0.6rem 1.1rem !important;
+            background-color: var(--bg-card-elev) !important;
+            border: 1px solid var(--border-color) !important;
+            border-bottom: none !important;
+            border-radius: 8px 8px 0 0 !important;
+            padding: 0.55rem 1.15rem !important;
+            margin-bottom: -1px !important;
+            transition: all 0.15s ease !important;
+        }}
+        button[data-baseweb="tab"]:hover {{
+            background-color: var(--peach-soft) !important;
+            color: var(--text-main) !important;
         }}
         button[data-baseweb="tab"][aria-selected="true"] {{
-            color: var(--accent) !important;
-            border-bottom-color: var(--accent) !important;
+            background-color: var(--bg-card) !important;
+            color: var(--text-main) !important;
+            border: 1px solid var(--accent) !important;
+            border-top: 3px solid var(--accent) !important;
+            border-bottom: 2px solid var(--bg-card) !important;
+            box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.04) !important;
+        }}
+        div[data-baseweb="tab-highlight"] {{
+            display: none !important;
+        }}
+
+        /* Barra Superior de Abas Principais estilo Programa Windows (.win-ribbon-bar) */
+        .win-ribbon-container {{
+            background: var(--bg-sidebar);
+            border: 1px solid var(--border-strong);
+            border-bottom: 2px solid var(--accent);
+            border-radius: 10px 10px 0 0;
+            padding: 8px 10px 6px 10px;
+            margin-bottom: 1.1rem;
         }}
 
         /* Cartões dos 3 Bancos (Bradesco, Stone, Nubank) */
@@ -1153,6 +1190,64 @@ def renderizar_tela_configuracoes_e_preferencias(lista_categorias):
         st.markdown("</div>", unsafe_allow_html=True)
 
     with aba_robo_hist:
+        # 1. Editor Manual das Datas e Status dos Cartões dos 3 Bancos (Bradesco, Stone, Nubank)
+        st.markdown('<div class="action-box">', unsafe_allow_html=True)
+        st.markdown("#### Ajuste Manual de Datas e Status dos Bancos (Bradesco, Stone e Nubank)")
+        st.caption(
+            "Corrija manualmente a **Data do Último Lançamento**, o **Período do OFX** ou o **Status** exibido nos 3 cartões superiores "
+            "(ideal para ajustar quando o extrato do banco exporta agendamentos ou lançamentos futuros)."
+        )
+        ctrl_bancos = carregar_controle_bancos()
+        cols_ed_b = st.columns(3)
+        novos_dados_bancos = {}
+
+        for idx_b, nome_b in enumerate(BANCOS_PRINCIPAIS):
+            info_b = ctrl_bancos.get(nome_b, {})
+            iso_salva = info_b.get("ultima_data_iso", "")
+            dt_padrao_b = date.today()
+            if iso_salva:
+                try:
+                    dt_padrao_b = datetime.strptime(iso_salva, "%Y-%m-%d").date()
+                except Exception:
+                    dt_padrao_b = date.today()
+
+            with cols_ed_b[idx_b]:
+                st.markdown(f"**{nome_b}**")
+                dt_nova_b = st.date_input(
+                    f"Última data conciliada ({nome_b}):",
+                    value=dt_padrao_b,
+                    format="DD/MM/YYYY",
+                    key=f"cfg_dt_banco_{nome_b}"
+                )
+                per_novo_b = st.text_input(
+                    f"Período exibido ({nome_b}):",
+                    value=info_b.get("periodo_ofx", f"Até {dt_padrao_b.strftime('%d/%m/%Y')}"),
+                    key=f"cfg_per_banco_{nome_b}"
+                )
+                st_novo_b = st.text_input(
+                    f"Status ({nome_b}):",
+                    value=info_b.get("status_conciliacao", "Extrato OFX Carregado"),
+                    key=f"cfg_st_banco_{nome_b}"
+                )
+                novos_dados_bancos[nome_b] = {
+                    "ultima_data_iso": dt_nova_b.strftime("%Y-%m-%d"),
+                    "ultima_data_br": dt_nova_b.strftime("%d/%m/%Y"),
+                    "periodo_ofx": per_novo_b.strip(),
+                    "conta": info_b.get("conta", ""),
+                    "nome_arquivo": info_b.get("nome_arquivo", ""),
+                    "status_conciliacao": st_novo_b.strip(),
+                    "atualizado_em": datetime.now().strftime("%d/%m/%Y %H:%M")
+                }
+
+        if st.button("Salvar Datas e Status dos Bancos", type="primary", use_container_width=True, key="btn_cfg_salvar_datas_bancos"):
+            for nb, db_novo in novos_dados_bancos.items():
+                ctrl_bancos[nb] = db_novo
+            salvar_controle_bancos(ctrl_bancos)
+            st.success("Datas e status dos bancos atualizados com sucesso!")
+            time.sleep(0.6)
+            st.rerun()
+        st.markdown("</div>", unsafe_allow_html=True)
+
         cfg_g = carregar_config_ia_e_google()
         st.markdown('<div class="action-box">', unsafe_allow_html=True)
         st.markdown("#### Credenciais do Robô Web Locação")

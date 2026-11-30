@@ -541,6 +541,14 @@ def carregar_memoria_historica_ia():
 
     transacoes = dados.get("transacoes", {})
     alterou = False
+    hoje_iso = time.strftime("%Y-%m-%d")
+
+    # Remove eventuais agendamentos futuros (> hoje) que tenham sido gravados por engano
+    chaves_futuras = [k for k, v in transacoes.items() if isinstance(v, dict) and v.get("data_iso", "") > hoje_iso]
+    if chaves_futuras:
+        for kf in chaves_futuras:
+            transacoes.pop(kf, None)
+        alterou = True
 
     # Retroalimentação automática a partir de rascunho_edicoes_fitid.json e historico_lancados.json
     rascunho = carregar_rascunho_fitid()
@@ -577,6 +585,8 @@ def carregar_memoria_historica_ia():
         cat_final = info_r.get("Categoria") or cat_inf
         grp_final = info_r.get("Grupo_Manual") or info_r.get("Grupo_Salvo") or grp_inf
         comp, data_iso = _extrair_competencia(data_br)
+        if data_iso and data_iso > hoje_iso:
+            continue
 
         # Identifica banco provável pelo formato do FITID
         banco_prov = "Bradesco" if re.match(r"^N\d+[A-Z0-9]*$", str(fitid_raw)) else ("Stone / Nubank" if len(str(fitid_raw)) >= 20 else "OFX")

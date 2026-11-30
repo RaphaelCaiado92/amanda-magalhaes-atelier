@@ -7946,81 +7946,6 @@
       "arquivo": "Bradesco_30112026_170427.OFX",
       "origem": "OFX (Bradesco)"
     },
-    "V2|02/12/2026|275.59|N11606|ENCARGOS LIMITE DE CRED": {
-      "chave": "V2|02/12/2026|275.59|N11606|ENCARGOS LIMITE DE CRED",
-      "data": "02/12/2026",
-      "data_iso": "2026-12-02",
-      "competencia": "12/2026",
-      "valor": 275.59,
-      "memo": "ENCARGOS LIMITE DE CRED",
-      "nome_sistema": "juros limite",
-      "categoria": "Juros bancários",
-      "centro_custo": "Administrativo",
-      "grupo": "Pronto",
-      "banco": "Bradesco",
-      "arquivo": "Bradesco_30112026_170427.OFX",
-      "origem": "OFX (Bradesco)"
-    },
-    "V2|04/12/2026|3700.46|N11626|OPERACAO CAPITAL GIRO": {
-      "chave": "V2|04/12/2026|3700.46|N11626|OPERACAO CAPITAL GIRO",
-      "data": "04/12/2026",
-      "data_iso": "2026-12-04",
-      "competencia": "12/2026",
-      "valor": 3700.46,
-      "memo": "OPERACAO CAPITAL GIRO",
-      "nome_sistema": "emprestimo",
-      "categoria": "Empréstimo",
-      "centro_custo": "Administrativo",
-      "grupo": "Pronto",
-      "banco": "Bradesco",
-      "arquivo": "Bradesco_30112026_170427.OFX",
-      "origem": "OFX (Bradesco)"
-    },
-    "V2|07/12/2026|1084.69|N11646|OPERACAO CAPITAL GIRO": {
-      "chave": "V2|07/12/2026|1084.69|N11646|OPERACAO CAPITAL GIRO",
-      "data": "07/12/2026",
-      "data_iso": "2026-12-07",
-      "competencia": "12/2026",
-      "valor": 1084.69,
-      "memo": "OPERACAO CAPITAL GIRO",
-      "nome_sistema": "emprestimo",
-      "categoria": "Empréstimo",
-      "centro_custo": "Administrativo",
-      "grupo": "Pronto",
-      "banco": "Bradesco",
-      "arquivo": "Bradesco_30112026_170427.OFX",
-      "origem": "OFX (Bradesco)"
-    },
-    "V2|10/12/2026|707.68|N11666|PAGTO ELETRON  COBRANCA 0703741333010730": {
-      "chave": "V2|10/12/2026|707.68|N11666|PAGTO ELETRON  COBRANCA 0703741333010730",
-      "data": "10/12/2026",
-      "data_iso": "2026-12-10",
-      "competencia": "12/2026",
-      "valor": 707.68,
-      "memo": "PAGTO ELETRON  COBRANCA 070374133301073003BRADESCO ADMIN",
-      "nome_sistema": "Consórcio",
-      "categoria": "Empréstimo",
-      "centro_custo": "Administrativo",
-      "grupo": "Pronto",
-      "banco": "Bradesco",
-      "arquivo": "Bradesco_30112026_170427.OFX",
-      "origem": "OFX (Bradesco)"
-    },
-    "V2|10/12/2026|6239.62|N1167A|GASTOS CARTAO DE CREDITO": {
-      "chave": "V2|10/12/2026|6239.62|N1167A|GASTOS CARTAO DE CREDITO",
-      "data": "10/12/2026",
-      "data_iso": "2026-12-10",
-      "competencia": "12/2026",
-      "valor": 6239.62,
-      "memo": "GASTOS CARTAO DE CREDITO",
-      "nome_sistema": "Cartão de crédito",
-      "categoria": "Cartão de Crédito",
-      "centro_custo": "Administrativo",
-      "grupo": "Pronto",
-      "banco": "Bradesco",
-      "arquivo": "Bradesco_30112026_170427.OFX",
-      "origem": "OFX (Bradesco)"
-    },
     "V2|23/11/2026|119.90|N10192|PAGTO ELETRON  COBRANCA INTERNET FABRICA": {
       "chave": "V2|23/11/2026|119.90|N10192|PAGTO ELETRON  COBRANCA INTERNET FABRICA",
       "data": "23/11/2026",
@@ -9841,5 +9766,5 @@
     "Bradesco_30112026_170427.OFX",
     "Bradesco_30112026_171430.OFX"
   ],
-  "atualizado_em": "30/11/2026 18:01:30"
+  "atualizado_em": "30/11/2026 18:16:17"
 }

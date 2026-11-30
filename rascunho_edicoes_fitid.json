@@ -2082,26 +2082,6 @@
     "Lançar?": true,
     "Grupo_Salvo": "Sócios"
   },
-  "V2|02/12/2026|275.59|N11606|ENCARGOS LIMITE DE CRED": {
-    "Lançar?": false,
-    "Grupo_Salvo": "Pronto"
-  },
-  "V2|04/12/2026|3700.46|N11626|OPERACAO CAPITAL GIRO": {
-    "Lançar?": false,
-    "Grupo_Salvo": "Pronto"
-  },
-  "V2|07/12/2026|1084.69|N11646|OPERACAO CAPITAL GIRO": {
-    "Lançar?": false,
-    "Grupo_Salvo": "Pronto"
-  },
-  "V2|10/12/2026|707.68|N11666|PAGTO ELETRON  COBRANCA 0703741333010730": {
-    "Lançar?": false,
-    "Grupo_Salvo": "Pronto"
-  },
-  "V2|10/12/2026|6239.62|N1167A|GASTOS CARTAO DE CREDITO": {
-    "Lançar?": false,
-    "Grupo_Salvo": "Pronto"
-  },
   "V2|23/11/2026|119.90|N10192|PAGTO ELETRON  COBRANCA INTERNET FABRICA": {
     "Lançar?": false,
     "Grupo_Salvo": "Duplicidade"

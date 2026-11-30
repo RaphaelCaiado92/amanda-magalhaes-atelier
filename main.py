@@ -33,6 +33,13 @@ MAPA_MODULO_PERMISSAO = {
     OPCOES_MENU_SISTEMA[3]: "acao_config_sistema"
 }
 
+ROTULOS_CURTOS_WINDOWS = {
+    OPCOES_MENU_SISTEMA[0]: "Conciliação Bancária (OFX)",
+    OPCOES_MENU_SISTEMA[1]: "Relatório DRE & Caixa",
+    OPCOES_MENU_SISTEMA[2]: "Consultoria Executiva IA",
+    OPCOES_MENU_SISTEMA[3]: "Configurações & Preferências"
+}
+
 
 def main():
     # Ícone oficial do Amanda Magalhães Atelier para a aba do navegador e para a tela inicial do celular (iPhone/Android)
@@ -43,7 +50,7 @@ def main():
         page_title="Amanda Magalhães Atelier",
         page_icon=icone_pagina,
         layout="wide",
-        initial_sidebar_state="auto"
+        initial_sidebar_state="collapsed"
     )
 
     usuario_atual = obter_usuario_logado()
@@ -57,10 +64,10 @@ def main():
     # Carrega lista atualizada de Tipos de Pagamento
     lista_categorias = carregar_tipos_pagamento()
 
-    # Barra Lateral limpa (apenas Conta do Sócio, Tema Claro/Escuro e Navegação)
+    # Barra Lateral limpa (Conta do Sócio, Tema Claro/Escuro e Sincronização Nuvem)
     email_robo, senha_robo, incluir_obs = renderizar_sidebar(lista_categorias)
 
-    # Identidade Visual Oficial e Cabeçalho Editorial Responsivo
+    # Identidade Visual Oficial e Cabeçalho Compacto
     aplicar_estilos_e_cabecalho(exibir_banner=True)
 
     eh_adm_max = bool(
@@ -69,7 +76,6 @@ def main():
     )
 
     # Filtra apenas os módulos liberados para o sócio logado
-    # O módulo 04 · Configurações & Preferências é estritamente exclusivo do Raphael Caiado (Adm Máximo)
     opcoes_liberadas = []
     for m in OPCOES_MENU_SISTEMA:
         if m == OPCOES_MENU_SISTEMA[3]:
@@ -92,22 +98,47 @@ def main():
         and st.session_state.get("modo_tela_cheia_dre", False)
     )
 
-    if not em_tela_cheia and len(opcoes_liberadas) > 1:
-        cols_nav = st.columns(len(opcoes_liberadas))
-        for idx_m, mod_nome in enumerate(opcoes_liberadas):
-            with cols_nav[idx_m]:
-                if st.button(
-                    mod_nome,
-                    type="primary" if modulo_atual == mod_nome else "secondary",
-                    use_container_width=True,
-                    key=f"btn_topo_mod_{idx_m}"
-                ):
-                    st.session_state["modulo_navegacao"] = mod_nome
+    # Barra de Abas Superior no padrão de programas do Windows (Ribbon / Folder Tabs + Barra de Status do Usuário)
+    if not em_tela_cheia:
+        tema_atual = st.session_state.get("tema_atelier", "claro")
+        c_tabs_area, c_user_bar = st.columns([3.8, 1.2])
+        with c_tabs_area:
+            cols_nav = st.columns(len(opcoes_liberadas))
+            for idx_m, mod_nome in enumerate(opcoes_liberadas):
+                rotulo_win = ROTULOS_CURTOS_WINDOWS.get(mod_nome, mod_nome)
+                with cols_nav[idx_m]:
+                    if st.button(
+                        rotulo_win,
+                        type="primary" if modulo_atual == mod_nome else "secondary",
+                        use_container_width=True,
+                        key=f"btn_topo_mod_{idx_m}"
+                    ):
+                        st.session_state["modulo_navegacao"] = mod_nome
+                        st.rerun()
+        with c_user_bar:
+            c_u1, c_u2 = st.columns(2)
+            with c_u1:
+                lbl_tema = "Modo Escuro" if tema_atual == "claro" else "Modo Claro"
+                novo_t = "escuro" if tema_atual == "claro" else "claro"
+                if st.button(lbl_tema, use_container_width=True, key="btn_top_toggle_tema", help="Alternar entre Tema Claro e Tema Escuro"):
+                    from gemini_service import salvar_config_ia_e_google
+                    st.session_state["tema_atelier"] = novo_t
+                    salvar_config_ia_e_google({"tema_atelier": novo_t})
                     st.rerun()
+            with c_u2:
+                if eh_adm_max:
+                    if st.button("Atualizar Nuvem", use_container_width=True, key="btn_top_sync_cloud", help="Enviar alterações para o link em nuvem dos sócios"):
+                        with st.spinner("Sincronizando com a nuvem..."):
+                            try:
+                                from cloud_sync import sincronizar_sistema_com_github
+                                res_s = sincronizar_sistema_com_github()
+                                st.toast(f"Nuvem atualizada ({res_s['commit_sha']}).")
+                            except Exception as e_s:
+                                st.error(f"Erro: {e_s}")
 
-        st.write("")
+        st.markdown('<hr style="margin: 2px 0 16px 0; border: none; border-top: 2px solid var(--accent); opacity: 0.65;">', unsafe_allow_html=True)
 
-    # Tela Principal conforme seleção ativa e permissão validada
+    # Tela Principal conforme a aba superior selecionada
     if modulo_atual == OPCOES_MENU_SISTEMA[1]:
         renderizar_tela_relatorios(email_robo, senha_robo)
     elif modulo_atual == OPCOES_MENU_SISTEMA[2]:
