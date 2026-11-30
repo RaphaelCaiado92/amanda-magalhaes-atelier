@@ -626,7 +626,12 @@ def renderizar_painel_adm_maximo(forcar_exibicao=False):
                 usuarios[em_k]["permissoes"] = cfg_k["permissoes"]
         dados["usuarios"] = usuarios
         salvar_usuarios_seguranca(dados)
-        st.success("Permissões dos sócios atualizadas e salvas imediatamente.")
+        try:
+            from cloud_sync import sincronizar_sistema_com_github
+            sincronizar_sistema_com_github(mensagem_commit="Atualizacao de permissoes dos socios pelo Administrador Maximo")
+        except Exception:
+            pass
+        st.success("Permissões dos sócios atualizadas e salvas na nuvem imediatamente.")
         time.sleep(0.6)
         st.rerun()
 

@@ -98,45 +98,55 @@ def main():
         and st.session_state.get("modo_tela_cheia_dre", False)
     )
 
-    # Barra de Abas Superior no padrão de programas do Windows (Ribbon / Folder Tabs + Barra de Status do Usuário)
+    # Barra de Abas Superior no padrão de programas do Windows (100% da largura para as abas não cortarem texto)
     if not em_tela_cheia:
         tema_atual = st.session_state.get("tema_atelier", "claro")
-        c_tabs_area, c_user_bar = st.columns([3.8, 1.2])
-        with c_tabs_area:
-            cols_nav = st.columns(len(opcoes_liberadas))
-            for idx_m, mod_nome in enumerate(opcoes_liberadas):
-                rotulo_win = ROTULOS_CURTOS_WINDOWS.get(mod_nome, mod_nome)
-                with cols_nav[idx_m]:
-                    if st.button(
-                        rotulo_win,
-                        type="primary" if modulo_atual == mod_nome else "secondary",
-                        use_container_width=True,
-                        key=f"btn_topo_mod_{idx_m}"
-                    ):
-                        st.session_state["modulo_navegacao"] = mod_nome
-                        st.rerun()
-        with c_user_bar:
-            c_u1, c_u2 = st.columns(2)
-            with c_u1:
-                lbl_tema = "Modo Escuro" if tema_atual == "claro" else "Modo Claro"
-                novo_t = "escuro" if tema_atual == "claro" else "claro"
-                if st.button(lbl_tema, use_container_width=True, key="btn_top_toggle_tema", help="Alternar entre Tema Claro e Tema Escuro"):
-                    from gemini_service import salvar_config_ia_e_google
-                    st.session_state["tema_atelier"] = novo_t
-                    salvar_config_ia_e_google({"tema_atelier": novo_t})
-                    st.rerun()
-            with c_u2:
-                if eh_adm_max:
-                    if st.button("Atualizar Nuvem", use_container_width=True, key="btn_top_sync_cloud", help="Enviar alterações para o link em nuvem dos sócios"):
-                        with st.spinner("Sincronizando com a nuvem..."):
-                            try:
-                                from cloud_sync import sincronizar_sistema_com_github
-                                res_s = sincronizar_sistema_com_github()
-                                st.toast(f"Nuvem atualizada ({res_s['commit_sha']}).")
-                            except Exception as e_s:
-                                st.error(f"Erro: {e_s}")
 
-        st.markdown('<hr style="margin: 2px 0 16px 0; border: none; border-top: 2px solid var(--accent); opacity: 0.65;">', unsafe_allow_html=True)
+        # Linha 1: Barra de Status Compacta no topo direito (Sócio Logado + Tema + Sincronizar Nuvem)
+        c_status_esq, c_status_dir1, c_status_dir2 = st.columns([3.8, 0.9, 1.0])
+        with c_status_esq:
+            st.markdown(
+                f'<div style="font-size:0.78rem; color:var(--text-muted); padding-top:6px;">'
+                f'Sócio conectado: <b>{usuario_atual["nome"]}</b> ({usuario_atual["cargo"]})'
+                f'</div>',
+                unsafe_allow_html=True
+            )
+        with c_status_dir1:
+            lbl_tema = "Modo Escuro" if tema_atual == "claro" else "Modo Claro"
+            novo_t = "escuro" if tema_atual == "claro" else "claro"
+            if st.button(lbl_tema, use_container_width=True, key="btn_top_toggle_tema"):
+                from gemini_service import salvar_config_ia_e_google
+                st.session_state["tema_atelier"] = novo_t
+                salvar_config_ia_e_google({"tema_atelier": novo_t})
+                st.rerun()
+        with c_status_dir2:
+            if eh_adm_max:
+                if st.button("Salvar na Nuvem", use_container_width=True, key="btn_top_sync_cloud", help="Grava na nuvem todas as alterações feitas"):
+                    with st.spinner("Sincronizando com a nuvem..."):
+                        try:
+                            from cloud_sync import sincronizar_sistema_com_github
+                            res_s = sincronizar_sistema_com_github()
+                            st.success(f"Nuvem atualizada ({res_s['commit_sha']}).")
+                        except Exception as e_s:
+                            st.error(f"Erro: {e_s}")
+
+        # Linha 2: Abas de Pasta do Windows ocupando 100% da largura (sem cortar os títulos!)
+        st.markdown('<div class="win-tabs-row">', unsafe_allow_html=True)
+        cols_nav = st.columns(len(opcoes_liberadas))
+        for idx_m, mod_nome in enumerate(opcoes_liberadas):
+            rotulo_win = ROTULOS_CURTOS_WINDOWS.get(mod_nome, mod_nome)
+            ativo_m = (modulo_atual == mod_nome)
+            with cols_nav[idx_m]:
+                if st.button(
+                    rotulo_win,
+                    type="primary" if ativo_m else "secondary",
+                    use_container_width=True,
+                    key=f"btn_topo_mod_{idx_m}"
+                ):
+                    st.session_state["modulo_navegacao"] = mod_nome
+                    st.rerun()
+        st.markdown('</div>', unsafe_allow_html=True)
+        st.markdown('<div class="win-tabs-divider"></div>', unsafe_allow_html=True)
 
     # Tela Principal conforme a aba superior selecionada
     if modulo_atual == OPCOES_MENU_SISTEMA[1]:

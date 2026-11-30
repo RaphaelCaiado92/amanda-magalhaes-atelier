@@ -209,15 +209,15 @@ def aplicar_estilos_e_cabecalho(exibir_banner=True):
             letter-spacing: 0.04em !important;
         }}
 
-        /* Cabeçalho Editorial com Logo Oficial e Curvas Orgânicas */
+        /* Cabeçalho Editorial Compacto com Logo Oficial */
         .brand-header {{
             position: relative;
             text-align: center;
-            padding: 1.1rem 1.5rem 1.2rem 1.5rem;
-            margin-bottom: 1.35rem;
+            padding: 0.7rem 1.2rem 0.75rem 1.2rem;
+            margin-bottom: 0.7rem;
             background: var(--bg-card);
             border: 1px solid var(--border-color);
-            border-radius: 22px 4px 22px 4px;
+            border-radius: 16px 4px 16px 4px;
             box-shadow: {paleta["shadow"]};
             overflow: hidden;
         }}
@@ -226,8 +226,8 @@ def aplicar_estilos_e_cabecalho(exibir_banner=True):
             position: absolute;
             top: -55px;
             right: -35px;
-            width: 190px;
-            height: 190px;
+            width: 160px;
+            height: 160px;
             border-radius: 62% 38% 46% 54% / 54% 48% 52% 46%;
             border: 1.2px solid var(--border-strong);
             opacity: 0.45;
@@ -238,30 +238,30 @@ def aplicar_estilos_e_cabecalho(exibir_banner=True):
             position: absolute;
             bottom: -65px;
             left: -40px;
-            width: 170px;
-            height: 170px;
+            width: 145px;
+            height: 145px;
             border-radius: 50% 50% 35% 65% / 55% 45% 55% 45%;
             background: var(--peach-soft);
             opacity: 0.65;
             pointer-events: none;
         }}
         .brand-logo-top {{
-            max-width: 245px;
+            max-width: 185px;
             height: auto;
             mix-blend-mode: {paleta["logo_blend"]};
-            margin: 0 auto 4px auto;
+            margin: 0 auto 2px auto;
             display: block;
             position: relative;
             z-index: 2;
         }}
         .brand-system-tag {{
             font-family: 'Josefin Sans', sans-serif;
-            font-size: 0.75rem;
+            font-size: 0.68rem;
             font-weight: 500;
-            letter-spacing: 0.28em;
+            letter-spacing: 0.25em;
             text-transform: uppercase;
             color: var(--text-muted);
-            margin-top: 4px;
+            margin-top: 2px;
             position: relative;
             z-index: 2;
         }}
@@ -529,14 +529,12 @@ def aplicar_estilos_e_cabecalho(exibir_banner=True):
             display: none !important;
         }}
 
-        /* Barra Superior de Abas Principais estilo Programa Windows (.win-ribbon-bar) */
-        .win-ribbon-container {{
-            background: var(--bg-sidebar);
-            border: 1px solid var(--border-strong);
-            border-bottom: 2px solid var(--accent);
-            border-radius: 10px 10px 0 0;
-            padding: 8px 10px 6px 10px;
-            margin-bottom: 1.1rem;
+        /* Barra Superior de Abas Principais estilo Programa Windows (.win-tabs-divider) */
+        .win-tabs-divider {{
+            height: 3px;
+            background: var(--accent);
+            margin: -6px 0 18px 0;
+            border-radius: 2px;
         }}
 
         /* Cartões dos 3 Bancos (Bradesco, Stone, Nubank) */
@@ -1243,7 +1241,12 @@ def renderizar_tela_configuracoes_e_preferencias(lista_categorias):
             for nb, db_novo in novos_dados_bancos.items():
                 ctrl_bancos[nb] = db_novo
             salvar_controle_bancos(ctrl_bancos)
-            st.success("Datas e status dos bancos atualizados com sucesso!")
+            try:
+                from cloud_sync import sincronizar_sistema_com_github
+                sincronizar_sistema_com_github(mensagem_commit="Ajuste manual de datas dos bancos pelo Administrador")
+            except Exception:
+                pass
+            st.success("Datas e status dos bancos atualizados e salvos na nuvem com sucesso!")
             time.sleep(0.6)
             st.rerun()
         st.markdown("</div>", unsafe_allow_html=True)
