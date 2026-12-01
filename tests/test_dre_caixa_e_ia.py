@@ -109,7 +109,31 @@ def test_memoria_historica_sem_datas_futuras_e_contexto_socios():
 
     dados_dre = relatorios.parse_dre_html_weblocacao(DRE_HTML_SINTETICO)
     ctx = gemini_service.montar_contexto_completo_atelier(dados_dre)
+    assert "Diretor Executivo Raphinha das Finanças" in ctx
     assert "Raphael Caiado" in ctx
     assert "Amanda Magalhães" in ctx
     assert "Breno Meira" in ctx
     assert "R$ [Valor]" in ctx  # Regra expressa proibindo o uso desse placeholder
+
+
+def test_avatar_raphinha_e_lancamento_manual_isolado(tmp_path, monkeypatch):
+    assert os.path.exists(gemini_service.CAMINHO_AVATAR_RAPHINHA)
+    arq_mem_temp = tmp_path / "mem_raphinha_test.json"
+    monkeypatch.setattr(persistencia, "ARQUIVO_MEMORIA_IA", str(arq_mem_temp))
+
+    reg = persistencia.registrar_lancamento_manual_raphinha(
+        data_br="01/12/26",
+        nome_sistema="Retirada pessoal Raphael (em dinheiro)",
+        valor=100.00,
+        categoria="Retirada Raphael",
+        origem="Dinheiro / Lançamento via Raphinha",
+        observacao="Entrada em dinheiro fora do extrato"
+    )
+    assert reg["data"] == "01/12/2026"
+    assert reg["competencia"] == "12/2026"
+    assert reg["valor"] == 100.00
+    assert reg["categoria"] == "Retirada Raphael"
+    assert reg["centro_custo"] == "Sócios"
+
+    mem_lida = persistencia.carregar_memoria_historica_ia()
+    assert reg["chave"] in mem_lida["transacoes"]

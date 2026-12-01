@@ -799,3 +799,58 @@ def registrar_planilha_na_memoria_historica(df_planilha, nome_arquivo="Planilha 
     salvar_memoria_historica_ia(dados)
     return adicionados
 
+
+def registrar_lancamento_manual_raphinha(
+    data_br,
+    nome_sistema,
+    valor,
+    categoria,
+    origem="Dinheiro / Lançamento via Raphinha",
+    observacao=""
+):
+    """
+    Registra um lançamento manual (ex: dinheiro fora do extrato bancário, retirada pessoal ditada por voz)
+    diretamente na Memória Histórica Permanente do Atelier (`memoria_historica_atelier.json`)
+    e devolve o registro padronizado (pronto também para disparo opcional no Web Locação).
+    """
+    lista_categorias = carregar_tipos_pagamento()
+    cat_valida = normalizar_categoria_valida(categoria, lista_categorias)
+    val_f = round(abs(float(valor)), 2)
+    if val_f <= 0:
+        raise ValueError("O valor do lançamento deve ser maior que zero.")
+
+    data_limpa = str(data_br or "").strip()
+    if re.fullmatch(r"\d{2}/\d{2}/\d{2}", data_limpa):
+        data_limpa = f"{data_limpa[:6]}20{data_limpa[6:]}"
+    comp, data_iso = _extrair_competencia(data_limpa)
+    if not data_iso:
+        data_limpa = time.strftime("%d/%m/%Y")
+        comp, data_iso = _extrair_competencia(data_limpa)
+
+    nome_limpo = str(nome_sistema or cat_valida).strip()
+    cc = obter_centro_custo_categoria(cat_valida)
+    grp = "Sócios" if cc == "Sócios" else "Pronto"
+    stamp = int(time.time() * 1000) % 1000000
+    ch_manual = f"MANUAL|{data_limpa}|{val_f:.2f}|{sem_acentos(nome_limpo)[:30]}|{stamp}"
+
+    registro = {
+        "chave": ch_manual,
+        "data": data_limpa,
+        "data_iso": data_iso,
+        "competencia": comp,
+        "valor": val_f,
+        "memo": observacao.strip() or f"{origem} — {nome_limpo}",
+        "nome_sistema": nome_limpo,
+        "categoria": cat_valida,
+        "centro_custo": cc,
+        "grupo": grp,
+        "banco": origem,
+        "origem": origem
+    }
+
+    dados = carregar_memoria_historica_ia()
+    dados.setdefault("transacoes", {})[ch_manual] = registro
+    salvar_memoria_historica_ia(dados)
+    return registro
+
+

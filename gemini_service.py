@@ -3,10 +3,12 @@ import re
 import json
 import ssl
 import html
+import base64
+import hashlib
 import urllib.request
 import urllib.error
 import urllib.parse
-from datetime import datetime
+from datetime import datetime, date
 import pandas as pd
 import streamlit as st
 
@@ -16,13 +18,20 @@ from config import (
     ARQUIVO_META_DRE,
     ARQUIVO_MEMORIA_IA,
     TIPOS_PAGAMENTO_PADRAO,
-    EQUIPE
+    EQUIPE,
+    obter_data_uri_logo
 )
 from persistencia import (
     carregar_controle_bancos,
+    carregar_tipos_pagamento,
+    normalizar_categoria_valida,
     registrar_na_memoria_fitid,
-    carregar_memoria_historica_ia
+    carregar_memoria_historica_ia,
+    registrar_lancamento_manual_raphinha
 )
+
+NOME_DIRETOR_IA = "Diretor Executivo Raphinha das Finanças"
+CAMINHO_AVATAR_RAPHINHA = "assets_marca/web_raphinha_avatar.png"
 
 ARQUIVO_CONFIG_SHARE = "config_compartilhamento.json"
 
@@ -674,8 +683,10 @@ def montar_contexto_completo_atelier(dados_processados=None):
     - Status de conciliação dos 3 bancos (Bradesco, Stone, Nubank)
     """
     partes = [
-        "Você é o Consultor Financeiro, Administrativo e Estratégico Oficial do **Amanda Magalhães Atelier**, integrado diretamente dentro do sistema de automação do Atelier.",
-        "Responda sempre em **português do Brasil (pt-BR)**, de forma clara, executiva, precisa nos números e orientada à tomada de decisão dos sócios (**Raphael Caiado, Amanda Magalhães e Breno Meira**).",
+        "Você é o **Diretor Executivo Raphinha das Finanças**, o braço direito financeiro, administrativo e estratégico oficial do **Amanda Magalhães Atelier**.",
+        "Seu estilo é **executivo, parceiro, descontraído na medida certa e extremamente afiado nos números** — converse como o Diretor Financeiro interno dos sócios (**Raphael Caiado, Amanda Magalhães e Breno Meira**), sempre em **português do Brasil (pt-BR)**.",
+        "Nunca se chame de 'Gemini' ou 'modelo de linguagem'; apresente-se e assine como **Diretor Executivo Raphinha das Finanças** (ou **Raphinha**).",
+        "Você também aceita **comandos por voz e por texto para realizar lançamentos financeiros manuais** (como entradas em dinheiro fora do extrato lançadas como retirada pessoal, despesas pagas em espécie, etc.). Quando um sócio pedir para fazer um lançamento, confirme os dados (Data, Valor, Descrição e Tipo de Pagamento) de forma clara e objetiva.",
         "**REGRA DE OURO OBRIGATÓRIA**: Você já possui na sua memória permanente abaixo tanto o **DRE e Fechamento de Caixa** quanto o **Banco Histórico de todos os extratos OFX e lançamentos** já carregados no sistema. **JAMAIS use placeholders vazios como `R$ [Valor]` ou `R$ [Total]`**! Sempre preencha as tabelas e respostas com os valores reais em Reais (`R$`) que constam no dossiê abaixo (tanto do DRE oficial quanto dos lançamentos individuais dos extratos OFX).",
         "",
         "### CONTEXTO OPERACIONAL DO AMANDA MAGALHÃES ATELIER:",
@@ -959,16 +970,457 @@ def renderizar_painel_config_google_e_gemini(contexto_key="main"):
         st.rerun()
 
 
-def renderizar_tela_consultor_gemini():
+def obter_avatar_raphinha():
+    """Retorna o caminho local do avatar do Raphinha de terno (ou None se ausente)."""
+    return CAMINHO_AVATAR_RAPHINHA if os.path.exists(CAMINHO_AVATAR_RAPHINHA) else None
+
+
+def transcrever_audio_raphinha(audio_bytes, mime_type="audio/wav", api_key=None):
+    """
+    Usa a API multimodal do Google Gemini para transcrever comandos de voz em português do Brasil
+    (funciona no Chrome, Safari, iPhone e Android a partir dos bytes gravados por st.audio_input).
+    """
+    chave = (api_key or obter_gemini_api_key()).strip()
+    if not chave:
+        raise ValueError("Chave da API de IA não configurada.")
+    if not audio_bytes:
+        return ""
+
+    b64_audio = base64.b64encode(audio_bytes).decode("ascii")
+    corpo = {
+        "contents": [
+            {
+                "role": "user",
+                "parts": [
+                    {
+                        "text": (
+                            "Transcreva fielmente em português do Brasil o áudio falado por um sócio do "
+                            "Amanda Magalhães Atelier (Raphael Caiado, Amanda Magalhães ou Breno Meira). "
+                            "Preserve exatamente valores em reais, datas (ex: 01/12/2026), nomes de sócios, "
+                            "colaboradoras e tipos de pagamento. Retorne APENAS o texto transcrito, sem comentários."
+                        )
+                    },
+                    {
+                        "inlineData": {
+                            "mimeType": mime_type or "audio/wav",
+                            "data": b64_audio
+                        }
+                    }
+                ]
+            }
+        ],
+        "generationConfig": {
+            "temperature": 0.0,
+            "maxOutputTokens": 1024
+        }
+    }
+
+    payload_bytes = json.dumps(corpo, ensure_ascii=False).encode("utf-8")
+    ctx = ssl._create_unverified_context()
+    modelos_audio = [
+        obter_modelo_gemini(),
+        "gemini-3-flash-preview",
+        "gemini-flash-latest",
+        "gemini-3.5-flash",
+        "gemini-3.1-pro-preview"
+    ]
+    tentados = set()
+    ultimo_erro = None
+
+    for mod in modelos_audio:
+        if mod in tentados:
+            continue
+        tentados.add(mod)
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{mod}:generateContent?key={urllib.parse.quote(chave)}"
+        req = urllib.request.Request(
+            url,
+            data=payload_bytes,
+            headers={"Content-Type": "application/json; charset=utf-8", "User-Agent": "Atelier-Raphinha-Voice"},
+            method="POST"
+        )
+        try:
+            with urllib.request.urlopen(req, context=ctx, timeout=45) as resp:
+                dados_r = json.loads(resp.read().decode("utf-8"))
+                cands = dados_r.get("candidates", [])
+                if cands:
+                    partes = cands[0].get("content", {}).get("parts", [])
+                    txt = "".join(p.get("text", "") for p in partes).strip()
+                    if txt:
+                        return txt
+        except Exception as e_aud:
+            ultimo_erro = str(e_aud)
+            continue
+
+    raise RuntimeError(f"Não foi possível transcrever o áudio agora: {ultimo_erro}")
+
+
+def interpretar_comando_lancamento_raphinha(texto_usuario, api_key=None):
+    """
+    Detecta se a mensagem (por voz ou texto) é um pedido para realizar um lançamento financeiro
+    (ex: 'entrou 100 reais em dinheiro, lança no dia 01/12/26 como retirada pessoal para Raphael')
+    e extrai os campos estruturados usando a lista oficial de Tipos de Pagamento do Web Locação.
+    Retorna dict com os dados do lançamento ou None se for apenas uma pergunta/consulta.
+    """
+    txt = str(texto_usuario or "").strip()
+    if not txt:
+        return None
+
+    # Pré-filtro rápido por palavras de intenção de lançamento para não atrasar perguntas puras
+    gatilhos = (
+        "lanca", "lança", "lancar", "lançar", "registre", "registrar", "registra",
+        "cadastra", "cadastrar", "cadastre", "anota", "anotar", "anote",
+        "retirada pessoal", "em dinheiro", "fora do extrato"
+    )
+    txt_low = txt.lower()
+    if not any(g in txt_low for g in gatilhos):
+        return None
+
+    lista_cats = [c for c in carregar_tipos_pagamento() if c != "Ignorar / Não Lançar"]
+    hoje_br = date.today().strftime("%d/%m/%Y")
+
+    prompt_ext = f"""Analise o pedido abaixo feito por um sócio do **Amanda Magalhães Atelier** ao Diretor Executivo Raphinha das Finanças.
+Hoje é dia **{hoje_br}**.
+
+Determine se o usuário está PEDINDO para CRIAR / REGISTRAR / LANÇAR uma despesa ou retirada financeira no sistema (por exemplo: "entrou 100 reais em dinheiro e quero lançar no dia 01/12/26 como retirada pessoal para Raphael", "lança 50 reais de combustível hoje", "registra 80 reais de aviamentos").
+Se for apenas uma pergunta/consulta (ex: "quanto lançamos esse mês?"), responda `{{"eh_lancamento": false}}`.
+
+Se FOR um pedido de lançamento, escolha a **categoria** EXATA da lista permitida abaixo:
+- Retirada pessoal para Raphael -> `Retirada Raphael`
+- Retirada pessoal para Amanda -> `Retirada Amanda`
+- Pró-labore -> `Pró-labore`
+
+LISTA OFICIAL DE TIPOS DE PAGAMENTO PERMITIDOS:
+{json.dumps(lista_cats, ensure_ascii=False)}
+
+PEDIDO DO SÓCIO:
+"{txt}"
+
+Responda APENAS com um JSON válido no formato:
+{{
+  "eh_lancamento": true,
+  "data": "DD/MM/AAAA",
+  "valor": 100.00,
+  "nome_sistema": "Descrição limpa para lançar no Web Locação",
+  "categoria": "Tipo de Pagamento exato da lista",
+  "origem": "Dinheiro / Lançamento via Raphinha",
+  "observacao": "Resumo breve do contexto informado pelo sócio"
+}}
+"""
+    try:
+        resp = chamar_gemini_api(prompt_ext, api_key=api_key, temperatura=0.05)
+        m_json = re.search(r"\{.*\}", resp, flags=re.DOTALL)
+        if not m_json:
+            return None
+        obj = json.loads(m_json.group(0))
+        if not obj.get("eh_lancamento"):
+            return None
+        valor_f = round(abs(float(obj.get("valor", 0.0))), 2)
+        if valor_f <= 0:
+            return None
+        data_s = str(obj.get("data") or hoje_br).strip()
+        if re.fullmatch(r"\d{2}/\d{2}/\d{2}", data_s):
+            data_s = f"{data_s[:6]}20{data_s[6:]}"
+        cat_s = normalizar_categoria_valida(obj.get("categoria", "Gastos gerais"), lista_cats)
+        nome_s = str(obj.get("nome_sistema") or cat_s).strip()
+        return {
+            "data": data_s,
+            "valor": valor_f,
+            "nome_sistema": nome_s,
+            "categoria": cat_s,
+            "origem": str(obj.get("origem") or "Dinheiro / Lançamento via Raphinha").strip(),
+            "observacao": str(obj.get("observacao") or txt).strip()
+        }
+    except Exception:
+        return None
+
+
+def _processar_entrada_raphinha(texto_usuario, dados_dre, api_key, origem_voz=False):
+    """
+    Processa uma mensagem (por voz ou texto) enviada ao Diretor Executivo Raphinha das Finanças:
+    - Se for um pedido de lançamento financeiro, prepara o rascunho estruturado para confirmação imediata;
+    - Responde no histórico unificado do chat (`historico_chat_gemini`).
+    """
+    texto_limpo = str(texto_usuario or "").strip()
+    if not texto_limpo:
+        return ""
+
+    if "historico_chat_gemini" not in st.session_state:
+        st.session_state["historico_chat_gemini"] = [
+            {
+                "role": "model",
+                "text": (
+                    f"Fala, sócio! Aqui é o **{NOME_DIRETOR_IA}** do Amanda Magalhães Atelier.\n\n"
+                    "Estou com o DRE, o Fechamento de Caixa e o histórico completo na ponta da língua. "
+                    "Pode me perguntar qualquer número por **texto ou voz**, ou pedir para eu **fazer lançamentos manuais** "
+                    "(ex.: *\"entrou 100 reais em dinheiro, lança no dia 01/12/26 como retirada pessoal para Raphael\"*)."
+                )
+            }
+        ]
+
+    prefixo_u = "[Comando de voz] " if origem_voz else ""
+    st.session_state["historico_chat_gemini"].append({"role": "user", "text": f"{prefixo_u}{texto_limpo}"})
+
+    # 1. Verifica se é um comando de lançamento financeiro
+    cmd_lanc = interpretar_comando_lancamento_raphinha(texto_limpo, api_key=api_key)
+    if cmd_lanc:
+        st.session_state["raphinha_lancamento_pendente"] = cmd_lanc
+        resp_confirm = (
+            f"Perfeito, já deixei o lançamento preparado aqui na minha mesa! Confira os dados abaixo e clique em confirmar:\n\n"
+            f"- **Data:** `{cmd_lanc['data']}`\n"
+            f"- **Descrição:** **{cmd_lanc['nome_sistema']}**\n"
+            f"- **Valor:** **R$ {cmd_lanc['valor']:,.2f}**\n"
+            f"- **Tipo de Pagamento:** `{cmd_lanc['categoria']}`\n"
+            f"- **Origem:** {cmd_lanc['origem']}\n\n"
+            f"Se estiver tudo certo, escolha abaixo se deseja **salvar na Memória do Atelier** ou **lançar direto no Web Locação**!"
+        )
+        st.session_state["historico_chat_gemini"].append({"role": "model", "text": resp_confirm})
+        st.session_state["raphinha_ultima_resposta_rapida"] = resp_confirm
+        return resp_confirm
+
+    # 2. Caso contrário, responde como Diretor Executivo Raphinha das Finanças com 100% dos números reais
+    sys_inst = montar_contexto_completo_atelier(dados_dre)
+    resposta_ia = chamar_gemini_api(
+        st.session_state["historico_chat_gemini"],
+        system_instruction=sys_inst,
+        api_key=api_key
+    )
+    st.session_state["historico_chat_gemini"].append({"role": "model", "text": resposta_ia})
+    st.session_state["raphinha_ultima_resposta_rapida"] = resposta_ia
+    return resposta_ia
+
+
+def renderizar_cartao_confirmacao_lancamento_raphinha(email_robo="", senha_robo="", contexto_key="chat"):
+    """
+    Exibe o cartão de confirmação/edição rápida quando o Raphinha identifica um pedido de lançamento por voz ou texto.
+    Permite gravar na Memória Permanente do Atelier (e nuvem) ou disparar direto no Web Locação!
+    """
+    pend = st.session_state.get("raphinha_lancamento_pendente")
+    if not isinstance(pend, dict):
+        return
+
+    from auth_service import usuario_tem_permissao, obter_usuario_logado, EMAIL_ADM_MAXIMO
+    lista_cats = [c for c in carregar_tipos_pagamento() if c != "Ignorar / Não Lançar"]
+    cat_padrao = normalizar_categoria_valida(pend.get("categoria", "Gastos gerais"), lista_cats)
+    idx_cat = lista_cats.index(cat_padrao) if cat_padrao in lista_cats else 0
+
+    st.markdown('<div class="action-box">', unsafe_allow_html=True)
+    st.markdown(f"##### Confirmação de Lançamento · {NOME_DIRETOR_IA}")
+    c1, c2 = st.columns(2)
+    with c1:
+        dt_conf = st.text_input("Data (DD/MM/AAAA):", value=pend.get("data", date.today().strftime("%d/%m/%Y")), key=f"rph_dt_{contexto_key}")
+        val_conf = st.number_input("Valor (R$):", min_value=0.01, value=float(pend.get("valor", 100.0)), step=10.0, format="%.2f", key=f"rph_val_{contexto_key}")
+    with c2:
+        nome_conf = st.text_input("Nome / Descrição no Web Locação:", value=pend.get("nome_sistema", ""), key=f"rph_nom_{contexto_key}")
+        cat_conf = st.selectbox("Tipo de Pagamento:", options=lista_cats, index=idx_cat, key=f"rph_cat_{contexto_key}")
+
+    pode_lancar_wl = usuario_tem_permissao("acao_lancar_weblocacao")
+    u_log = obter_usuario_logado()
+    eh_adm = bool(u_log and (u_log.get("is_master_admin") or u_log.get("email", "").lower() == EMAIL_ADM_MAXIMO))
+
+    b_col1, b_col2, b_col3 = st.columns([1.4, 1.5, 0.8])
+    with b_col1:
+        if st.button("Salvar na Memória do Atelier", type="primary", use_container_width=True, key=f"rph_btn_mem_{contexto_key}"):
+            try:
+                reg = registrar_lancamento_manual_raphinha(
+                    data_br=dt_conf,
+                    nome_sistema=nome_conf,
+                    valor=val_conf,
+                    categoria=cat_conf,
+                    origem=pend.get("origem", "Dinheiro / Lançamento via Raphinha"),
+                    observacao=pend.get("observacao", "")
+                )
+                if eh_adm:
+                    try:
+                        from cloud_sync import sincronizar_sistema_com_github
+                        sincronizar_sistema_com_github(mensagem_commit=f"Lancamento via Raphinha: {reg['nome_sistema']} R$ {reg['valor']:.2f}")
+                    except Exception:
+                        pass
+                msg_ok = (
+                    f"Feito! Registrei na Memória Permanente do Atelier: **{reg['nome_sistema']}** · "
+                    f"**R$ {reg['valor']:,.2f}** em `{reg['data']}` (`{reg['categoria']}`)."
+                )
+                st.session_state.setdefault("historico_chat_gemini", []).append({"role": "model", "text": msg_ok})
+                st.session_state["raphinha_ultima_resposta_rapida"] = msg_ok
+                st.session_state.pop("raphinha_lancamento_pendente", None)
+                st.success(msg_ok)
+                st.rerun()
+            except Exception as e_m:
+                st.error(f"Erro ao salvar lançamento: {e_m}")
+
+    with b_col2:
+        if pode_lancar_wl:
+            if st.button("Lançar Direto no Web Locação", use_container_width=True, key=f"rph_btn_wl_{contexto_key}"):
+                try:
+                    reg = registrar_lancamento_manual_raphinha(
+                        data_br=dt_conf,
+                        nome_sistema=nome_conf,
+                        valor=val_conf,
+                        categoria=cat_conf,
+                        origem=pend.get("origem", "Dinheiro / Lançamento via Raphinha"),
+                        observacao=pend.get("observacao", "")
+                    )
+                    df_um = pd.DataFrame([{
+                        "Lançar?": True,
+                        "Data": reg["data"],
+                        "Descrição Banco (MEMO)": reg["memo"],
+                        "Nome no Sistema": reg["nome_sistema"],
+                        "Valor (R$)": reg["valor"],
+                        "Categoria": reg["categoria"],
+                        "Grupo": reg["grupo"],
+                        "Detalhe": "Lançamento via Raphinha das Finanças",
+                        "FITID": reg["chave"]
+                    }])
+                    cfg_wl = carregar_config_ia_e_google()
+                    em_r = email_robo or cfg_wl.get("weblocacao_email", "rosario.kenneth3387@emailhub.kr")
+                    sh_r = senha_robo or cfg_wl.get("weblocacao_senha", "UsuárioAI1!04")
+                    from weblocacao_service import lancar_no_weblocacao
+                    barra = st.progress(0)
+                    st_box = st.empty()
+                    ok_wl, falhas_wl = lancar_no_weblocacao(df_um, em_r, sh_r, barra, st_box, preencher_obs=False)
+                    if ok_wl > 0:
+                        msg_wl = (
+                            f"Lançado com sucesso no **Web Locação** e gravado na memória: **{reg['nome_sistema']}** · "
+                            f"**R$ {reg['valor']:,.2f}** em `{reg['data']}` (`{reg['categoria']}`)."
+                        )
+                        st.session_state.setdefault("historico_chat_gemini", []).append({"role": "model", "text": msg_wl})
+                        st.session_state["raphinha_ultima_resposta_rapida"] = msg_wl
+                        st.session_state.pop("raphinha_lancamento_pendente", None)
+                        st.success(msg_wl)
+                        st.rerun()
+                    else:
+                        st.warning(f"Salvo na Memória do Atelier, mas o robô do Web Locação retornou pendência: {falhas_wl}")
+                except Exception as e_wl:
+                    st.warning(
+                        f"Salvo na Memória Permanente do Atelier! O disparo automático no Chrome do Web Locação só roda "
+                        f"quando o sistema está aberto no computador local (detalhe: {e_wl})."
+                    )
+        else:
+            st.caption("Disparo ao Web Locação restrito pelo Adm.")
+
+    with b_col3:
+        if st.button("Cancelar", use_container_width=True, key=f"rph_btn_canc_{contexto_key}"):
+            st.session_state.pop("raphinha_lancamento_pendente", None)
+            st.rerun()
+    st.markdown("</div>", unsafe_allow_html=True)
+
+
+def renderizar_botao_flutuante_voz_raphinha(email_robo="", senha_robo=""):
+    """
+    Renderiza o botão flutuante de Chat por Voz do Diretor Executivo Raphinha das Finanças
+    no canto inferior direito, acompanhando TODAS as abas do sistema!
+    """
+    api_key = obter_gemini_api_key()
+    dados_dre = carregar_dados_dre_persistidos()
+    avatar_uri = obter_data_uri_logo("claro", "raphinha")
+
+    # Container marcador que o CSS em interface.py fixa em position: fixed; bottom: 22px; right: 22px;
+    with st.container():
+        st.markdown('<span class="raphinha-fab-anchor"></span>', unsafe_allow_html=True)
+        with st.popover("Falar com Raphinha", use_container_width=False):
+            st.markdown(
+                f"""
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border-color);">
+                    <img src="{avatar_uri}" style="width:46px;height:46px;border-radius:12px;object-fit:cover;border:1.5px solid var(--accent);" alt="Raphinha">
+                    <div>
+                        <div style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:0.92rem;color:var(--text-main);">
+                            {NOME_DIRETOR_IA}
+                        </div>
+                        <div style="font-size:0.73rem;color:var(--text-muted);">
+                            Dúvidas financeiras ou lançamentos por voz / texto
+                        </div>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
+
+            # 1. Gravação de Voz direta (funciona no PC, iPhone e Android)
+            if hasattr(st, "audio_input"):
+                audio_fab = st.audio_input("Toque no microfone para falar com o Raphinha:", key="fab_audio_raphinha")
+                if audio_fab is not None:
+                    raw_aud = audio_fab.getvalue()
+                    hash_aud = hashlib.sha256(raw_aud).hexdigest()
+                    if st.session_state.get("ultimo_audio_fab_hash") != hash_aud:
+                        st.session_state["ultimo_audio_fab_hash"] = hash_aud
+                        if not api_key:
+                            st.error("Chave de IA não configurada.")
+                        else:
+                            with st.spinner("Raphinha ouvindo e processando seu comando de voz..."):
+                                try:
+                                    texto_falado = transcrever_audio_raphinha(raw_aud, api_key=api_key)
+                                    if texto_falado:
+                                        _processar_entrada_raphinha(texto_falado, dados_dre, api_key, origem_voz=True)
+                                        st.rerun()
+                                    else:
+                                        st.warning("Não consegui ouvir fala clara no áudio. Tente novamente.")
+                                except Exception as e_v:
+                                    st.error(f"Erro ao processar voz: {e_v}")
+
+            # 2. Entrada rápida por texto no balão flutuante
+            with st.form("form_fab_texto_raphinha", clear_on_submit=True):
+                txt_fab = st.text_input(
+                    "Ou digite aqui (ex: 'lança 100 reais hoje como retirada Raphael'):",
+                    placeholder="Pergunte ou peça um lançamento ao Raphinha...",
+                    label_visibility="collapsed"
+                )
+                c_fb1, c_fb2 = st.columns([1.2, 1.0])
+                with c_fb1:
+                    env_fab = st.form_submit_button("Enviar ao Raphinha", type="primary", use_container_width=True)
+                with c_fb2:
+                    abrir_sala = st.form_submit_button("Abrir Chat Completo", use_container_width=True)
+
+            if abrir_sala:
+                st.session_state["modulo_navegacao"] = "03 · Consultoria Executiva IA"
+                st.rerun()
+
+            if env_fab and txt_fab.strip():
+                if not api_key:
+                    st.error("Chave de IA não configurada.")
+                else:
+                    with st.spinner("Raphinha analisando..."):
+                        try:
+                            _processar_entrada_raphinha(txt_fab.strip(), dados_dre, api_key, origem_voz=False)
+                            st.rerun()
+                        except Exception as e_t:
+                            st.error(f"Erro: {e_t}")
+
+            # 3. Exibe cartão de confirmação caso o comando de voz/texto tenha sido um lançamento
+            renderizar_cartao_confirmacao_lancamento_raphinha(email_robo, senha_robo, contexto_key="fab")
+
+            # 4. Exibe a última resposta do Raphinha direto no balão flutuante
+            ult_resp = st.session_state.get("raphinha_ultima_resposta_rapida")
+            if ult_resp:
+                st.markdown("---")
+                st.markdown(f"**Raphinha:**\n\n{ult_resp}")
+
+
+def renderizar_tela_consultor_gemini(email_robo="", senha_robo=""):
     """
     Renderiza o módulo dedicado '03 · Consultoria Executiva IA':
-    - Conecta-se automaticamente aos dados do DRE, do Fechamento de Caixa, dos Bancos e do Banco Histórico Permanente.
-    - Nenhuma caixa de configuração avulsa aparece nesta tela (as configurações ficam restritas ao menu '04 · Configurações & Preferências' do Administrador Máximo).
+    - A aba mantém o nome oficial 'Consultoria Executiva IA do Amanda Magalhães Atelier'.
+    - Dentro do chat, o atendimento é feito pelo 'Diretor Executivo Raphinha das Finanças' com seu ícone de terno,
+      suporte a reconhecimento de voz e execução de lançamentos manuais sob demanda.
     """
-    st.markdown('<div class="section-heading">Consultoria Executiva Google Gemini IA · Gestão, Finanças &amp; Estratégia</div>', unsafe_allow_html=True)
-    st.caption(
-        "O Gemini está conectado aos dados do **Amanda Magalhães Atelier** (DRE, Fechamento de Caixa mês a mês, "
-        "Centros de Custo e Memória Histórica Permanente de Extratos OFX e Planilhas). Faça perguntas livres ou utilize as análises executivas abaixo."
+    st.markdown('<div class="section-heading">Consultoria Executiva IA · Amanda Magalhães Atelier</div>', unsafe_allow_html=True)
+
+    avatar_uri = obter_data_uri_logo("claro", "raphinha")
+    avatar_chat = obter_avatar_raphinha()
+    st.markdown(
+        f"""
+        <div class="action-box" style="display:flex;align-items:center;gap:16px;padding:14px 20px;margin-top:0.4rem;">
+            <img src="{avatar_uri}" style="width:64px;height:64px;border-radius:16px;object-fit:cover;border:2px solid var(--accent);flex-shrink:0;" alt="Diretor Executivo Raphinha das Finanças">
+            <div>
+                <div style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:1.08rem;color:var(--text-main);letter-spacing:0.04em;">
+                    {NOME_DIRETOR_IA}
+                </div>
+                <div style="font-size:0.82rem;color:var(--text-muted);margin-top:2px;">
+                    Conectado ao DRE, Fechamento de Caixa e Memória Histórica Permanente do Atelier.
+                    Converse por <b>voz ou texto</b> para tirar dúvidas ou pedir <b>lançamentos financeiros manuais</b>.
+                </div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
     )
 
     api_key = obter_gemini_api_key()
@@ -1002,7 +1454,7 @@ def renderizar_tela_consultor_gemini():
             st.info("**Histórico OFX:** Carregue um arquivo OFX ou planilha uma vez para gravar na memória.")
 
     if transacoes_hist:
-        with st.expander(f"Consultar Base Histórica Salva na Memória da IA ({len(transacoes_hist)} lançamentos de OFX e Planilhas)", expanded=False):
+        with st.expander(f"Consultar Base Histórica Salva na Memória ({len(transacoes_hist)} lançamentos de OFX, Planilhas e Manuais)", expanded=False):
             df_mem = pd.DataFrame(transacoes_hist)
             col_ord = ["data", "competencia", "centro_custo", "categoria", "nome_sistema", "valor", "banco", "memo"]
             cols_disp = [c for c in col_ord if c in df_mem.columns]
@@ -1040,12 +1492,12 @@ def renderizar_tela_consultor_gemini():
             {
                 "role": "model",
                 "text": (
-                    "Olá. Sou a **Consultoria Executiva IA do Amanda Magalhães Atelier**.\n\n"
-                    "Posso auxiliar os sócios (**Raphael Caiado, Amanda Magalhães e Breno Meira**) a analisar:\n"
+                    f"Fala, sócio! Aqui é o **{NOME_DIRETOR_IA}** do Amanda Magalhães Atelier.\n\n"
+                    "Posso ajudar você e os sócios (**Raphael Caiado, Amanda Magalhães e Breno Meira**) com:\n"
                     "- **Faturamento (DRE) × Entrada Real no Caixa** (liquidez imediata vs. cartão de crédito a receber);\n"
-                    "- **Auditoria minuciosa de despesas** (Tecidos, Aviamentos, Combustível, Transporte GRI–VIX, Folha de Pagamento, Tributos e Retiradas dos Sócios);\n"
-                    "- **Estratégia e gestão**: precificação de locação e venda, ponto de equilíbrio, reserva de capital de giro e metas mensais.\n\n"
-                    "Selecione uma análise executiva abaixo ou digite sua consulta."
+                    "- **Auditoria minuciosa de despesas** (Tecidos, Aviamentos, Combustível, Transporte GRI–VIX, Folha, Tributos e Retiradas dos Sócios);\n"
+                    "- **Lançamentos financeiros por voz ou texto** (ex.: *\"entrou 100 reais em dinheiro, lança no dia 01/12/26 como retirada pessoal para Raphael\"*).\n\n"
+                    "Toque no microfone abaixo para falar comigo, escolha um atalho executivo ou digite sua mensagem!"
                 )
             }
         ]
@@ -1102,37 +1554,64 @@ def renderizar_tela_consultor_gemini():
 
     st.divider()
     for msg in st.session_state["historico_chat_gemini"]:
-        with st.chat_message("assistant" if msg["role"] == "model" else "user"):
-            st.markdown(msg["text"])
+        if msg["role"] == "model":
+            with st.chat_message("assistant", avatar=avatar_chat):
+                st.markdown(msg["text"])
+        else:
+            with st.chat_message("user"):
+                st.markdown(msg["text"])
 
-    pergunta_digitada = st.chat_input("Digite sua consulta sobre o caixa, despesas, DRE ou administração do Atelier...")
+    # Cartão de confirmação de lançamento (se houver um comando pendente de voz ou texto)
+    renderizar_cartao_confirmacao_lancamento_raphinha(email_robo, senha_robo, contexto_key="chat_main")
+
+    # Barra de Comando de Voz direta na sala do chat
+    if hasattr(st, "audio_input"):
+        c_v1, c_v2 = st.columns([2.2, 2.8])
+        with c_v1:
+            audio_chat = st.audio_input("Comando de Voz · Fale com o Raphinha das Finanças:", key="chat_audio_raphinha")
+            if audio_chat is not None:
+                raw_aud_c = audio_chat.getvalue()
+                hash_aud_c = hashlib.sha256(raw_aud_c).hexdigest()
+                if st.session_state.get("ultimo_audio_chat_hash") != hash_aud_c:
+                    st.session_state["ultimo_audio_chat_hash"] = hash_aud_c
+                    if not api_key:
+                        st.error("Configure a chave de IA em Configurações & Preferências.")
+                    else:
+                        with st.spinner("Raphinha ouvindo seu áudio..."):
+                            try:
+                                texto_voz = transcrever_audio_raphinha(raw_aud_c, api_key=api_key)
+                                if texto_voz:
+                                    _processar_entrada_raphinha(texto_voz, dados_dre, api_key, origem_voz=True)
+                                    st.rerun()
+                                else:
+                                    st.warning("Não consegui captar voz clara no áudio. Tente novamente.")
+                            except Exception as e_vc:
+                                st.error(f"Erro ao processar comando de voz: {e_vc}")
+        with c_v2:
+            st.caption(
+                "Exemplo por voz ou texto: *\"Entrou 100 reais em dinheiro hoje e quero lançar no dia 01/12/26 como retirada pessoal para Raphael\"* "
+                "ou *\"Raphinha, quanto gastamos com aviamentos em novembro?\"*"
+            )
+
+    pergunta_digitada = st.chat_input("Fale ou digite aqui para o Diretor Executivo Raphinha das Finanças...")
     pergunta_final = prompt_disparado or pergunta_digitada
 
     if pergunta_final:
         if not api_key:
-            st.error("Configure sua Chave da API do Google Gemini no painel acima antes de consultar a IA.")
+            st.error("Configure sua Chave da API de IA no menu Configurações & Preferências.")
         else:
-            st.session_state["historico_chat_gemini"].append({"role": "user", "text": pergunta_final})
-            with st.chat_message("user"):
-                st.markdown(pergunta_final)
-
-            with st.chat_message("assistant"):
-                with st.spinner("Analisando os dados do Amanda Magalhães Atelier..."):
-                    try:
-                        sys_inst = montar_contexto_completo_atelier(dados_dre)
-                        resposta_ia = chamar_gemini_api(
-                            st.session_state["historico_chat_gemini"],
-                            system_instruction=sys_inst,
-                            api_key=api_key
-                        )
-                        st.markdown(resposta_ia)
-                        st.session_state["historico_chat_gemini"].append({"role": "model", "text": resposta_ia})
-                    except Exception as e:
-                        st.error(f"Erro ao consultar o Gemini: {e}")
+            with st.spinner("Raphinha analisando os números do Atelier..."):
+                try:
+                    _processar_entrada_raphinha(pergunta_final, dados_dre, api_key, origem_voz=False)
+                    st.rerun()
+                except Exception as e:
+                    st.error(f"Erro ao consultar o Raphinha: {e}")
 
     col_limpar_c, _ = st.columns([1.5, 4])
     with col_limpar_c:
         if len(st.session_state.get("historico_chat_gemini", [])) > 1:
             if st.button("Limpar Histórico da Conversa", use_container_width=True):
                 st.session_state.pop("historico_chat_gemini", None)
+                st.session_state.pop("raphinha_lancamento_pendente", None)
+                st.session_state.pop("raphinha_ultima_resposta_rapida", None)
                 st.rerun()

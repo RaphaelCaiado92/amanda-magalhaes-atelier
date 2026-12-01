@@ -25,7 +25,10 @@ from interface import (
     renderizar_tela_configuracoes_e_preferencias
 )
 from relatorios import renderizar_tela_relatorios
-from gemini_service import renderizar_tela_consultor_gemini
+from gemini_service import (
+    renderizar_tela_consultor_gemini,
+    renderizar_botao_flutuante_voz_raphinha
+)
 
 MAPA_MODULO_PERMISSAO = {
     OPCOES_MENU_SISTEMA[0]: "mod_conciliacao_ofx",
@@ -154,11 +157,15 @@ def main():
     if modulo_atual == OPCOES_MENU_SISTEMA[1]:
         renderizar_tela_relatorios(email_robo, senha_robo)
     elif modulo_atual == OPCOES_MENU_SISTEMA[2]:
-        renderizar_tela_consultor_gemini()
+        renderizar_tela_consultor_gemini(email_robo, senha_robo)
     elif modulo_atual == OPCOES_MENU_SISTEMA[3] and eh_adm_max:
         renderizar_tela_configuracoes_e_preferencias(lista_categorias)
     else:
         renderizar_tela_principal(email_robo, senha_robo, incluir_obs, lista_categorias)
+
+    # Ícone flutuante do chat por voz do Diretor Executivo Raphinha das Finanças acompanhando todas as abas
+    if not em_tela_cheia and usuario_tem_permissao("mod_consultoria_ia"):
+        renderizar_botao_flutuante_voz_raphinha(email_robo, senha_robo)
 
     if not em_tela_cheia:
         renderizar_rodape_versao()

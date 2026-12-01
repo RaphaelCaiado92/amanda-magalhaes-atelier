@@ -89,6 +89,7 @@ def aplicar_estilos_e_cabecalho(exibir_banner=True):
 
     logo_completo_uri = obter_data_uri_logo(tema=tema, variante="completo_duplo")
     logo_simbolo_uri = obter_data_uri_logo(tema=tema, variante="simbolo")
+    raphinha_fab_uri = obter_data_uri_logo(tema=tema, variante="raphinha")
 
     if eh_escuro:
         paleta = {
@@ -562,6 +563,60 @@ def aplicar_estilos_e_cabecalho(exibir_banner=True):
             border: 1px solid var(--border-color);
             border-radius: 99px;
             background: var(--bg-card);
+        }}
+
+        /* Botão Flutuante de Chat por Voz do Diretor Executivo Raphinha das Finanças (acompanha todas as abas) */
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.raphinha-fab-anchor),
+        div[data-testid="stVerticalBlock"]:has(> div > div > div > .raphinha-fab-anchor) {{
+            position: fixed !important;
+            bottom: 22px !important;
+            right: 22px !important;
+            z-index: 9999 !important;
+            width: auto !important;
+            max-width: 240px !important;
+            background: transparent !important;
+            border: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            box-shadow: none !important;
+        }}
+        div[data-testid="stVerticalBlock"]:has(.raphinha-fab-anchor) div[data-testid="stPopover"] > button {{
+            background-color: var(--bg-card) !important;
+            color: var(--text-main) !important;
+            border: 2px solid var(--accent) !important;
+            border-radius: 999px !important;
+            padding: 6px 16px 6px 54px !important;
+            min-height: 52px !important;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22) !important;
+            font-family: 'Josefin Sans', sans-serif !important;
+            font-weight: 700 !important;
+            font-size: 0.80rem !important;
+            letter-spacing: 0.08em !important;
+            text-transform: uppercase !important;
+            position: relative !important;
+            background-image: url("{raphinha_fab_uri}") !important;
+            background-repeat: no-repeat !important;
+            background-position: 6px center !important;
+            background-size: 40px 40px !important;
+            transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+        }}
+        div[data-testid="stVerticalBlock"]:has(.raphinha-fab-anchor) div[data-testid="stPopover"] > button:hover {{
+            transform: translateY(-2px) scale(1.02) !important;
+            box-shadow: 0 12px 28px rgba(184, 132, 111, 0.38) !important;
+            border-color: var(--accent-hover) !important;
+        }}
+        @media (max-width: 768px) {{
+            div[data-testid="stVerticalBlockBorderWrapper"]:has(.raphinha-fab-anchor),
+            div[data-testid="stVerticalBlock"]:has(> div > div > div > .raphinha-fab-anchor) {{
+                bottom: 14px !important;
+                right: 14px !important;
+            }}
+            div[data-testid="stVerticalBlock"]:has(.raphinha-fab-anchor) div[data-testid="stPopover"] > button {{
+                padding: 5px 12px 5px 46px !important;
+                min-height: 46px !important;
+                font-size: 0.72rem !important;
+                background-size: 34px 34px !important;
+            }}
         }}
 
         /* Cartões dos 3 Bancos (Bradesco, Stone, Nubank) */

@@ -3,7 +3,7 @@ import base64
 import unicodedata
 
 # --- VERSÃO OFICIAL DO SISTEMA ---
-VERSAO_SISTEMA = "v2.6"
+VERSAO_SISTEMA = "v2.7"
 
 # --- ARQUIVOS LOCAIS DE PERSISTÊNCIA ---
 ARQUIVO_HISTORICO = "historico_lancados.json"
@@ -205,6 +205,8 @@ def obter_data_uri_logo(tema="claro", variante="completo"):
         ("escuro", "simbolo"): "assets_marca/web_logo amanda-12.png",
         ("claro", "icone_app"): "assets_marca/app_icon_atelier.png",
         ("escuro", "icone_app"): "assets_marca/app_icon_atelier.png",
+        ("claro", "raphinha"): "assets_marca/web_raphinha_avatar.png",
+        ("escuro", "raphinha"): "assets_marca/web_raphinha_avatar.png",
     }
     chave = (str(tema or "claro").lower(), str(variante or "completo").lower())
     caminho_preferido = mapa_arquivos.get(chave, "assets_marca/web_logo amanda-01.png")
