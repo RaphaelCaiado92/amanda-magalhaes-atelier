@@ -3,7 +3,7 @@ import base64
 import unicodedata
 
 # --- VERSÃO OFICIAL DO SISTEMA ---
-VERSAO_SISTEMA = "v2.7"
+VERSAO_SISTEMA = "v2.8"
 
 # --- ARQUIVOS LOCAIS DE PERSISTÊNCIA ---
 ARQUIVO_HISTORICO = "historico_lancados.json"

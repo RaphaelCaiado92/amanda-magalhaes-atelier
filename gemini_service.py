@@ -5,6 +5,7 @@ import ssl
 import html
 import base64
 import hashlib
+import inspect
 import urllib.request
 import urllib.error
 import urllib.parse
@@ -1313,10 +1314,19 @@ def renderizar_botao_flutuante_voz_raphinha(email_robo="", senha_robo=""):
     dados_dre = carregar_dados_dre_persistidos()
     avatar_uri = obter_data_uri_logo("claro", "raphinha")
 
-    # Container marcador que o CSS em interface.py fixa em position: fixed; bottom: 22px; right: 22px;
-    with st.container():
+    # Container com key nativa (.st-key-raphinha_fab_container) que o CSS fixa em position: fixed; bottom: 24px; right: 24px;
+    try:
+        ctx_fab = st.container(key="raphinha_fab_container")
+    except TypeError:
+        ctx_fab = st.container()
+
+    with ctx_fab:
         st.markdown('<span class="raphinha-fab-anchor"></span>', unsafe_allow_html=True)
-        with st.popover("Falar com Raphinha", use_container_width=False):
+        try:
+            ctx_pop = st.popover("Falar com Raphinha", key="raphinha_fab_popover", use_container_width=False)
+        except TypeError:
+            ctx_pop = st.popover("Falar com Raphinha", use_container_width=False)
+        with ctx_pop:
             st.markdown(
                 f"""
                 <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border-color);">
@@ -1345,9 +1355,10 @@ def renderizar_botao_flutuante_voz_raphinha(email_robo="", senha_robo=""):
                         if not api_key:
                             st.error("Chave de IA não configurada.")
                         else:
+                            mime_fab = getattr(audio_fab, "type", None) or "audio/wav"
                             with st.spinner("Raphinha ouvindo e processando seu comando de voz..."):
                                 try:
-                                    texto_falado = transcrever_audio_raphinha(raw_aud, api_key=api_key)
+                                    texto_falado = transcrever_audio_raphinha(raw_aud, mime_type=mime_fab, api_key=api_key)
                                     if texto_falado:
                                         _processar_entrada_raphinha(texto_falado, dados_dre, api_key, origem_voz=True)
                                         st.rerun()
@@ -1367,7 +1378,7 @@ def renderizar_botao_flutuante_voz_raphinha(email_robo="", senha_robo=""):
                 with c_fb1:
                     env_fab = st.form_submit_button("Enviar ao Raphinha", type="primary", use_container_width=True)
                 with c_fb2:
-                    abrir_sala = st.form_submit_button("Abrir Chat Completo", use_container_width=True)
+                    abrir_sala = st.form_submit_button("Chat Completo", use_container_width=True)
 
             if abrir_sala:
                 st.session_state["modulo_navegacao"] = "03 · Consultoria Executiva IA"
@@ -1427,6 +1438,42 @@ def renderizar_tela_consultor_gemini(email_robo="", senha_robo=""):
 
     # Carrega automaticamente do disco tanto o DRE + Caixa quanto o Banco Histórico Permanente de Extratos OFX
     dados_dre = carregar_dados_dre_persistidos()
+
+    # Bloco de Comando de Voz sempre visível no topo da aba (impossível de ficar coberto pela barra inferior do chat)
+    if hasattr(st, "audio_input"):
+        st.markdown('<div class="action-box" style="padding:14px 18px;margin-top:0.2rem;">', unsafe_allow_html=True)
+        c_v1, c_v2 = st.columns([2.1, 2.9])
+        with c_v1:
+            audio_chat = st.audio_input("Comando de Voz · Fale com o Raphinha das Finanças:", key="chat_audio_raphinha")
+            if audio_chat is not None:
+                raw_aud_c = audio_chat.getvalue()
+                hash_aud_c = hashlib.sha256(raw_aud_c).hexdigest()
+                if st.session_state.get("ultimo_audio_chat_hash") != hash_aud_c:
+                    st.session_state["ultimo_audio_chat_hash"] = hash_aud_c
+                    if not api_key:
+                        st.error("Configure a chave de IA em Configurações & Preferências.")
+                    else:
+                        mime_c = getattr(audio_chat, "type", None) or "audio/wav"
+                        with st.spinner("Raphinha ouvindo seu áudio..."):
+                            try:
+                                texto_voz = transcrever_audio_raphinha(raw_aud_c, mime_type=mime_c, api_key=api_key)
+                                if texto_voz:
+                                    _processar_entrada_raphinha(texto_voz, dados_dre, api_key, origem_voz=True)
+                                    st.rerun()
+                                else:
+                                    st.warning("Não consegui captar voz clara no áudio. Tente novamente.")
+                            except Exception as e_vc:
+                                st.error(f"Erro ao processar comando de voz: {e_vc}")
+        with c_v2:
+            st.markdown(
+                "**Fale direto com o Raphinha (Microfone aqui ou na caixa de chat lá embaixo):**  \n"
+                "<span style='font-size:0.82rem;color:var(--text-muted);'>"
+                "Exemplo: <i>\"Entrou 100 reais em dinheiro hoje e quero lançar no dia 01/12/26 como retirada pessoal para Raphael\"</i> "
+                "ou <i>\"Raphinha, quanto gastamos com aviamentos em novembro?\"</i>"
+                "</span>",
+                unsafe_allow_html=True
+            )
+        st.markdown("</div>", unsafe_allow_html=True)
     mem_hist = carregar_memoria_historica_ia()
     transacoes_hist = [
         t for t in mem_hist.get("transacoes", {}).values()
@@ -1564,36 +1611,56 @@ def renderizar_tela_consultor_gemini(email_robo="", senha_robo=""):
     # Cartão de confirmação de lançamento (se houver um comando pendente de voz ou texto)
     renderizar_cartao_confirmacao_lancamento_raphinha(email_robo, senha_robo, contexto_key="chat_main")
 
-    # Barra de Comando de Voz direta na sala do chat
-    if hasattr(st, "audio_input"):
-        c_v1, c_v2 = st.columns([2.2, 2.8])
-        with c_v1:
-            audio_chat = st.audio_input("Comando de Voz · Fale com o Raphinha das Finanças:", key="chat_audio_raphinha")
-            if audio_chat is not None:
-                raw_aud_c = audio_chat.getvalue()
-                hash_aud_c = hashlib.sha256(raw_aud_c).hexdigest()
-                if st.session_state.get("ultimo_audio_chat_hash") != hash_aud_c:
-                    st.session_state["ultimo_audio_chat_hash"] = hash_aud_c
-                    if not api_key:
-                        st.error("Configure a chave de IA em Configurações & Preferências.")
-                    else:
-                        with st.spinner("Raphinha ouvindo seu áudio..."):
-                            try:
-                                texto_voz = transcrever_audio_raphinha(raw_aud_c, api_key=api_key)
-                                if texto_voz:
-                                    _processar_entrada_raphinha(texto_voz, dados_dre, api_key, origem_voz=True)
-                                    st.rerun()
-                                else:
-                                    st.warning("Não consegui captar voz clara no áudio. Tente novamente.")
-                            except Exception as e_vc:
-                                st.error(f"Erro ao processar comando de voz: {e_vc}")
-        with c_v2:
-            st.caption(
-                "Exemplo por voz ou texto: *\"Entrou 100 reais em dinheiro hoje e quero lançar no dia 01/12/26 como retirada pessoal para Raphael\"* "
-                "ou *\"Raphinha, quanto gastamos com aviamentos em novembro?\"*"
-            )
+    # Caixa de chat inferior com microfone nativo integrado (accept_audio=True quando suportado pelo Streamlit)
+    suporta_audio_chat = False
+    try:
+        suporta_audio_chat = "accept_audio" in inspect.signature(st.chat_input).parameters
+    except Exception:
+        suporta_audio_chat = False
 
-    pergunta_digitada = st.chat_input("Fale ou digite aqui para o Diretor Executivo Raphinha das Finanças...")
+    if suporta_audio_chat:
+        entrada_chat = st.chat_input(
+            "Fale no microfone ou digite aqui para o Diretor Executivo Raphinha das Finanças...",
+            accept_audio=True
+        )
+    else:
+        entrada_chat = st.chat_input("Fale ou digite aqui para o Diretor Executivo Raphinha das Finanças...")
+
+    pergunta_digitada = ""
+    audio_da_caixa_chat = None
+    if isinstance(entrada_chat, str):
+        pergunta_digitada = entrada_chat.strip()
+    elif entrada_chat is not None:
+        pergunta_digitada = str(
+            getattr(entrada_chat, "text", None)
+            or (entrada_chat.get("text") if hasattr(entrada_chat, "get") else "")
+            or ""
+        ).strip()
+        audio_da_caixa_chat = (
+            getattr(entrada_chat, "audio", None)
+            or (entrada_chat.get("audio") if hasattr(entrada_chat, "get") else None)
+        )
+
+    if audio_da_caixa_chat is not None and not pergunta_digitada:
+        raw_aud_box = audio_da_caixa_chat.getvalue()
+        hash_aud_box = hashlib.sha256(raw_aud_box).hexdigest()
+        if st.session_state.get("ultimo_audio_chatbox_hash") != hash_aud_box:
+            st.session_state["ultimo_audio_chatbox_hash"] = hash_aud_box
+            if not api_key:
+                st.error("Configure sua Chave da API de IA no menu Configurações & Preferências.")
+            else:
+                mime_box = getattr(audio_da_caixa_chat, "type", None) or "audio/wav"
+                with st.spinner("Raphinha ouvindo seu comando de voz..."):
+                    try:
+                        txt_transcrito = transcrever_audio_raphinha(raw_aud_box, mime_type=mime_box, api_key=api_key)
+                        if txt_transcrito:
+                            _processar_entrada_raphinha(txt_transcrito, dados_dre, api_key, origem_voz=True)
+                            st.rerun()
+                        else:
+                            st.warning("Não consegui captar voz clara no áudio. Tente novamente.")
+                    except Exception as e_ab:
+                        st.error(f"Erro ao processar áudio no chat: {e_ab}")
+
     pergunta_final = prompt_disparado or pergunta_digitada
 
     if pergunta_final:

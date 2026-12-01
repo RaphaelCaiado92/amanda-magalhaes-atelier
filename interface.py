@@ -566,56 +566,149 @@ def aplicar_estilos_e_cabecalho(exibir_banner=True):
         }}
 
         /* Botão Flutuante de Chat por Voz do Diretor Executivo Raphinha das Finanças (acompanha todas as abas) */
-        div[data-testid="stVerticalBlockBorderWrapper"]:has(.raphinha-fab-anchor),
-        div[data-testid="stVerticalBlock"]:has(> div > div > div > .raphinha-fab-anchor) {{
+        .st-key-raphinha_fab_container,
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.raphinha-fab-anchor) {{
             position: fixed !important;
-            bottom: 22px !important;
-            right: 22px !important;
-            z-index: 9999 !important;
+            bottom: 24px !important;
+            right: 24px !important;
+            z-index: 99999 !important;
             width: auto !important;
-            max-width: 240px !important;
+            min-width: 0 !important;
+            max-width: 280px !important;
             background: transparent !important;
             border: none !important;
             padding: 0 !important;
             margin: 0 !important;
             box-shadow: none !important;
+            pointer-events: auto !important;
         }}
-        div[data-testid="stVerticalBlock"]:has(.raphinha-fab-anchor) div[data-testid="stPopover"] > button {{
+        /* Na aba de chat onde existe a barra inferior stBottom, sobe o botão flutuante para nunca colidir */
+        .stApp:has([data-testid="stBottom"]) .st-key-raphinha_fab_container,
+        .stApp:has([data-testid="stBottom"]) div[data-testid="stVerticalBlockBorderWrapper"]:has(.raphinha-fab-anchor) {{
+            bottom: 138px !important;
+        }}
+        /* Garante espaço de respiro no fim da página quando há barra fixa de chat (stBottom) para nada ficar coberto */
+        .stApp:has([data-testid="stBottom"]) .block-container {{
+            padding-bottom: 120px !important;
+        }}
+        .st-key-raphinha_fab_container div[data-testid="stElementContainer"]:has(.raphinha-fab-anchor) {{
+            display: none !important;
+        }}
+        .st-key-raphinha_fab_container div[data-testid="stPopover"] > button,
+        .st-key-raphinha_fab_popover div[data-testid="stPopover"] > button,
+        .st-key-raphinha_fab_popover button {{
             background-color: var(--bg-card) !important;
             color: var(--text-main) !important;
             border: 2px solid var(--accent) !important;
             border-radius: 999px !important;
-            padding: 6px 16px 6px 54px !important;
-            min-height: 52px !important;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22) !important;
+            padding: 8px 18px 8px 58px !important;
+            min-height: 56px !important;
+            width: auto !important;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24) !important;
             font-family: 'Josefin Sans', sans-serif !important;
             font-weight: 700 !important;
             font-size: 0.80rem !important;
             letter-spacing: 0.08em !important;
             text-transform: uppercase !important;
             position: relative !important;
-            background-image: url("{raphinha_fab_uri}") !important;
-            background-repeat: no-repeat !important;
-            background-position: 6px center !important;
-            background-size: 40px 40px !important;
-            transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+            overflow: visible !important;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
         }}
-        div[data-testid="stVerticalBlock"]:has(.raphinha-fab-anchor) div[data-testid="stPopover"] > button:hover {{
+        .st-key-raphinha_fab_container div[data-testid="stPopover"] > button::before,
+        .st-key-raphinha_fab_popover div[data-testid="stPopover"] > button::before,
+        .st-key-raphinha_fab_popover button::before {{
+            content: "" !important;
+            position: absolute !important;
+            left: 6px !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            width: 42px !important;
+            height: 42px !important;
+            border-radius: 50% !important;
+            background-image: url("{raphinha_fab_uri}") !important;
+            background-size: cover !important;
+            background-position: center top !important;
+            background-repeat: no-repeat !important;
+            border: 1.5px solid var(--accent) !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18) !important;
+            pointer-events: none !important;
+        }}
+        .st-key-raphinha_fab_container div[data-testid="stPopover"] > button:hover,
+        .st-key-raphinha_fab_popover button:hover {{
             transform: translateY(-2px) scale(1.02) !important;
-            box-shadow: 0 12px 28px rgba(184, 132, 111, 0.38) !important;
+            box-shadow: 0 14px 32px rgba(184, 132, 111, 0.42) !important;
             border-color: var(--accent-hover) !important;
         }}
+        /* Contraste garantido do balão flutuante (Popover) e do gravador de voz st.audio_input nos temas claro e escuro */
+        div[data-testid="stPopoverBody"],
+        div[data-baseweb="popover"] > div {{
+            background-color: var(--bg-card) !important;
+            color: var(--text-main) !important;
+            border: 1px solid var(--border-strong) !important;
+            border-radius: 16px !important;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.25) !important;
+        }}
+        div[data-testid="stPopoverBody"] p,
+        div[data-testid="stPopoverBody"] label,
+        div[data-testid="stPopoverBody"] span {{
+            color: var(--text-main) !important;
+        }}
+        div[data-testid="stPopoverBody"] input,
+        div[data-testid="stPopoverBody"] textarea,
+        div[data-testid="stPopoverBody"] div[data-baseweb="base-input"] {{
+            background-color: var(--bg-card-elev) !important;
+            color: var(--text-main) !important;
+            -webkit-text-fill-color: var(--text-main) !important;
+            border-color: var(--border-strong) !important;
+        }}
+        div[data-testid="stPopoverBody"] button[kind="secondaryFormSubmit"],
+        div[data-testid="stPopoverBody"] button[kind="secondary"] {{
+            background-color: var(--bg-card-elev) !important;
+            color: var(--text-main) !important;
+            border: 1px solid var(--border-strong) !important;
+        }}
+        div[data-testid="stAudioInput"] {{
+            background-color: var(--bg-card-elev) !important;
+            border: 1px solid var(--border-strong) !important;
+            border-radius: 12px !important;
+            padding: 8px 12px !important;
+        }}
+        div[data-testid="stAudioInput"] > div {{
+            background-color: var(--bg-card) !important;
+            border-radius: 10px !important;
+        }}
+        div[data-testid="stAudioInput"] button {{
+            background-color: var(--accent) !important;
+            color: #FFFFFF !important;
+            border-radius: 999px !important;
+        }}
+        div[data-testid="stAudioInput"] button svg {{
+            fill: #FFFFFF !important;
+            color: #FFFFFF !important;
+        }}
+        div[data-testid="stAudioInput"] [data-testid="stAudioInputWaveTimeCode"],
+        div[data-testid="stAudioInput"] span {{
+            color: var(--text-main) !important;
+        }}
         @media (max-width: 768px) {{
-            div[data-testid="stVerticalBlockBorderWrapper"]:has(.raphinha-fab-anchor),
-            div[data-testid="stVerticalBlock"]:has(> div > div > div > .raphinha-fab-anchor) {{
-                bottom: 14px !important;
+            .st-key-raphinha_fab_container,
+            div[data-testid="stVerticalBlockBorderWrapper"]:has(.raphinha-fab-anchor) {{
+                bottom: 16px !important;
                 right: 14px !important;
             }}
-            div[data-testid="stVerticalBlock"]:has(.raphinha-fab-anchor) div[data-testid="stPopover"] > button {{
-                padding: 5px 12px 5px 46px !important;
-                min-height: 46px !important;
+            .stApp:has([data-testid="stBottom"]) .st-key-raphinha_fab_container {{
+                bottom: 124px !important;
+            }}
+            .st-key-raphinha_fab_container div[data-testid="stPopover"] > button,
+            .st-key-raphinha_fab_popover button {{
+                padding: 6px 14px 6px 50px !important;
+                min-height: 48px !important;
                 font-size: 0.72rem !important;
-                background-size: 34px 34px !important;
+            }}
+            .st-key-raphinha_fab_container div[data-testid="stPopover"] > button::before,
+            .st-key-raphinha_fab_popover button::before {{
+                width: 36px !important;
+                height: 36px !important;
             }}
         }}
 

@@ -11,16 +11,18 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 import config as cfg_mod
-from config import sem_acentos
+from config import sem_acentos, obter_data_uri_logo
 from weblocacao_service import extrair_dre_e_caixa_weblocacao
 from gemini_service import (
+    NOME_DIRETOR_IA,
     obter_gemini_api_key,
     gerar_parecer_executivo_dre_caixa,
     chamar_gemini_api,
     montar_contexto_completo_atelier,
     converter_markdown_para_html_parecer,
     publicar_relatorio_via_google,
-    renderizar_painel_config_google_e_gemini
+    renderizar_painel_config_google_e_gemini,
+    transcrever_audio_raphinha
 )
 from auth_service import usuario_tem_permissao
 
@@ -1309,7 +1311,7 @@ def renderizar_tela_relatorios(email_robo, senha_robo):
         with c_titulo_fc:
             st.markdown("#### Modo Tela Cheia · Relatório DRE & Caixa (Amanda Magalhães Atelier)")
         with c_ia_fc:
-            if st.button("Consultoria Gemini IA", use_container_width=True, key="btn_abrir_ia_fc"):
+            if st.button("Consultoria Executiva IA", use_container_width=True, key="btn_abrir_ia_fc"):
                 st.session_state["exibir_painel_gemini_dre"] = not st.session_state.get("exibir_painel_gemini_dre", False)
         with c_share_fc:
             if st.button("Compartilhar (Google)", use_container_width=True, key="btn_abrir_share_fc"):
@@ -1457,7 +1459,7 @@ def renderizar_tela_relatorios(email_robo, senha_robo):
                 st.session_state["modo_tela_cheia_dre"] = True
                 st.rerun()
         with c_ia:
-            if st.button("Consultoria Gemini IA", use_container_width=True, key="btn_abrir_ia_normal"):
+            if st.button("Consultoria Executiva IA", use_container_width=True, key="btn_abrir_ia_normal"):
                 st.session_state["exibir_painel_gemini_dre"] = not st.session_state.get("exibir_painel_gemini_dre", False)
         with c_share:
             if usuario_tem_permissao("acao_compartilhar_relatorio"):
@@ -1477,27 +1479,43 @@ def renderizar_tela_relatorios(email_robo, senha_robo):
 
     if st.session_state.get("exibir_painel_gemini_dre", False):
         api_key_gem = obter_gemini_api_key()
+        avatar_rph_dre = obter_data_uri_logo("claro", "raphinha")
         st.markdown('<div class="action-box">', unsafe_allow_html=True)
-        st.markdown(f"#### Consultoria Google Gemini IA · Análise de `{comp_ini}` a `{comp_fim}`")
+        st.markdown(
+            f"""
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+                <img src="{avatar_rph_dre}" style="width:48px;height:48px;border-radius:12px;object-fit:cover;border:1.5px solid var(--accent);" alt="Raphinha">
+                <div>
+                    <div style="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:1.02rem;color:var(--text-main);">
+                        {NOME_DIRETOR_IA} · Análise de <code>{comp_ini}</code> a <code>{comp_fim}</code>
+                    </div>
+                    <div style="font-size:0.78rem;color:var(--text-muted);">
+                        Gere o parecer completo ou pergunte por voz ou texto sobre este DRE &amp; Caixa.
+                    </div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
 
         if not api_key_gem:
-            st.warning("A Chave da API do Google Gemini pode ser ajustada pelo Administrador Máximo no menu '04 · Configurações & Preferências'.")
+            st.warning("A Chave da API de IA pode ser ajustada pelo Administrador Máximo no menu '04 · Configurações & Preferências'.")
         else:
             c_g1, c_g2 = st.columns([2.2, 1.5])
             with c_g1:
                 if st.button(
-                    "Gerar Parecer Executivo Completo com Gemini (DRE × Caixa + Despesas + WhatsApp)",
+                    "Gerar Parecer Executivo Completo com o Raphinha (DRE × Caixa + Despesas + WhatsApp)",
                     type="primary",
                     use_container_width=True,
                     key="btn_gerar_parecer_dre"
                 ):
-                    with st.spinner("O Gemini está analisando todos os números do DRE, Fechamento de Caixa e Despesas..."):
+                    with st.spinner("O Diretor Executivo Raphinha está analisando todos os números do DRE, Fechamento de Caixa e Despesas..."):
                         try:
                             parecer_novo = gerar_parecer_executivo_dre_caixa(dados_processados, api_key=api_key_gem)
                             st.session_state["parecer_gemini_relatorio"] = parecer_novo
                             st.rerun()
                         except Exception as e:
-                            st.error(f"Erro ao gerar parecer com Gemini: {e}")
+                            st.error(f"Erro ao gerar parecer: {e}")
             with c_g2:
                 st.checkbox(
                     "Embutir parecer no Relatório HTML / Link Google dos Sócios",
@@ -1506,27 +1524,46 @@ def renderizar_tela_relatorios(email_robo, senha_robo):
                 )
 
             if st.session_state.get("parecer_gemini_relatorio"):
-                with st.expander("Visualizar Parecer Executivo Gerado pelo Gemini", expanded=True):
+                with st.expander("Visualizar Parecer Executivo Gerado pelo Raphinha", expanded=True):
                     st.markdown(st.session_state["parecer_gemini_relatorio"])
 
             c_perg, c_btn_perg = st.columns([3.2, 1.0])
             with c_perg:
                 duvida_rapida = st.text_input(
-                    "Pergunte ao Gemini sobre este relatório (ex: 'Qual o impacto do cartão de crédito no caixa?', 'Quanto gastamos com tecido e aviamentos?'):",
+                    "Pergunte ao Raphinha sobre este relatório (ex: 'Qual o impacto do cartão de crédito no caixa?', 'Quanto gastamos com tecido e aviamentos?'):",
                     key="input_duvida_rapida_dre"
                 )
             with c_btn_perg:
                 st.write("")
-                enviar_duvida = st.button("Perguntar à IA", use_container_width=True, key="btn_enviar_duvida_dre")
+                enviar_duvida = st.button("Perguntar ao Raphinha", use_container_width=True, key="btn_enviar_duvida_dre")
 
-            if enviar_duvida and duvida_rapida.strip():
-                with st.spinner("Consultando o Gemini..."):
+            duvida_por_voz = ""
+            if hasattr(st, "audio_input"):
+                audio_dre = st.audio_input("Ou pergunte por voz sobre este DRE:", key="audio_duvida_rapida_dre")
+                if audio_dre is not None:
+                    raw_dre_aud = audio_dre.getvalue()
+                    hash_dre_aud = hashlib.sha256(raw_dre_aud).hexdigest()
+                    if st.session_state.get("ultimo_audio_dre_hash") != hash_dre_aud:
+                        st.session_state["ultimo_audio_dre_hash"] = hash_dre_aud
+                        mime_dre = getattr(audio_dre, "type", None) or "audio/wav"
+                        with st.spinner("Raphinha ouvindo sua pergunta sobre o DRE..."):
+                            try:
+                                duvida_por_voz = transcrever_audio_raphinha(raw_dre_aud, mime_type=mime_dre, api_key=api_key_gem)
+                            except Exception as e_vdre:
+                                st.error(f"Erro ao transcrever voz: {e_vdre}")
+
+            pergunta_dre_final = duvida_por_voz.strip() if duvida_por_voz.strip() else (duvida_rapida.strip() if enviar_duvida else "")
+            if pergunta_dre_final:
+                with st.spinner("Consultando o Raphinha das Finanças..."):
                     try:
                         sys_inst = montar_contexto_completo_atelier(dados_processados)
-                        resp_duvida = chamar_gemini_api(duvida_rapida, system_instruction=sys_inst, api_key=api_key_gem)
-                        st.info(f"**Resposta do Gemini:**\n\n{resp_duvida}")
+                        resp_duvida = chamar_gemini_api(pergunta_dre_final, system_instruction=sys_inst, api_key=api_key_gem)
+                        st.session_state["ultima_resposta_raphinha_dre"] = f"**Pergunta:** {pergunta_dre_final}\n\n**{NOME_DIRETOR_IA}:**\n\n{resp_duvida}"
                     except Exception as e:
-                        st.error(f"Erro na consulta ao Gemini: {e}")
+                        st.error(f"Erro na consulta ao Raphinha: {e}")
+
+            if st.session_state.get("ultima_resposta_raphinha_dre"):
+                st.info(st.session_state["ultima_resposta_raphinha_dre"])
         st.markdown("</div>", unsafe_allow_html=True)
 
     if st.session_state.get("exibir_painel_share", False):
