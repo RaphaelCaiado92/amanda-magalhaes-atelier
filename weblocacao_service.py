@@ -1,7 +1,11 @@
 import os
 import re
+import sys
 import json
 import time
+import shutil
+import tempfile
+import subprocess
 
 from persistencia import (
     salvar_tipos_sincronizados,
@@ -10,8 +14,131 @@ from persistencia import (
     eh_fitid_unico_confiavel
 )
 
-def abrir_navegador_persistente(p, pasta_sessao):
-    """Abre o Google Chrome real removendo --no-sandbox e --enable-automation."""
+_CHROMIUM_PLAYWRIGHT_INSTALADO = False
+
+
+def eh_ambiente_nuvem_headless():
+    """
+    Identifica se o sistema está executando em servidor Linux sem tela (ex.: Streamlit Cloud),
+    onde o navegador precisa rodar em modo headless com flags de container (--no-sandbox).
+    """
+    if sys.platform.startswith("linux"):
+        if not os.environ.get("DISPLAY"):
+            return True
+        if os.path.isdir("/mount/src") or os.environ.get("HOME") == "/home/appuser":
+            return True
+    return False
+
+
+def _localizar_executavel_chromium_sistema():
+    """Procura o binário Chromium/Chrome instalado no sistema (ex.: via packages.txt no Streamlit Cloud)."""
+    candidatos = [
+        "/usr/bin/chromium",
+        "/usr/bin/chromium-browser",
+        "/usr/bin/google-chrome",
+        "/usr/bin/google-chrome-stable",
+        shutil.which("chromium"),
+        shutil.which("chromium-browser"),
+        shutil.which("google-chrome"),
+    ]
+    for cam in candidatos:
+        if cam and os.path.isfile(cam) and os.access(cam, os.X_OK):
+            return cam
+    return None
+
+
+def _garantir_chromium_playwright(status_texto=None):
+    """
+    Garante que o binário do Chromium gerenciado pelo Playwright esteja disponível caso não exista
+    Chromium instalado no sistema (fallback automático na primeira execução em ambiente nuvem).
+    """
+    global _CHROMIUM_PLAYWRIGHT_INSTALADO
+    if _CHROMIUM_PLAYWRIGHT_INSTALADO:
+        return
+    if status_texto:
+        status_texto.info("Preparando o motor de navegação Chromium no servidor da nuvem (primeira execução)...")
+    try:
+        res = subprocess.run(
+            [sys.executable, "-m", "playwright", "install", "chromium"],
+            capture_output=True,
+            text=True,
+            timeout=240,
+            check=False,
+        )
+        if res.returncode == 0:
+            _CHROMIUM_PLAYWRIGHT_INSTALADO = True
+    except Exception:
+        pass
+
+
+def _obter_pasta_sessao_gravavel(pasta_sessao):
+    """Retorna a pasta de sessão gravável (no Streamlit Cloud usa /tmp se o diretório do repo não for ideal)."""
+    if eh_ambiente_nuvem_headless():
+        pasta_tmp = os.path.join(tempfile.gettempdir(), "sessao_weblocacao_atelier")
+        os.makedirs(pasta_tmp, exist_ok=True)
+        return pasta_tmp
+    os.makedirs(pasta_sessao, exist_ok=True)
+    return pasta_sessao
+
+
+def abrir_navegador_persistente(p, pasta_sessao, status_texto=None):
+    """
+    Abre o navegador persistente adaptado automaticamente ao ambiente:
+    - Windows / macOS local: abre o Google Chrome real visível (headless=False) para uso interativo.
+    - Servidor Linux na nuvem (Streamlit Cloud): usa o Chromium do sistema (packages.txt) ou Chromium
+      do Playwright em modo headless=True com as flags seguras de container (--no-sandbox).
+    """
+    pasta_final = _obter_pasta_sessao_gravavel(pasta_sessao)
+
+    if eh_ambiente_nuvem_headless():
+        args_cloud = [
+            "--no-sandbox",
+            "--disable-setuid-sandbox",
+            "--disable-dev-shm-usage",
+            "--disable-gpu",
+            "--window-size=1366,900",
+        ]
+        exec_sys = _localizar_executavel_chromium_sistema()
+        opcoes_cloud = {
+            "user_data_dir": pasta_final,
+            "headless": True,
+            "slow_mo": 40,
+            "viewport": {"width": 1366, "height": 900},
+            "args": args_cloud,
+            "accept_downloads": True,
+        }
+
+        # 1ª tentativa: Chromium instalado pelo sistema via packages.txt (/usr/bin/chromium)
+        if exec_sys:
+            try:
+                return p.chromium.launch_persistent_context(
+                    executable_path=exec_sys,
+                    **opcoes_cloud,
+                )
+            except Exception:
+                pass
+
+        # 2ª tentativa: Chromium gerenciado pelo Playwright (instalando sob demanda se ausente)
+        try:
+            return p.chromium.launch_persistent_context(**opcoes_cloud)
+        except Exception as e_first:
+            if "Executable doesn't exist" in str(e_first) or "playwright install" in str(e_first):
+                _garantir_chromium_playwright(status_texto=status_texto)
+                try:
+                    return p.chromium.launch_persistent_context(**opcoes_cloud)
+                except Exception as e_second:
+                    raise RuntimeError(
+                        "O servidor da nuvem ainda não concluiu a instalação do navegador Chromium. "
+                        "Aguarde 1 minuto após a atualização ou execute pelo atalho local do computador "
+                        "(`Abrir_Sistema_Atelier.vbs`). Detalhe técnico: " + str(e_second)
+                    ) from e_second
+            raise RuntimeError(
+                "Não foi possível iniciar o navegador no servidor da nuvem. "
+                "Tente novamente em instantes ou utilize o atalho local no computador (`Abrir_Sistema_Atelier.vbs`). "
+                "Detalhe técnico: " + str(e_first)
+            ) from e_first
+
+    # Ambiente Local (Windows / macOS com interface gráfica): mantém o Chrome real visível
     opcoes_args = [
         "--disable-blink-features=AutomationControlled",
         "--start-maximized"
@@ -19,22 +146,24 @@ def abrir_navegador_persistente(p, pasta_sessao):
     ignorar_padrao = ["--no-sandbox", "--enable-automation"]
     try:
         context = p.chromium.launch_persistent_context(
-            user_data_dir=pasta_sessao,
+            user_data_dir=pasta_final,
             channel="chrome",
             headless=False,
             slow_mo=80,
             no_viewport=True,
             args=opcoes_args,
-            ignore_default_args=ignorar_padrao
+            ignore_default_args=ignorar_padrao,
+            accept_downloads=True
         )
     except Exception:
         context = p.chromium.launch_persistent_context(
-            user_data_dir=pasta_sessao,
+            user_data_dir=pasta_final,
             headless=False,
             slow_mo=80,
             no_viewport=True,
             args=opcoes_args,
-            ignore_default_args=ignorar_padrao
+            ignore_default_args=ignorar_padrao,
+            accept_downloads=True
         )
     return context
 
@@ -71,13 +200,15 @@ def navegar_seguro_weblocacao(page, url, status_texto=None):
     raise ultimo_erro
 
 def executar_login_weblocacao(page, email_login, senha_login, status_texto=None):
-    page.bring_to_front()
-    page.add_init_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
+    em_nuvem = eh_ambiente_nuvem_headless()
+    if not em_nuvem:
+        page.bring_to_front()
+        page.add_init_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
 
     campo_login = page.locator('input[name="Login"], #Login').first
     if "Authentication/Login" in page.url or campo_login.is_visible():
         if status_texto:
-            status_texto.info("🔐 Preenchendo credenciais e aguardando validação Cloudflare...")
+            status_texto.info("Preenchendo credenciais e autenticando no Web Locação...")
 
         campo_login.click()
         campo_login.fill(email_login)
@@ -91,7 +222,8 @@ def executar_login_weblocacao(page, email_login, senha_login, status_texto=None)
             if (remember && !remember.checked) remember.click();
         }""")
 
-        for tentativa in range(45):
+        max_tentativas = 15 if em_nuvem else 45
+        for tentativa in range(max_tentativas):
             if "Authentication/Login" not in page.url:
                 break
 
@@ -119,12 +251,28 @@ def executar_login_weblocacao(page, email_login, senha_login, status_texto=None)
                 except Exception:
                     pass
 
-            if tentativa == 5 and status_texto:
-                status_texto.warning("⚠️ Verifique a janela do Chrome aberta: se o Cloudflare pedir confirmação, marque a caixinha e clique em Login.")
+            if not em_nuvem and tentativa == 5 and status_texto:
+                status_texto.warning("Verifique a janela do Chrome aberta: se o Cloudflare pedir confirmação, marque a caixinha e clique em Login.")
 
             time.sleep(1)
 
-        page.wait_for_load_state("networkidle", timeout=30000)
+        if "Authentication/Login" in page.url:
+            if em_nuvem:
+                raise RuntimeError(
+                    "O Web Locação exibiu a verificação de segurança humana (Cloudflare) no servidor da nuvem. "
+                    "Como o servidor da nuvem não tem tela para clique humano, execute a varredura/lançamento pelo "
+                    "atalho local no seu computador (`Abrir_Sistema_Atelier.vbs` ou `Iniciar_Automacao_Atelier.bat`), "
+                    "onde o Chrome abre na sua tela para você confirmar o login."
+                )
+            raise RuntimeError(
+                "Não foi possível concluir o login no Web Locação dentro do tempo limite. "
+                "Verifique o e-mail/senha configurados em '04 · Configurações & Preferências' ou confirme o Cloudflare no Chrome."
+            )
+
+        try:
+            page.wait_for_load_state("networkidle", timeout=30000)
+        except Exception:
+            pass
 
 def extrair_tipos_pagamento_da_pagina(page):
     """Lê todos os Tipos de Pagamento ativos direto do modal /Charge/edit?Id=0 no Web Locação."""
@@ -160,22 +308,27 @@ def sincronizar_tipos_weblocacao(email_login, senha_login, status_texto=None):
 
     pasta_sessao = os.path.join(os.getcwd(), "sessao_weblocacao")
     with sync_playwright() as p:
-        context = abrir_navegador_persistente(p, pasta_sessao)
-        page = context.pages[0] if context.pages else context.new_page()
-        if status_texto:
-            status_texto.info("🔄 Conectando ao Web Locação para buscar Tipos de Pagamento...")
-        navegar_seguro_weblocacao(page, "https://www2.weblocacao.com.br/Charge", status_texto)
-
-        executar_login_weblocacao(page, email_login, senha_login, status_texto)
-        if "Authentication/Login" in page.url or not page.url.rstrip("#/").endswith("/Charge"):
-            navegar_seguro_weblocacao(page, "https://www2.weblocacao.com.br/Charge", status_texto)
+        context = abrir_navegador_persistente(p, pasta_sessao, status_texto=status_texto)
         try:
-            page.wait_for_load_state("networkidle", timeout=20000)
-        except Exception:
-            pass
+            page = context.pages[0] if context.pages else context.new_page()
+            if status_texto:
+                status_texto.info("Conectando ao Web Locação para buscar Tipos de Pagamento...")
+            navegar_seguro_weblocacao(page, "https://www2.weblocacao.com.br/Charge", status_texto)
 
-        novos, total_lidos = extrair_tipos_pagamento_da_pagina(page)
-        context.close()
+            executar_login_weblocacao(page, email_login, senha_login, status_texto)
+            if "Authentication/Login" in page.url or not page.url.rstrip("#/").endswith("/Charge"):
+                navegar_seguro_weblocacao(page, "https://www2.weblocacao.com.br/Charge", status_texto)
+            try:
+                page.wait_for_load_state("networkidle", timeout=20000)
+            except Exception:
+                pass
+
+            novos, total_lidos = extrair_tipos_pagamento_da_pagina(page)
+        finally:
+            try:
+                context.close()
+            except Exception:
+                pass
     return novos, total_lidos
 
 def varrer_duplicidades_weblocacao(email_login, senha_login, data_inicio, data_fim, status_texto=None):
@@ -190,7 +343,7 @@ def varrer_duplicidades_weblocacao(email_login, senha_login, data_inicio, data_f
     pasta_sessao = os.path.join(os.getcwd(), "sessao_weblocacao")
 
     with sync_playwright() as p:
-        context = abrir_navegador_persistente(p, pasta_sessao)
+        context = abrir_navegador_persistente(p, pasta_sessao, status_texto=status_texto)
         page = context.pages[0] if context.pages else context.new_page()
         navegar_seguro_weblocacao(page, "https://www2.weblocacao.com.br/Charge", status_texto)
 
@@ -486,9 +639,9 @@ def lancar_no_weblocacao(df_para_lancar, email_login, senha_login, barra_progres
     novos_registros = []
 
     with sync_playwright() as p:
-        context = abrir_navegador_persistente(p, pasta_sessao)
+        context = abrir_navegador_persistente(p, pasta_sessao, status_texto=status_texto)
         page = context.pages[0] if context.pages else context.new_page()
-        status_texto.info("🌐 Abrindo o Google Chrome e acessando Contas a Pagar...")
+        status_texto.info("Abrindo navegador e acessando Contas a Pagar no Web Locação...")
         navegar_seguro_weblocacao(page, "https://www2.weblocacao.com.br/Charge", status_texto)
 
         executar_login_weblocacao(page, email_login, senha_login, status_texto)
@@ -763,11 +916,11 @@ def extrair_dre_weblocacao(email_login, senha_login, data_inicio, data_fim, stat
     html_extraido = ""
 
     with sync_playwright() as p:
-        context = abrir_navegador_persistente(p, pasta_sessao)
+        context = abrir_navegador_persistente(p, pasta_sessao, status_texto=status_texto)
         page = context.pages[0] if context.pages else context.new_page()
 
         if status_texto:
-            status_texto.info("🌐 Abrindo o Google Chrome e autenticando no Web Locação...")
+            status_texto.info("Abrindo navegador e autenticando no Web Locação...")
 
         navegar_seguro_weblocacao(page, "https://www2.weblocacao.com.br/OperationalDash", status_texto)
         executar_login_weblocacao(page, email_login, senha_login, status_texto)
@@ -958,11 +1111,11 @@ def extrair_dre_e_caixa_weblocacao(email_login, senha_login, data_inicio, data_f
     arquivos_caixa = {}
 
     with sync_playwright() as p:
-        context = abrir_navegador_persistente(p, pasta_sessao)
+        context = abrir_navegador_persistente(p, pasta_sessao, status_texto=status_texto)
         page = context.pages[0] if context.pages else context.new_page()
 
         if status_texto:
-            status_texto.info("🌐 Abrindo o Google Chrome e autenticando no Web Locação...")
+            status_texto.info("Abrindo navegador e autenticando no Web Locação...")
 
         navegar_seguro_weblocacao(page, "https://www2.weblocacao.com.br/OperationalDash", status_texto)
         executar_login_weblocacao(page, email_login, senha_login, status_texto)

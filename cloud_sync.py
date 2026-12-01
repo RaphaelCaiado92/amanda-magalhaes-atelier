@@ -25,6 +25,7 @@ ARQUIVOS_RAIZ_SYNC = [
     "interface.py",
     "cloud_sync.py",
     "requirements.txt",
+    "packages.txt",
     ".gitignore",
     ".streamlit/config.toml",
     "usuarios_seguranca.json",

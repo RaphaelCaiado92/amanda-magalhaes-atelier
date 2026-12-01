@@ -2021,20 +2021,25 @@ def renderizar_tela_principal(email_robo, senha_robo, incluir_obs, lista_categor
             else:
                 barra = st.progress(0)
                 status_box = st.empty()
-                ok, falhas = lancar_no_weblocacao(df_autorizados, email_robo, senha_robo, barra, status_box, preencher_obs=incluir_obs)
-                if ok > 0:
-                    atualizar_controle_apos_lancamento(banco_chave_atual, df_autorizados)
-                    st.session_state["df_master"].loc[df_autorizados.index, "Lançar?"] = False
-                    st.session_state["df_master"].loc[df_autorizados.index, "Grupo"] = "Duplicidade"
-                    st.session_state["df_master"].loc[df_autorizados.index, "Detalhe"] = "Já lançado no Web Locação nesta sessão"
-                    registrar_na_memoria_fitid(st.session_state["df_master"], df_autorizados.index, salvar_textos=True)
-                    limpar_bases_editores()
-                    st.session_state["editor_ver"] = st.session_state.get("editor_ver", 0) + 1
-                status_box.success(f"Envio concluído: {ok} lançamentos cadastrados no Web Locação.")
-                if falhas:
-                    st.error("Lançamentos com pendência:")
-                    for falha in falhas:
-                        st.write(f"- {falha}")
-                elif ok > 0:
-                    time.sleep(1.0)
-                    st.rerun()
+                try:
+                    ok, falhas = lancar_no_weblocacao(df_autorizados, email_robo, senha_robo, barra, status_box, preencher_obs=incluir_obs)
+                except Exception as e_lanc:
+                    ok, falhas = 0, []
+                    status_box.error(f"Falha ao conectar/lançar no Web Locação: {e_lanc}")
+                else:
+                    if ok > 0:
+                        atualizar_controle_apos_lancamento(banco_chave_atual, df_autorizados)
+                        st.session_state["df_master"].loc[df_autorizados.index, "Lançar?"] = False
+                        st.session_state["df_master"].loc[df_autorizados.index, "Grupo"] = "Duplicidade"
+                        st.session_state["df_master"].loc[df_autorizados.index, "Detalhe"] = "Já lançado no Web Locação nesta sessão"
+                        registrar_na_memoria_fitid(st.session_state["df_master"], df_autorizados.index, salvar_textos=True)
+                        limpar_bases_editores()
+                        st.session_state["editor_ver"] = st.session_state.get("editor_ver", 0) + 1
+                    status_box.success(f"Envio concluído: {ok} lançamentos cadastrados no Web Locação.")
+                    if falhas:
+                        st.error("Lançamentos com pendência:")
+                        for falha in falhas:
+                            st.write(f"- {falha}")
+                    elif ok > 0:
+                        time.sleep(1.0)
+                        st.rerun()
