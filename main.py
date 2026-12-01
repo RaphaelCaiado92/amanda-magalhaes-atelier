@@ -19,6 +19,7 @@ from auth_service import (
 from interface import (
     OPCOES_MENU_SISTEMA,
     aplicar_estilos_e_cabecalho,
+    renderizar_rodape_versao,
     renderizar_sidebar,
     renderizar_tela_principal,
     renderizar_tela_configuracoes_e_preferencias
@@ -59,6 +60,7 @@ def main():
     if not usuario_atual:
         aplicar_estilos_e_cabecalho(exibir_banner=False)
         renderizar_tela_login()
+        renderizar_rodape_versao()
         return
 
     # Carrega lista atualizada de Tipos de Pagamento
@@ -157,6 +159,9 @@ def main():
         renderizar_tela_configuracoes_e_preferencias(lista_categorias)
     else:
         renderizar_tela_principal(email_robo, senha_robo, incluir_obs, lista_categorias)
+
+    if not em_tela_cheia:
+        renderizar_rodape_versao()
 
 
 if __name__ == "__main__":

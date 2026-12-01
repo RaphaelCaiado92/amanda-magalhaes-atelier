@@ -2,6 +2,9 @@ import os
 import base64
 import unicodedata
 
+# --- VERSÃO OFICIAL DO SISTEMA ---
+VERSAO_SISTEMA = "v2.5"
+
 # --- ARQUIVOS LOCAIS DE PERSISTÊNCIA ---
 ARQUIVO_HISTORICO = "historico_lancados.json"
 ARQUIVO_TIPOS_PAGAMENTO = "tipos_pagamento_weblocacao.json"

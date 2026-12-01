@@ -1,0 +1,17 @@
+{
+  "name": "Amanda Magalhães Atelier",
+  "short_name": "Atelier",
+  "description": "Sistema Financeiro & Consultoria Executiva — Amanda Magalhães Atelier",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FAF4EF",
+  "theme_color": "#FAF4EF",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

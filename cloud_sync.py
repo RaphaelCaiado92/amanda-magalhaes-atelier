@@ -110,6 +110,14 @@ def coletar_arquivos_para_nuvem():
                     with open(c_full, "rb") as f:
                         arquivos.append((f"caixa_extraido/{f_cx}", f.read()))
 
+    # Portal App PWA (GitHub Pages em docs/ com ícone oficial para iPhone e Android)
+    if os.path.isdir("docs"):
+        for f_doc in sorted(os.listdir("docs")):
+            c_full = os.path.join("docs", f_doc)
+            if os.path.isfile(c_full):
+                with open(c_full, "rb") as f:
+                    arquivos.append((f"docs/{f_doc}", f.read()))
+
     return arquivos
 
 

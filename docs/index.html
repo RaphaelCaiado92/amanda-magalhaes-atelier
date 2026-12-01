@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Amanda Magalhães Atelier</title>
+  <meta name="application-name" content="Atelier">
+  <meta name="apple-mobile-web-app-title" content="Atelier">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#FAF4EF">
+
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+  <link rel="shortcut icon" type="image/png" href="./icon-512.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-512.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png">
+  <link rel="apple-touch-icon-precomposed" href="./icon-512.png">
+  <link rel="manifest" href="./manifest.json">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #FAF4EF;
+    }
+    #app-frame {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      border: none;
+      display: block;
+      background: #FAF4EF;
+    }
+  </style>
+</head>
+<body>
+  <iframe id="app-frame" allow="clipboard-read; clipboard-write" title="Amanda Magalhães Atelier"></iframe>
+  <script>
+    (function() {
+      const KEY = "atelier_amanda_auth_token_v1";
+      const BASE_URL = "https://automacao-atelier.streamlit.app/?embed=true&embed_options=show_padding";
+      const frame = document.getElementById("app-frame");
+
+      let token = "";
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("remember")) {
+          token = params.get("remember");
+          localStorage.setItem(KEY, token);
+        } else {
+          token = localStorage.getItem(KEY) || "";
+        }
+      } catch (e) {}
+
+      frame.src = token ? (BASE_URL + "&remember=" + encodeURIComponent(token)) : BASE_URL;
+
+      window.addEventListener("message", function(ev) {
+        if (!ev || !ev.data || typeof ev.data !== "object") return;
+        try {
+          if (ev.data.type === "ATELIER_AUTH_SAVE" && ev.data.token) {
+            localStorage.setItem(KEY, ev.data.token);
+          } else if (ev.data.type === "ATELIER_AUTH_CLEAR") {
+            localStorage.removeItem(KEY);
+          }
+        } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>

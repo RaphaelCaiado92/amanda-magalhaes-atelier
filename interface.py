@@ -6,6 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from config import (
+    VERSAO_SISTEMA,
     ARQUIVO_HISTORICO,
     ARQUIVO_RASCUNHO_FITID,
     ARQUIVO_CONTROLE_BANCOS,
@@ -537,6 +538,32 @@ def aplicar_estilos_e_cabecalho(exibir_banner=True):
             border-radius: 2px;
         }}
 
+        /* Rodapé discreto com versão oficial do sistema */
+        .atelier-footer {{
+            margin-top: 2.5rem;
+            padding: 0.85rem 0 0.35rem 0;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 0.72rem;
+            color: var(--text-soft);
+            letter-spacing: 0.05em;
+        }}
+        .atelier-footer-ver {{
+            font-family: 'Josefin Sans', sans-serif;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 2px 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 99px;
+            background: var(--bg-card);
+        }}
+
         /* Cartões dos 3 Bancos (Bradesco, Stone, Nubank) */
         .bank-card {{
             position: relative;
@@ -686,6 +713,19 @@ def aplicar_estilos_e_cabecalho(exibir_banner=True):
                 <div class="brand-system-tag">Gestão Financeira &amp; Conciliação Automática · Web Locação</div>
             </div>
         """, unsafe_allow_html=True)
+
+
+def renderizar_rodape_versao():
+    """Exibe de forma discreta e elegante a versão atual do sistema no rodapé."""
+    st.markdown(
+        f"""
+        <div class="atelier-footer">
+            <span>Amanda Magalhães Atelier · Sistema de Gestão Financeira &amp; Inteligência</span>
+            <span class="atelier-footer-ver">Versão {VERSAO_SISTEMA}</span>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
 
 
 def renderizar_painel_controle_bancos():

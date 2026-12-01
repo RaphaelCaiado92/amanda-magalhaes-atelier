@@ -320,11 +320,14 @@ def _injetar_script_persistencia_navegador(acao="restaurar", token_valor=""):
             try {{
                 const storage = window.parent.localStorage || window.localStorage;
                 if (acao === "salvar" && token) {{
-                    storage.setItem(KEY, token);
+                    try {{ storage.setItem(KEY, token); }} catch (e1) {{}}
+                    try {{ window.top.postMessage({{ type: "ATELIER_AUTH_SAVE", token: token }}, "*"); }} catch (e2) {{}}
                 }} else if (acao === "limpar") {{
-                    storage.removeItem(KEY);
+                    try {{ storage.removeItem(KEY); }} catch (e1) {{}}
+                    try {{ window.top.postMessage({{ type: "ATELIER_AUTH_CLEAR" }}, "*"); }} catch (e2) {{}}
                 }} else if (acao === "restaurar") {{
-                    const salvo = storage.getItem(KEY);
+                    let salvo = "";
+                    try {{ salvo = storage.getItem(KEY) || ""; }} catch (e1) {{}}
                     if (salvo) {{
                         const url = new URL(window.parent.location.href);
                         if (url.searchParams.get("remember") !== salvo) {{
