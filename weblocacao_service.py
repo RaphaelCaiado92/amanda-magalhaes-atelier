@@ -210,6 +210,18 @@ def executar_login_weblocacao(page, email_login, senha_login, status_texto=None)
         if status_texto:
             status_texto.info("Preenchendo credenciais e autenticando no Web Locação...")
 
+        try:
+            campo_login.wait_for(state="visible", timeout=10000 if em_nuvem else 25000)
+        except Exception as e_cf:
+            if em_nuvem:
+                raise RuntimeError(
+                    "O Web Locação exibiu a verificação de segurança humana (Cloudflare) antes da tela de login no servidor da nuvem. "
+                    "Para varrer duplicidades, lançar despesas ou puxar DRE no Web Locação, abra o sistema pelo atalho local do seu PC "
+                    "(`Atelier Local (Web Locacao)` / `Abrir_Sistema_Atelier.vbs` em `http://localhost:8505`), onde o Chrome abre na sua tela "
+                    "e sincroniza tudo automaticamente com a nuvem."
+                ) from e_cf
+            raise
+
         campo_login.click()
         campo_login.fill(email_login)
 

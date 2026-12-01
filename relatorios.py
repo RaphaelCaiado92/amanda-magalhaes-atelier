@@ -1383,9 +1383,17 @@ def renderizar_tela_relatorios(email_robo, senha_robo):
                         st.session_state["dre_dt_fim_salva"] = data_fim_sel
                         st.session_state.pop("ultimo_link_gerado", None)
                         st.session_state.pop("parecer_gemini_relatorio", None)
-                        box_status.success(
-                            f"Extração concluída: DRE + {len(arq_caixa_ext)} mês(es) de Fechamento de Caixa processados ({str_ini} a {str_fim})."
-                        )
+                        try:
+                            from cloud_sync import sincronizar_sistema_com_github
+                            sincronizar_sistema_com_github(mensagem_commit=f"Auto-sync DRE + Caixa ({str_ini} a {str_fim})")
+                            box_status.success(
+                                f"Extração concluída: DRE + {len(arq_caixa_ext)} mês(es) de Fechamento de Caixa processados ({str_ini} a {str_fim}) "
+                                f"e sincronizados automaticamente com a nuvem."
+                            )
+                        except Exception:
+                            box_status.success(
+                                f"Extração concluída: DRE + {len(arq_caixa_ext)} mês(es) de Fechamento de Caixa processados ({str_ini} a {str_fim})."
+                            )
                     except Exception as e:
                         box_status.error(f"Erro ao extrair dados no Web Locação: {e}")
 

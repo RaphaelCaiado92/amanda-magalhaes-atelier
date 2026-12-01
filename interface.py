@@ -2035,7 +2035,14 @@ def renderizar_tela_principal(email_robo, senha_robo, incluir_obs, lista_categor
                         registrar_na_memoria_fitid(st.session_state["df_master"], df_autorizados.index, salvar_textos=True)
                         limpar_bases_editores()
                         st.session_state["editor_ver"] = st.session_state.get("editor_ver", 0) + 1
-                    status_box.success(f"Envio concluído: {ok} lançamentos cadastrados no Web Locação.")
+                        try:
+                            from cloud_sync import sincronizar_sistema_com_github
+                            sincronizar_sistema_com_github(mensagem_commit=f"Auto-sync apos lancar {ok} despesa(s) no Web Locacao")
+                            status_box.success(f"Envio concluído: {ok} lançamentos cadastrados no Web Locação e sincronizados automaticamente com a nuvem.")
+                        except Exception:
+                            status_box.success(f"Envio concluído: {ok} lançamentos cadastrados no Web Locação.")
+                    else:
+                        status_box.success(f"Envio concluído: {ok} lançamentos cadastrados no Web Locação.")
                     if falhas:
                         st.error("Lançamentos com pendência:")
                         for falha in falhas:

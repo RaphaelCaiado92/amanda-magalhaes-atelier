@@ -107,12 +107,23 @@ def main():
     if not em_tela_cheia:
         tema_atual = st.session_state.get("tema_atelier", "claro")
 
-        # Linha 1: Barra de Status Compacta no topo direito (Sócio Logado + Tema + Sincronizar Nuvem)
+        # Linha 1: Barra de Status Compacta no topo direito (Sócio Logado + Ambiente + Tema + Sincronizar Nuvem)
+        from weblocacao_service import eh_ambiente_nuvem_headless
+        eh_nuvem = eh_ambiente_nuvem_headless()
+        selo_ambiente = (
+            '<span style="display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;'
+            'font-size:0.68rem;font-weight:600;letter-spacing:0.06em;border:1px solid var(--border-strong);'
+            'background:var(--bg-card-elev);color:var(--text-muted);">MODO NUVEM</span>'
+            if eh_nuvem else
+            '<span style="display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;'
+            'font-size:0.68rem;font-weight:600;letter-spacing:0.06em;border:1px solid var(--accent);'
+            'background:var(--bg-card);color:var(--accent);">LOCAL · PC (WEB LOCAÇÃO ATIVO)</span>'
+        )
         c_status_esq, c_status_dir1, c_status_dir2 = st.columns([3.8, 0.9, 1.0])
         with c_status_esq:
             st.markdown(
                 f'<div style="font-size:0.78rem; color:var(--text-muted); padding-top:6px;">'
-                f'Sócio conectado: <b>{usuario_atual["nome"]}</b> ({usuario_atual["cargo"]})'
+                f'Sócio conectado: <b>{usuario_atual["nome"]}</b> ({usuario_atual["cargo"]}){selo_ambiente}'
                 f'</div>',
                 unsafe_allow_html=True
             )
