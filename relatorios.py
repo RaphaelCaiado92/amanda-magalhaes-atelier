@@ -105,6 +105,7 @@ def processar_caixa_por_competencia(arquivos_caixa_dict, competencias_sel):
         "dinheiro": zeros(),
         "debito": zeros(),
         "credito": zeros(),
+        "voucher": zeros(),
         "cred_1x": zeros(),
         "cred_2x": zeros(),
         "cred_3x": zeros(),
@@ -189,17 +190,20 @@ def processar_caixa_por_competencia(arquivos_caixa_dict, competencias_sel):
         mask_din = fp_str.str.contains("DINHEIRO", na=False)
         mask_deb = fp_str.str.contains("DEBITO", na=False)
         mask_cred = fp_str.str.contains("CREDITO", na=False)
+        mask_outros = ~(mask_pix | mask_din | mask_deb | mask_cred)
 
         val_pix = round(float(df_rec.loc[mask_pix, "ValorPagamento"].sum()), 2)
         val_din = round(float(df_rec.loc[mask_din, "ValorPagamento"].sum()), 2)
         val_deb = round(float(df_rec.loc[mask_deb, "ValorPagamento"].sum()), 2)
         val_cred = round(float(df_rec.loc[mask_cred, "ValorPagamento"].sum()), 2)
+        val_outros = round(float(df_rec.loc[mask_outros, "ValorPagamento"].sum()), 2)
 
         cx["pix"][idx_m] = val_pix
         cx["dinheiro"][idx_m] = val_din
         cx["debito"][idx_m] = val_deb
         cx["imediato"][idx_m] = round(val_pix + val_din + val_deb, 2)
         cx["credito"][idx_m] = val_cred
+        cx["voucher"][idx_m] = val_outros
 
         mask_1x = mask_cred & fp_str.str.contains(r"1\s*X", regex=True, na=False)
         mask_2x = mask_cred & fp_str.str.contains(r"2\s*X", regex=True, na=False)
@@ -975,7 +979,8 @@ footer {{
         ["Cartão de Crédito 1x", sl(CX.cred_1x, ix)],
         ["Cartão de Crédito 2x", sl(CX.cred_2x, ix)],
         ["Cartão de Crédito 3x", sl(CX.cred_3x, ix)],
-        ["Cartão de Crédito 4x a 6x", sl(CX.cred_4x_mais, ix)]
+        ["Cartão de Crédito 4x a 6x", sl(CX.cred_4x_mais, ix)],
+        ["Voucher Loja / Outros", sl(CX.voucher || [], ix)]
       ].filter(x => x[1] > 0);
       const maxFp = fItens.length ? Math.max(...fItens.map(x => x[1])) : 1;
 
@@ -1072,7 +1077,7 @@ footer {{
     ...(temCX ? [
       [`Caixa Locação + Caixa Venda = Total Caixa, ${{qtdMesesTxt}}`, CX.loc.map((x, i) => x + CX.ven[i]), CX.tot],
       [`Contratos do mês + Meses anteriores = Total Caixa, ${{qtdMesesTxt}}`, CX.mes_atual_tot.map((x, i) => x + CX.mes_ant_tot[i]), CX.tot],
-      [`PIX/Dinheiro/Débito + Crédito = Total Caixa, ${{qtdMesesTxt}}`, CX.imediato.map((x, i) => x + CX.credito[i]), CX.tot]
+      [`PIX/Dinheiro/Débito + Crédito + Voucher = Total Caixa, ${{qtdMesesTxt}}`, CX.imediato.map((x, i) => x + CX.credito[i] + ((CX.voucher && CX.voucher[i]) || 0)), CX.tot]
     ] : [])
   ];
   $("chk").innerHTML = chk.map(([n, a, b]) => {{

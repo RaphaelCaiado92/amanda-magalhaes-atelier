@@ -462,6 +462,7 @@ def formatar_resumo_dados_relatorio(dados_processados):
         cx_din = sum(cx.get("dinheiro", []))
         cx_deb = sum(cx.get("debito", []))
         cx_cred = sum(cx.get("credito", []))
+        cx_voucher = sum(cx.get("voucher", []))
         cx_c1 = sum(cx.get("cred_1x", []))
         cx_c2 = sum(cx.get("cred_2x", []))
         cx_c3 = sum(cx.get("cred_3x", []))
@@ -483,6 +484,7 @@ def formatar_resumo_dados_relatorio(dados_processados):
             f"    - PIX: R$ {cx_pix:,.2f} | Dinheiro: R$ {cx_din:,.2f} | Cartão de Débito: R$ {cx_deb:,.2f}",
             f"  • Cartão de Crédito (a receber conforme parcelas/operadora): R$ {cx_cred:,.2f} ({(cx_cred / cx_tot * 100) if cx_tot else 0:.1f}% do Caixa)",
             f"    - Crédito 1x: R$ {cx_c1:,.2f} | 2x: R$ {cx_c2:,.2f} | 3x: R$ {cx_c3:,.2f} | 4x ou mais: R$ {cx_c4:,.2f}",
+            f"  • Voucher Loja / Outros: R$ {cx_voucher:,.2f} ({(cx_voucher / cx_tot * 100) if cx_tot else 0:.1f}% do Caixa)",
             f"- Resultado Caixa Total menos Despesas DRE: R$ {res_caixa:+,.2f}",
             f"- Resultado Líquido Imediato (apenas PIX/Dinheiro/Débito menos Despesas DRE): R$ {res_imediato:+,.2f}",
             ""

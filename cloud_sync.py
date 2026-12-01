@@ -118,6 +118,15 @@ def coletar_arquivos_para_nuvem():
                 with open(c_full, "rb") as f:
                     arquivos.append((f"docs/{f_doc}", f.read()))
 
+    # Suíte de Testes Automatizados (pytest + AppTest)
+    if os.path.isdir("tests"):
+        for f_tst in sorted(os.listdir("tests")):
+            if f_tst.endswith(".py"):
+                c_full = os.path.join("tests", f_tst)
+                if os.path.isfile(c_full):
+                    with open(c_full, "rb") as f:
+                        arquivos.append((f"tests/{f_tst}", f.read()))
+
     return arquivos
 
 
