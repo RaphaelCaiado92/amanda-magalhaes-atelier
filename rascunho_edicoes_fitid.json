@@ -2870,11 +2870,35 @@
     "Grupo_Salvo": "Duplicidade"
   },
   "V2|25/11/2026|558.35|01a21340-36a0-7cb1-b2a1-168f7d51325b|PICPAY INSTITUICAO DE PAGAMENTO S/A - TR": {
-    "Lançar?": true,
-    "Grupo_Salvo": "Revisão"
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Picpay Instituicao De Pagamento S/A",
+    "Categoria": "Obras e instalações elétricas",
+    "Editado_Manualmente": true
   },
   "V2|25/11/2026|7000.00|01a2133e-7c43-7267-8fc3-9c7861209bcb|NU PAGAMENTOS S/A - TRANSFERENCIA | PIX": {
-    "Lançar?": true,
+    "Lançar?": false,
     "Grupo_Salvo": "Sócios"
+  },
+  "V2|30/11/2026|783.02|f370729c-9750-5dcc-9f69-5282707a93cb|FATURA CARTAO STONE - PAGAMENTO|DIV:BA81A1:1/3": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Assinatura Movida",
+    "Categoria": "Retirada Raphael",
+    "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|1566.04|f370729c-9750-5dcc-9f69-5282707a93cb|FATURA CARTAO STONE - PAGAMENTO|DIV:BA81A1:2/3": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Assinatura Movida",
+    "Categoria": "Assinatura Veicular",
+    "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|393.38|f370729c-9750-5dcc-9f69-5282707a93cb|FATURA CARTAO STONE - PAGAMENTO|DIV:BA81A1:3/3": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "PArcelamentos obra",
+    "Categoria": "Obras e instalações elétricas",
+    "Editado_Manualmente": true
   }
 }

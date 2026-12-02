@@ -9759,21 +9759,6 @@
       "banco": "Stone / Nubank",
       "origem": "Histórico OFX"
     },
-    "V2|30/11/2026|2742.44|f370729c-9750-5dcc-9f69-5282707a93cb|FATURA CARTAO STONE - PAGAMENTO": {
-      "chave": "V2|30/11/2026|2742.44|f370729c-9750-5dcc-9f69-5282707a93cb|FATURA CARTAO STONE - PAGAMENTO",
-      "data": "30/11/2026",
-      "data_iso": "2026-11-30",
-      "competencia": "11/2026",
-      "valor": 2742.44,
-      "memo": "Fatura cartão Stone - Pagamento",
-      "nome_sistema": "Cartão de crédito Stone",
-      "categoria": "Cartão de Crédito",
-      "centro_custo": "Administrativo",
-      "grupo": "Pronto",
-      "banco": "Stone",
-      "arquivo": "extrato-A040F46F-D8A3-4C5E-B3E1-BA22C04EFC13.ofx",
-      "origem": "OFX (Stone)"
-    },
     "V2|25/11/2026|558.35|01a21340-36a0-7cb1-b2a1-168f7d51325b|PICPAY INSTITUICAO DE PAGAMENTO S/A - TR": {
       "chave": "V2|25/11/2026|558.35|01a21340-36a0-7cb1-b2a1-168f7d51325b|PICPAY INSTITUICAO DE PAGAMENTO S/A - TR",
       "data": "25/11/2026",
@@ -9782,9 +9767,9 @@
       "valor": 558.35,
       "memo": "PICPAY INSTITUICAO DE PAGAMENTO S/A - Transferência | Pix",
       "nome_sistema": "Picpay Instituicao De Pagamento S/A",
-      "categoria": "Gastos gerais",
-      "centro_custo": "Administrativo",
-      "grupo": "Revisão",
+      "categoria": "Obras e instalações elétricas",
+      "centro_custo": "Infraestrutura",
+      "grupo": "Duplicidade",
       "banco": "Stone",
       "arquivo": "extrato-A040F46F-D8A3-4C5E-B3E1-BA22C04EFC13.ofx",
       "origem": "OFX (Stone)"
@@ -9845,6 +9830,66 @@
       "grupo": "Duplicidade",
       "banco": "Stone / Nubank",
       "origem": "Histórico OFX"
+    },
+    "V2|30/11/2026|783.02|f370729c-9750-5dcc-9f69-5282707a93cb|FATURA CARTAO STONE - PAGAMENTO|DIV:BA81A1:1/3": {
+      "chave": "V2|30/11/2026|783.02|f370729c-9750-5dcc-9f69-5282707a93cb|FATURA CARTAO STONE - PAGAMENTO|DIV:BA81A1:1/3",
+      "data": "30/11/2026",
+      "data_iso": "2026-11-30",
+      "competencia": "11/2026",
+      "valor": 783.02,
+      "memo": "Fatura cartão Stone - Pagamento",
+      "nome_sistema": "Assinatura Movida",
+      "categoria": "Retirada Raphael",
+      "centro_custo": "Sócios",
+      "grupo": "Duplicidade",
+      "banco": "Stone",
+      "arquivo": "extrato-A040F46F-D8A3-4C5E-B3E1-BA22C04EFC13.ofx",
+      "origem": "OFX (Stone) · Dividido #BA81A1",
+      "divisao_id": "BA81A1",
+      "pai_chave_v2": "V2|30/11/2026|2742.44|f370729c-9750-5dcc-9f69-5282707a93cb|FATURA CARTAO STONE - PAGAMENTO",
+      "pai_valor_original": 2742.44,
+      "divisao_parte": 1,
+      "divisao_total_partes": 3
+    },
+    "V2|30/11/2026|1566.04|f370729c-9750-5dcc-9f69-5282707a93cb|FATURA CARTAO STONE - PAGAMENTO|DIV:BA81A1:2/3": {
+      "chave": "V2|30/11/2026|1566.04|f370729c-9750-5dcc-9f69-5282707a93cb|FATURA CARTAO STONE - PAGAMENTO|DIV:BA81A1:2/3",
+      "data": "30/11/2026",
+      "data_iso": "2026-11-30",
+      "competencia": "11/2026",
+      "valor": 1566.04,
+      "memo": "Fatura cartão Stone - Pagamento",
+      "nome_sistema": "Assinatura Movida",
+      "categoria": "Assinatura Veicular",
+      "centro_custo": "Administrativo",
+      "grupo": "Duplicidade",
+      "banco": "Stone",
+      "arquivo": "extrato-A040F46F-D8A3-4C5E-B3E1-BA22C04EFC13.ofx",
+      "origem": "OFX (Stone) · Dividido #BA81A1",
+      "divisao_id": "BA81A1",
+      "pai_chave_v2": "V2|30/11/2026|2742.44|f370729c-9750-5dcc-9f69-5282707a93cb|FATURA CARTAO STONE - PAGAMENTO",
+      "pai_valor_original": 2742.44,
+      "divisao_parte": 2,
+      "divisao_total_partes": 3
+    },
+    "V2|30/11/2026|393.38|f370729c-9750-5dcc-9f69-5282707a93cb|FATURA CARTAO STONE - PAGAMENTO|DIV:BA81A1:3/3": {
+      "chave": "V2|30/11/2026|393.38|f370729c-9750-5dcc-9f69-5282707a93cb|FATURA CARTAO STONE - PAGAMENTO|DIV:BA81A1:3/3",
+      "data": "30/11/2026",
+      "data_iso": "2026-11-30",
+      "competencia": "11/2026",
+      "valor": 393.38,
+      "memo": "Fatura cartão Stone - Pagamento",
+      "nome_sistema": "PArcelamentos obra",
+      "categoria": "Obras e instalações elétricas",
+      "centro_custo": "Infraestrutura",
+      "grupo": "Duplicidade",
+      "banco": "Stone",
+      "arquivo": "extrato-A040F46F-D8A3-4C5E-B3E1-BA22C04EFC13.ofx",
+      "origem": "OFX (Stone) · Dividido #BA81A1",
+      "divisao_id": "BA81A1",
+      "pai_chave_v2": "V2|30/11/2026|2742.44|f370729c-9750-5dcc-9f69-5282707a93cb|FATURA CARTAO STONE - PAGAMENTO",
+      "pai_valor_original": 2742.44,
+      "divisao_parte": 3,
+      "divisao_total_partes": 3
     }
   },
   "arquivos_importados": [
@@ -9854,5 +9899,5 @@
     "Bradesco_30112026_171430.OFX",
     "extrato-A040F46F-D8A3-4C5E-B3E1-BA22C04EFC13.ofx"
   ],
-  "atualizado_em": "02/12/2026 07:40:23"
+  "atualizado_em": "02/12/2026 10:32:21"
 }
