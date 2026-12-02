@@ -26,15 +26,15 @@
       "nome": "Amanda Magalhães",
       "cargo": "Sócia · Diretora Criativa",
       "is_master_admin": false,
-      "ativo": true,
+      "ativo": false,
       "salt": "82096568206b348cb3cd9939026eb09f",
       "password_hash": "de36c5ecc433de75d83f0f37065ebe119f5bada6278c5437c2767fc8fcd99e7a",
       "senha_alterada_em": "Padrão Inicial",
       "ultimo_acesso": "30/11/2026 14:37",
       "permissoes": {
-        "mod_conciliacao_ofx": true,
-        "acao_lancar_weblocacao": true,
-        "acao_gerenciar_regras": true,
+        "mod_conciliacao_ofx": false,
+        "acao_lancar_weblocacao": false,
+        "acao_gerenciar_regras": false,
         "mod_relatorio_dre": true,
         "acao_extrair_dre_weblocacao": true,
         "acao_compartilhar_relatorio": true,
@@ -47,15 +47,15 @@
       "nome": "Breno Meira",
       "cargo": "Sócio · Gestão & Marketing",
       "is_master_admin": false,
-      "ativo": true,
+      "ativo": false,
       "salt": "2366371977cfe2debd27799aaa3adc8f",
       "password_hash": "5090db30e4821b3cb313c94e75f92d13a228c042f4dfa850d3f3a3cdf97ea8c7",
       "senha_alterada_em": "30/11/2026 14:37",
       "ultimo_acesso": "30/11/2026 14:37",
       "permissoes": {
-        "mod_conciliacao_ofx": true,
-        "acao_lancar_weblocacao": true,
-        "acao_gerenciar_regras": true,
+        "mod_conciliacao_ofx": false,
+        "acao_lancar_weblocacao": false,
+        "acao_gerenciar_regras": false,
         "mod_relatorio_dre": true,
         "acao_extrair_dre_weblocacao": true,
         "acao_compartilhar_relatorio": true,
@@ -64,5 +64,5 @@
       }
     }
   },
-  "atualizado_em": "02/12/2026 10:08:28"
+  "atualizado_em": "02/12/2026 10:33:38"
 }
