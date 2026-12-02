@@ -1,8 +1,18 @@
 {
-  "data_inicio": "01/12/2026",
-  "data_fim": "02/12/2026",
-  "extraido_em": "02/12/2026 07:52:45",
+  "data_inicio": "01/01/2026",
+  "data_fim": "30/11/2026",
+  "extraido_em": "02/12/2026 10:37:43",
   "arquivos_caixa": {
-    "12/2026": "C:\\Users\\User\\OneDrive\\Apps\\Automação weblocação\\caixa_extraido\\FechamentoCaixa_12_2026.xlsx"
+    "01/2026": "C:\\Users\\User\\OneDrive\\Apps\\Automação weblocação\\caixa_extraido\\FechamentoCaixa_01_2026.xlsx",
+    "02/2026": "C:\\Users\\User\\OneDrive\\Apps\\Automação weblocação\\caixa_extraido\\FechamentoCaixa_02_2026.xlsx",
+    "03/2026": "C:\\Users\\User\\OneDrive\\Apps\\Automação weblocação\\caixa_extraido\\FechamentoCaixa_03_2026.xlsx",
+    "04/2026": "C:\\Users\\User\\OneDrive\\Apps\\Automação weblocação\\caixa_extraido\\FechamentoCaixa_04_2026.xlsx",
+    "05/2026": "C:\\Users\\User\\OneDrive\\Apps\\Automação weblocação\\caixa_extraido\\FechamentoCaixa_05_2026.xlsx",
+    "06/2026": "C:\\Users\\User\\OneDrive\\Apps\\Automação weblocação\\caixa_extraido\\FechamentoCaixa_06_2026.xlsx",
+    "07/2026": "C:\\Users\\User\\OneDrive\\Apps\\Automação weblocação\\caixa_extraido\\FechamentoCaixa_07_2026.xlsx",
+    "08/2026": "C:\\Users\\User\\OneDrive\\Apps\\Automação weblocação\\caixa_extraido\\FechamentoCaixa_08_2026.xlsx",
+    "09/2026": "C:\\Users\\User\\OneDrive\\Apps\\Automação weblocação\\caixa_extraido\\FechamentoCaixa_09_2026.xlsx",
+    "10/2026": "C:\\Users\\User\\OneDrive\\Apps\\Automação weblocação\\caixa_extraido\\FechamentoCaixa_10_2026.xlsx",
+    "11/2026": "C:\\Users\\User\\OneDrive\\Apps\\Automação weblocação\\caixa_extraido\\FechamentoCaixa_11_2026.xlsx"
   }
 }
