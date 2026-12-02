@@ -9,13 +9,13 @@
     "atualizado_em": "30/11/2026 18:05"
   },
   "Stone": {
-    "ultima_data_iso": "2026-11-24",
-    "ultima_data_br": "24/11/2026",
-    "periodo_ofx": "17/11/2026 até 24/11/2026",
+    "ultima_data_iso": "2026-11-30",
+    "ultima_data_br": "30/11/2026",
+    "periodo_ofx": "24/11/2026 até 30/11/2026",
     "conta": "58119802-5",
-    "nome_arquivo": "db8f4cd0-30c7-42d7-893a-abc0050bb2c7-1795558798.ofx",
+    "nome_arquivo": "extrato-A040F46F-D8A3-4C5E-B3E1-BA22C04EFC13.ofx",
     "status_conciliacao": "Extrato OFX Carregado",
-    "atualizado_em": "25/11/2026 11:10"
+    "atualizado_em": "02/12/2026 07:40"
   },
   "Nubank": {
     "ultima_data_iso": "2026-11-30",

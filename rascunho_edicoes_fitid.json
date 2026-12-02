@@ -2852,5 +2852,29 @@
     "Nome no Sistema": "Shell Box",
     "Categoria": "Combustível",
     "Editado_Manualmente": true
+  },
+  "V2|30/11/2026|9800.00|01a22d4a-3423-7284-988d-d2116ca6f47a|ATELIER AMANDA MAGALHAES LTDA - TRANSFER": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|30/11/2026|2742.44|f370729c-9750-5dcc-9f69-5282707a93cb|FATURA CARTAO STONE - PAGAMENTO": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto"
+  },
+  "V2|25/11/2026|220.00|01a214aa-f68a-76ed-babf-f524ca168978|ATELIER AMANDA MAGALHAES LTDA - TRANSFER": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|25/11/2026|2000.00|01a21342-31ea-7496-a151-5d5056f1f52d|ATELIER AMANDA MAGALHAES LTDA - TRANSFER": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|25/11/2026|558.35|01a21340-36a0-7cb1-b2a1-168f7d51325b|PICPAY INSTITUICAO DE PAGAMENTO S/A - TR": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|25/11/2026|7000.00|01a2133e-7c43-7267-8fc3-9c7861209bcb|NU PAGAMENTOS S/A - TRANSFERENCIA | PIX": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Sócios"
   }
 }
