@@ -11,7 +11,12 @@ from persistencia import (
     salvar_tipos_sincronizados,
     salvar_no_historico_batch,
     obter_chave_fitid,
-    eh_fitid_unico_confiavel
+    eh_fitid_unico_confiavel,
+    montar_observacao_weblocacao,
+    gerar_assinatura_estavel_divisao,
+    valor_para_centavos,
+    centavos_para_valor,
+    remover_rascunho_divisao
 )
 
 _CHROMIUM_PLAYWRIGHT_INSTALADO = False
@@ -490,8 +495,105 @@ def varrer_duplicidades_weblocacao(email_login, senha_login, data_inicio, data_f
         except Exception:
             pass
 
+        # 6. Enriquecimento com Observações (tag [DIV#...]) via exportação Excel da tela /Charge
+        tem_obs_populada = any(str(r.get("observacoes", "") or "").strip() for r in registros_encontrados)
+        if not tem_obs_populada:
+            try:
+                regs_excel = _extrair_registros_excel_charge(page)
+                if regs_excel:
+                    if len(regs_excel) >= len(registros_encontrados):
+                        registros_encontrados = regs_excel
+                    else:
+                        # Mescla observações do Excel nos registros já coletados
+                        pool_ex = list(regs_excel)
+                        for reg_r in registros_encontrados:
+                            for i_ex, reg_ex in enumerate(pool_ex):
+                                if (
+                                    reg_ex["data"] == reg_r["data"]
+                                    and abs(float(reg_ex["valor"]) - float(reg_r["valor"])) < 0.01
+                                ):
+                                    if reg_ex.get("observacoes"):
+                                        reg_r["observacoes"] = reg_ex["observacoes"]
+                                    pool_ex.pop(i_ex)
+                                    break
+            except Exception:
+                pass
+
         context.close()
     return registros_encontrados
+
+
+def _extrair_registros_excel_charge(page):
+    """
+    Tenta baixar o Excel da página /Charge (Contas a Pagar) que contém a coluna `Observacoes`
+    (oculta na tabela visual #dt_basic) e devolve [{"data", "valor", "nome", "tipo", "observacoes"}].
+    Em caso de indisponibilidade ou timeout, retorna lista vazia (fallback silencioso).
+    """
+    import pandas as pd
+    btn_excel = page.locator(
+        'a#btnExcel, button#btnExcel, a[href*="Excel" i], a:has(.fa-file-excel-o), button:has(.fa-file-excel-o)'
+    ).first
+    if not btn_excel.is_visible():
+        return []
+
+    caminho_tmp = os.path.join(tempfile.gettempdir(), f"weblocacao_charge_varredura_{int(time.time() * 1000)}.xlsx")
+    try:
+        with page.expect_download(timeout=15000) as dl_info:
+            btn_excel.click()
+        dl = dl_info.value
+        dl.save_as(caminho_tmp)
+        df_ex = pd.read_excel(caminho_tmp)
+    except Exception:
+        return []
+    finally:
+        try:
+            if os.path.exists(caminho_tmp):
+                os.remove(caminho_tmp)
+        except Exception:
+            pass
+
+    if df_ex is None or df_ex.empty:
+        return []
+
+    cols_map = {re.sub(r"\s+", "", str(c)).lower(): c for c in df_ex.columns}
+    col_data = (
+        cols_map.get("datavencimento")
+        or cols_map.get("datapagamento")
+        or cols_map.get("vencimento")
+        or cols_map.get("data")
+    )
+    col_valor = cols_map.get("valor") or cols_map.get("price") or cols_map.get("total")
+    col_nome = cols_map.get("nomepagamento") or cols_map.get("nome") or cols_map.get("descricao")
+    col_tipo = cols_map.get("tipopagamento") or cols_map.get("tipo")
+    col_obs = cols_map.get("observacoes") or cols_map.get("observacao") or cols_map.get("notes") or cols_map.get("obs")
+
+    if not col_data or not col_valor:
+        return []
+
+    saida = []
+    for _, r in df_ex.iterrows():
+        d_raw = r.get(col_data)
+        v_raw = r.get(col_valor)
+        if pd.isna(d_raw) or pd.isna(v_raw):
+            continue
+        if hasattr(d_raw, "strftime"):
+            d_br = d_raw.strftime("%d/%m/%Y")
+        else:
+            d_br = _normalizar_data_br(d_raw)
+        v_f = _normalizar_valor_br(v_raw)
+        if not d_br or v_f is None or v_f <= 0:
+            continue
+        nm = "" if (not col_nome or pd.isna(r.get(col_nome))) else str(r.get(col_nome)).strip()
+        tp = "" if (not col_tipo or pd.isna(r.get(col_tipo))) else str(r.get(col_tipo)).strip()
+        obs = "" if (not col_obs or pd.isna(r.get(col_obs))) else str(r.get(col_obs)).strip()
+        saida.append({
+            "data": d_br,
+            "valor": round(float(v_f), 2),
+            "nome": nm,
+            "tipo": tp,
+            "observacoes": obs,
+        })
+    return saida
 
 
 def _normalizar_valor_br(txt):
@@ -534,16 +636,18 @@ def _normalizar_data_br(txt):
 
 def _extrair_um_registro_estruturado(registro):
     """
-    Extrai {"data": "dd/mm/aaaa", "valor": float, "nome": str} de um único lançamento do Web Locação
-    (seja dict JSON ou linha de células <td> da tabela #dt_basic).
+    Extrai {"data": "dd/mm/aaaa", "valor": float, "nome": str, "observacoes": str} de um único lançamento
+    do Web Locação (seja dict JSON ou linha de células <td> da tabela #dt_basic).
     """
     nomes_valor = ("price", "valor", "value", "amount", "total", "pago", "paid")
     nomes_data = ("duedate", "date", "data", "venc", "due", "pagamento", "payment")
     nomes_desc = ("name", "nome", "title", "description", "descricao", "historic")
+    nomes_obs = ("notes", "observation", "observacoes", "observacao", "obs")
 
     data_enc = None
     valor_enc = None
     nome_enc = ""
+    obs_enc = ""
 
     if isinstance(registro, dict):
         # Prioriza DueDate (Vencimento exibido na tabela Contas a Pagar)
@@ -557,7 +661,11 @@ def _extrair_um_registro_estruturado(registro):
             if isinstance(val, (dict, list)) or val is None:
                 continue
             ch_low = str(chave).lower()
-            if not data_enc and any(n in ch_low for n in nomes_data):
+            if not obs_enc and any(n in ch_low for n in nomes_obs):
+                txt_obs = re.sub(r"<[^>]+>", "", str(val)).strip()
+                if txt_obs:
+                    obs_enc = txt_obs
+            elif not data_enc and any(n in ch_low for n in nomes_data):
                 d_try = _normalizar_data_br(val)
                 if d_try:
                     data_enc = d_try
@@ -575,6 +683,8 @@ def _extrair_um_registro_estruturado(registro):
         for idx_c, txt in enumerate(textos):
             if not txt:
                 continue
+            if "[DIV#" in txt and not obs_enc:
+                obs_enc = txt
             if not data_enc:
                 d_try = _normalizar_data_br(txt)
                 if d_try:
@@ -589,7 +699,7 @@ def _extrair_um_registro_estruturado(registro):
                 nome_enc = txt
 
     if data_enc and valor_enc is not None and valor_enc > 0:
-        return {"data": data_enc, "valor": round(float(valor_enc), 2), "nome": nome_enc}
+        return {"data": data_enc, "valor": round(float(valor_enc), 2), "nome": nome_enc, "observacoes": obs_enc}
     return None
 
 
@@ -640,7 +750,15 @@ def extrair_chaves_data_valor_por_registro(resposta_texto):
     """Compatibilidade: retorna conjunto 'dd/mm/aaaa_valor' extraído por registro."""
     return {f"{r['data']}_{r['valor']:.2f}" for r in extrair_registros_weblocacao(resposta_texto)}
 
-def lancar_no_weblocacao(df_para_lancar, email_login, senha_login, barra_progresso, status_texto, preencher_obs=False):
+def lancar_no_weblocacao(
+    df_para_lancar,
+    email_login,
+    senha_login,
+    barra_progresso,
+    status_texto,
+    preencher_obs=False,
+    indices_sucesso_out=None,
+):
     from playwright.sync_api import sync_playwright
 
     pasta_sessao = os.path.join(os.getcwd(), "sessao_weblocacao")
@@ -649,6 +767,37 @@ def lancar_no_weblocacao(df_para_lancar, email_login, senha_login, barra_progres
     novos_fitids = []
     novas_chaves = []
     novos_registros = []
+    divisoes_estado = {}
+
+    # Pré-registra a estrutura das divisões presentes neste lote para rastrear sucesso total vs parcial
+    for df_idx, row in df_para_lancar.iterrows():
+        d_id = str(row.get("Divisao_ID", "") or "").strip().upper()
+        if d_id:
+            if d_id not in divisoes_estado:
+                val_orig = centavos_para_valor(valor_para_centavos(row.get("Pai_Valor_Original", 0.0)))
+                divisoes_estado[d_id] = {
+                    "div_id": d_id,
+                    "assinatura_estavel": gerar_assinatura_estavel_divisao(
+                        row.get("Data", ""), val_orig, row.get("Descrição Banco (MEMO)", "")
+                    ),
+                    "chave_v2_pai": str(row.get("Pai_Chave_V2", "") or "").strip(),
+                    "fitid_pai": str(row.get("FITID", "") or "").strip(),
+                    "data": str(row.get("Data", "")).strip(),
+                    "valor_original": val_orig,
+                    "memo_original": str(row.get("Descrição Banco (MEMO)", "")).strip(),
+                    "total_partes_esperado": int(row.get("Divisao_Total_Partes", 0) or 0),
+                    "fatias": [],
+                }
+            divisoes_estado[d_id]["fatias"].append({
+                "df_idx": df_idx,
+                "parte": int(row.get("Divisao_Parte", 0) or 0),
+                "total_partes": int(row.get("Divisao_Total_Partes", 0) or 0),
+                "nome": str(row.get("Nome no Sistema", "")).strip(),
+                "valor": centavos_para_valor(valor_para_centavos(row.get("Valor (R$)", 0.0))),
+                "categoria": str(row.get("Categoria", "")).strip(),
+                "grupo": str(row.get("Grupo", "")).strip(),
+                "lancada": False,
+            })
 
     with sync_playwright() as p:
         context = abrir_navegador_persistente(p, pasta_sessao, status_texto=status_texto)
@@ -672,13 +821,14 @@ def lancar_no_weblocacao(df_para_lancar, email_login, senha_login, barra_progres
         seletor_btn_novo = '#newItem, a[href="#myModal"], a.btn-success:has-text("Novo")'
         seletor_campo_nome = '#edit-product-form input[placeholder*="Descrição"], input[placeholder="Descrição da despesa"], #edit-product-form input[name="Name"], #edit-product-form input[name="Title"]'
 
-        for idx, (_, row) in enumerate(df_para_lancar.iterrows(), start=1):
+        for idx, (df_idx, row) in enumerate(df_para_lancar.iterrows(), start=1):
             nome = str(row["Nome no Sistema"]).strip()
             categoria_alvo = str(row["Categoria"]).strip()
             data_pag = str(row["Data"]).strip()
             valor_str = f"{row['Valor (R$)']:.2f}".replace('.', ',')
             fitid = str(row["FITID"]).strip()
-            memo = str(row["Descrição Banco (MEMO)"]).strip()
+            div_id_row = str(row.get("Divisao_ID", "") or "").strip().upper()
+            obs_final = montar_observacao_weblocacao(row, preencher_obs=preencher_obs)
 
             status_texto.info(f"⏳ Lançando ({idx}/{total}): **{nome}** - R$ {valor_str} ({data_pag})...")
 
@@ -786,15 +936,17 @@ def lancar_no_weblocacao(df_para_lancar, email_login, senha_login, barra_progres
                     }
                 }""")
 
-                # 7. Se ativado na barra lateral, preenche Observações do pagamento
-                if preencher_obs:
+                # 7. Preenche Observações do pagamento (#notes, maxlength 499) — SEMPRE para divisões ou quando preencher_obs=True
+                if obs_final:
                     page.evaluate("""(obsTexto) => {
-                        const obs = document.querySelector('#edit-product-form textarea, textarea[name="Observation"]');
+                        const obs = document.querySelector('#notes, textarea[name="Notes"], #edit-product-form textarea[name="Notes"], #edit-product-form textarea, textarea[name="Observation"]');
                         if (obs) {
                             obs.value = obsTexto;
-                            if (window.jQuery) window.jQuery(obs).trigger('change');
+                            obs.dispatchEvent(new Event('input', { bubbles: true }));
+                            obs.dispatchEvent(new Event('change', { bubbles: true }));
+                            if (window.jQuery) window.jQuery(obs).trigger('input').trigger('change');
                         }
-                    }""", f"OFX ID: {fitid} | {memo}")
+                    }""", obs_final[:499])
 
                 # 8. Clica no botão Salvar (a#save)
                 page.locator('#save, #edit-product-form a.btn-success').first.click()
@@ -803,15 +955,29 @@ def lancar_no_weblocacao(df_para_lancar, email_login, senha_login, barra_progres
                 time.sleep(0.9)
 
                 chave_v2 = obter_chave_fitid(row)
-                novos_fitids.append(chave_v2)
-                if eh_fitid_unico_confiavel(fitid):
-                    novos_fitids.append(fitid)
+                if not div_id_row:
+                    novos_fitids.append(chave_v2)
+                    if eh_fitid_unico_confiavel(fitid):
+                        novos_fitids.append(fitid)
+                else:
+                    novos_fitids.append(chave_v2)
+                    if div_id_row in divisoes_estado:
+                        for fat_st in divisoes_estado[div_id_row]["fatias"]:
+                            if fat_st["df_idx"] == df_idx:
+                                fat_st["lancada"] = True
+                                break
+
                 novos_registros.append({
                     "data": data_pag,
-                    "valor": round(float(row["Valor (R$)"]), 2),
+                    "valor": centavos_para_valor(valor_para_centavos(row["Valor (R$)"])),
                     "nome": nome,
-                    "chave_v2": chave_v2
+                    "categoria": categoria_alvo,
+                    "chave_v2": chave_v2,
+                    "observacoes": obs_final,
+                    "divisao_id": div_id_row,
                 })
+                if isinstance(indices_sucesso_out, list):
+                    indices_sucesso_out.append(df_idx)
                 sucessos += 1
             except Exception as e:
                 erros.append(f"{data_pag} - {nome} (R$ {valor_str}): {str(e)}")
@@ -828,8 +994,47 @@ def lancar_no_weblocacao(df_para_lancar, email_login, senha_login, barra_progres
 
         context.close()
 
-    if novos_fitids or novos_registros:
-        salvar_no_historico_batch(novos_fitids, novas_chaves, novos_registros=novos_registros)
+    # Consolida divisões (completa vs parcial): só marca o PAI como lançado se 100% das fatias subiram!
+    novas_divisoes = []
+    for d_id, d_info in divisoes_estado.items():
+        fatias_limpas = [
+            {k: v for k, v in f.items() if k != "df_idx"}
+            for f in d_info["fatias"]
+        ]
+        qtd_ok = sum(1 for f in fatias_limpas if f.get("lancada"))
+        if qtd_ok == 0:
+            continue
+        total_esp = d_info.get("total_partes_esperado") or len(fatias_limpas)
+        completa = (qtd_ok == len(fatias_limpas) and qtd_ok == total_esp)
+        status_div = "completa" if completa else "parcial"
+
+        if completa:
+            if d_info.get("chave_v2_pai"):
+                novos_fitids.append(d_info["chave_v2_pai"])
+            if eh_fitid_unico_confiavel(d_info.get("fitid_pai", "")):
+                novos_fitids.append(d_info["fitid_pai"])
+            remover_rascunho_divisao(d_info.get("chave_v2_pai", ""), div_id=d_id)
+
+        novas_divisoes.append({
+            "div_id": d_id,
+            "assinatura_estavel": d_info["assinatura_estavel"],
+            "chave_v2_pai": d_info["chave_v2_pai"],
+            "fitid_pai": d_info["fitid_pai"],
+            "data": d_info["data"],
+            "valor_original": d_info["valor_original"],
+            "memo_original": d_info["memo_original"],
+            "status": status_div,
+            "fatias": fatias_limpas,
+            "lancado_em": time.strftime("%d/%m/%Y %H:%M:%S"),
+        })
+
+    if novos_fitids or novos_registros or novas_divisoes:
+        salvar_no_historico_batch(
+            novos_fitids,
+            novas_chaves,
+            novos_registros=novos_registros,
+            novas_divisoes=novas_divisoes,
+        )
 
     return sucessos, erros
 

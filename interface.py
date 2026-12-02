@@ -11,7 +11,8 @@ from config import (
     ARQUIVO_RASCUNHO_FITID,
     ARQUIVO_CONTROLE_BANCOS,
     BANCOS_PRINCIPAIS,
-    obter_data_uri_logo
+    obter_data_uri_logo,
+    obter_centro_custo_categoria
 )
 from persistencia import (
     carregar_tipos_pagamento,
@@ -32,7 +33,17 @@ from persistencia import (
     aplicar_memoria_fitid,
     carregar_memoria_historica_ia,
     registrar_df_ofx_na_memoria_historica,
-    registrar_planilha_na_memoria_historica
+    registrar_planilha_na_memoria_historica,
+    obter_chave_fitid,
+    valor_para_centavos,
+    centavos_para_valor,
+    formatar_reais_br,
+    calcular_rateio_percentual_centavos,
+    validar_fatias_divisao,
+    validar_integridade_divisoes_para_envio,
+    garantir_colunas_auxiliares_divisao,
+    aplicar_divisao_no_df_e_persistencia,
+    desfazer_divisao_no_df_e_persistencia
 )
 from ofx_processor import (
     decodificar_conteudo_ofx,
@@ -1600,6 +1611,430 @@ def renderizar_painel_gerenciador_regras(lista_categorias, permitir_fechar=True)
     st.markdown("</div>", unsafe_allow_html=True)
 
 
+def renderizar_painel_subdivisao_lancamento(lista_categorias, banco_chave_atual="OFX", nome_arquivo_ofx=""):
+    """
+    Painel editorial 'Subdividir / Ratear Lançamento' na aba 01 · Conciliação Bancária (OFX).
+    Permite dividir qualquer lançamento pendente em 2+ fatias (com aritmética exata em centavos,
+    rateio percentual sobre qualquer fatia, edição de divisão existente e desfazer divisão).
+    """
+    if "df_master" not in st.session_state or st.session_state["df_master"].empty:
+        return
+
+    df_m = garantir_colunas_auxiliares_divisao(st.session_state["df_master"])
+    st.session_state["df_master"] = df_m
+
+    cats_validas = [c for c in lista_categorias if c != "Ignorar / Não Lançar"]
+    grupos_validos = ["Pronto", "Sócios", "Revisão"]
+
+    # Monta catálogo de lançamentos elegíveis (não duplicados), agrupando divisões ativas pelo Divisao_ID
+    opcoes_catalogo = []
+    mapa_catalogo = {}
+    div_ids_vistos = set()
+    qtd_divisoes_ativas = 0
+
+    for idx_r, row_r in df_m.iterrows():
+        div_id = str(row_r.get("Divisao_ID", "") or "").strip().upper()
+        if div_id:
+            if div_id in div_ids_vistos:
+                continue
+            div_ids_vistos.add(div_id)
+            irmas = df_m[df_m["Divisao_ID"].astype(str).str.strip().str.upper() == div_id]
+            # Pula se todas as irmãs já foram para Duplicidade
+            if (irmas["Grupo"] == "Duplicidade").all():
+                continue
+            qtd_divisoes_ativas += 1
+            pai_ch = str(irmas.iloc[0].get("Pai_Chave_V2", "") or "").strip()
+            pai_val = centavos_para_valor(valor_para_centavos(irmas.iloc[0].get("Pai_Valor_Original", irmas["Valor (R$)"].sum())))
+            data_p = str(irmas.iloc[0].get("Data", "")).strip()
+            memo_p = str(irmas.iloc[0].get("Descrição Banco (MEMO)", "")).strip()
+            rotulo = (
+                f"[DIVIDIDO EM {len(irmas)} PARTES · #{div_id}] {data_p} · {formatar_reais_br(pai_val)} · "
+                f"{memo_p[:45]}"
+            )
+            opcoes_catalogo.append(rotulo)
+            mapa_catalogo[rotulo] = {
+                "ja_dividido": True,
+                "div_id": div_id,
+                "chave_v2_pai": pai_ch,
+                "data": data_p,
+                "memo": memo_p,
+                "valor_original": pai_val,
+                "valor_original_cents": valor_para_centavos(pai_val),
+                "fatias_atuais": [
+                    {
+                        "nome": str(rf.get("Nome no Sistema", "")).strip(),
+                        "valor_cents": valor_para_centavos(rf.get("Valor (R$)", 0.0)),
+                        "categoria": normalizar_categoria_valida(rf.get("Categoria", "Gastos gerais"), cats_validas),
+                        "grupo": str(rf.get("Grupo", "Pronto")) if str(rf.get("Grupo", "Pronto")) in grupos_validos else "Pronto",
+                    }
+                    for _, rf in irmas.iterrows()
+                ],
+            }
+        else:
+            if str(row_r.get("Grupo", "")) == "Duplicidade":
+                continue
+            ch_v2 = obter_chave_fitid(row_r)
+            val_p = centavos_para_valor(valor_para_centavos(row_r.get("Valor (R$)", 0.0)))
+            if val_p <= 0:
+                continue
+            data_p = str(row_r.get("Data", "")).strip()
+            nome_p = str(row_r.get("Nome no Sistema", "")).strip()
+            memo_p = str(row_r.get("Descrição Banco (MEMO)", "")).strip()
+            cat_p = normalizar_categoria_valida(row_r.get("Categoria", "Gastos gerais"), cats_validas)
+            grp_p = str(row_r.get("Grupo", "Revisão"))
+            if grp_p not in grupos_validos:
+                grp_p = "Revisão"
+            rotulo = f"{data_p} · {formatar_reais_br(val_p)} · {nome_p or memo_p[:35]} ({memo_p[:32]})"
+            if rotulo in mapa_catalogo:
+                rotulo = f"{rotulo} [#{idx_r}]"
+            opcoes_catalogo.append(rotulo)
+            mapa_catalogo[rotulo] = {
+                "ja_dividido": False,
+                "div_id": "",
+                "chave_v2_pai": ch_v2,
+                "data": data_p,
+                "memo": memo_p,
+                "nome_original": nome_p,
+                "categoria_original": cat_p,
+                "grupo_original": grp_p,
+                "valor_original": val_p,
+                "valor_original_cents": valor_para_centavos(val_p),
+            }
+
+    if not opcoes_catalogo:
+        return
+
+    titulo_exp = (
+        f"Subdividir / Ratear Lançamento ({qtd_divisoes_ativas} divisão(ões) ativa(s) neste extrato)"
+        if qtd_divisoes_ativas > 0
+        else "Subdividir / Ratear Lançamento (Dividir 1 débito OFX em 2+ despesas / rateio %)"
+    )
+
+    with st.expander(titulo_exp, expanded=bool(st.session_state.get("div_expander_aberto", False))):
+        st.caption(
+            "Divida um lançamento bancário em 2 ou mais despesas independentes (ex.: fatura de cartão com parte carro 30%/70% + obras). "
+            "A soma deve fechar **100% exatos (centavo a centavo)**."
+        )
+
+        sel_rotulo = st.selectbox(
+            "Selecione o lançamento para subdividir, editar ou desfazer divisão:",
+            options=opcoes_catalogo,
+            key="sel_lancamento_divisao",
+        )
+        item_sel = mapa_catalogo[sel_rotulo]
+        ch_pai_sel = item_sel["chave_v2_pai"]
+        total_orig_c = item_sel["valor_original_cents"]
+        total_orig_val = item_sel["valor_original"]
+
+        # Inicializa ou troca o estado do editor quando muda o lançamento selecionado
+        if st.session_state.get("div_editor_chave_ativa") != ch_pai_sel:
+            st.session_state["div_editor_chave_ativa"] = ch_pai_sel
+            st.session_state["div_editor_ver"] = st.session_state.get("div_editor_ver", 0) + 1
+            st.session_state["div_rateio_idx_aberto"] = None
+            if item_sel["ja_dividido"]:
+                st.session_state["div_editor_fatias"] = [dict(f) for f in item_sel["fatias_atuais"]]
+            else:
+                st.session_state["div_editor_fatias"] = [
+                    {
+                        "nome": item_sel.get("nome_original") or "",
+                        "valor_cents": total_orig_c,
+                        "categoria": item_sel.get("categoria_original") or cats_validas[0],
+                        "grupo": item_sel.get("grupo_original") or "Pronto",
+                    }
+                ]
+
+        fatias_ed = st.session_state["div_editor_fatias"]
+        ed_ver = st.session_state.get("div_editor_ver", 0)
+
+        # Se já estiver dividido, exibe barra rápida de status + Desfazer Divisão
+        if item_sel["ja_dividido"]:
+            c_st_d1, c_st_d2, c_st_d3 = st.columns([2.6, 1.2, 1.4])
+            with c_st_d1:
+                st.info(
+                    f"**Divisão ativa `#{item_sel['div_id']}`:** {item_sel['data']} · "
+                    f"Original `{formatar_reais_br(total_orig_val)}` dividido em **{len(item_sel['fatias_atuais'])} partes**."
+                )
+            with c_st_d2:
+                if st.button("Recarregar Fatias Salvas", use_container_width=True, key=f"btn_div_recarregar_{ed_ver}"):
+                    st.session_state["div_editor_fatias"] = [dict(f) for f in item_sel["fatias_atuais"]]
+                    st.session_state["div_editor_ver"] = ed_ver + 1
+                    st.session_state["div_rateio_idx_aberto"] = None
+                    st.session_state["div_expander_aberto"] = True
+                    st.rerun()
+            with c_st_d3:
+                if st.button("Desfazer Divisão (Restaurar Original)", use_container_width=True, key=f"btn_div_desfazer_{item_sel['div_id']}"):
+                    df_rest, _ = desfazer_divisao_no_df_e_persistencia(
+                        st.session_state["df_master"],
+                        item_sel["div_id"],
+                        banco_nome=banco_chave_atual,
+                        nome_arquivo=nome_arquivo_ofx,
+                    )
+                    st.session_state["df_master"] = df_rest
+                    st.session_state["div_editor_chave_ativa"] = None
+                    st.session_state["div_rateio_idx_aberto"] = None
+                    st.session_state["div_expander_aberto"] = False
+                    limpar_bases_editores()
+                    st.session_state["editor_ver"] = st.session_state.get("editor_ver", 0) + 1
+                    st.session_state["aviso_shift_lote"] = (
+                        f"Divisão #{item_sel['div_id']} desfeita. Lançamento original ({formatar_reais_br(total_orig_val)}) restaurado."
+                    )
+                    st.rerun()
+
+        # Renderiza lista editável de fatias e captura edições em tempo real
+        indice_remover = None
+        for idx_f, fat in enumerate(fatias_ed):
+            val_atual_f = centavos_para_valor(fat["valor_cents"])
+            pct_atual_f = (fat["valor_cents"] / total_orig_c * 100.0) if total_orig_c > 0 else 0.0
+            cat_atual = normalizar_categoria_valida(fat.get("categoria", "Gastos gerais"), cats_validas)
+            idx_cat_f = cats_validas.index(cat_atual) if cat_atual in cats_validas else 0
+            grp_atual = fat.get("grupo", "Pronto") if fat.get("grupo") in grupos_validos else "Pronto"
+            idx_grp_f = grupos_validos.index(grp_atual)
+
+            st.markdown(f"**Fatia {idx_f + 1}** · `{pct_atual_f:.2f}%` do total")
+            col_n, col_c, col_g, col_v, col_act = st.columns([1.8, 1.9, 0.95, 1.05, 1.15])
+            with col_n:
+                novo_nome = st.text_input(
+                    "Nome no Web Locação",
+                    value=fat.get("nome", ""),
+                    key=f"div_nom_{ed_ver}_{idx_f}",
+                    placeholder="Ex.: Retirada pessoal carro",
+                    label_visibility="collapsed",
+                )
+            with col_c:
+                nova_cat = st.selectbox(
+                    "Tipo de Pagamento",
+                    options=cats_validas,
+                    index=idx_cat_f,
+                    key=f"div_cat_{ed_ver}_{idx_f}",
+                    label_visibility="collapsed",
+                )
+            # Se trocou para categoria do centro de custo 'Sócios', sugere automaticamente Grupo = 'Sócios'
+            cat_mudou = (nova_cat != cat_atual)
+            if cat_mudou and obter_centro_custo_categoria(nova_cat) == "Sócios" and grp_atual != "Sócios":
+                fat["categoria"] = nova_cat
+                fat["grupo"] = "Sócios"
+                st.session_state["div_editor_ver"] = ed_ver + 1
+                st.session_state["div_expander_aberto"] = True
+                st.rerun()
+
+            with col_g:
+                novo_grp = st.selectbox(
+                    "Aba",
+                    options=grupos_validos,
+                    index=idx_grp_f,
+                    key=f"div_grp_{ed_ver}_{idx_f}",
+                    label_visibility="collapsed",
+                )
+            with col_v:
+                novo_val = st.number_input(
+                    "Valor (R$)",
+                    min_value=0.0,
+                    max_value=float(total_orig_val * 2 if total_orig_val > 0 else 999999.0),
+                    value=float(val_atual_f),
+                    step=10.0,
+                    format="%.2f",
+                    key=f"div_val_{ed_ver}_{idx_f}",
+                    label_visibility="collapsed",
+                )
+            with col_act:
+                c_b_rat, c_b_rem = st.columns([1.6, 0.7])
+                with c_b_rat:
+                    if st.button("Ratear %", key=f"btn_div_rat_{ed_ver}_{idx_f}", use_container_width=True, help="Divide esta fatia em 2 aplicando um percentual exato"):
+                        st.session_state["div_rateio_idx_aberto"] = (
+                            None if st.session_state.get("div_rateio_idx_aberto") == idx_f else idx_f
+                        )
+                        st.session_state["div_expander_aberto"] = True
+                        st.rerun()
+                with c_b_rem:
+                    if len(fatias_ed) > 1:
+                        if st.button("X", key=f"btn_div_rem_{ed_ver}_{idx_f}", use_container_width=True, help="Remover fatia"):
+                            indice_remover = idx_f
+
+            fat["nome"] = novo_nome.strip()
+            fat["categoria"] = nova_cat
+            fat["grupo"] = novo_grp
+            fat["valor_cents"] = valor_para_centavos(novo_val)
+
+            # Subpainel inline de Rateio Percentual sobre ESTA fatia (ex: R$ 2.000,00 -> 30% + 70%)
+            if st.session_state.get("div_rateio_idx_aberto") == idx_f and fat["valor_cents"] >= 2:
+                st.markdown('<div class="action-box" style="padding:12px 16px;margin:0.35rem 0 0.75rem 0;">', unsafe_allow_html=True)
+                st.caption(
+                    f"**Rateio percentual sobre a Fatia {idx_f + 1} ({formatar_reais_br(centavos_para_valor(fat['valor_cents']))}):** "
+                    "Informe o percentual da nova subfatia; o restante permanece nesta fatia sem perda de centavos."
+                )
+                cr1, cr2, cr3, cr4, cr5 = st.columns([0.85, 1.5, 1.6, 0.9, 1.1])
+                with cr1:
+                    pct_sub = st.number_input(
+                        "% Subfatia",
+                        min_value=0.01,
+                        max_value=99.99,
+                        value=30.0,
+                        step=5.0,
+                        format="%.2f",
+                        key=f"rat_pct_{ed_ver}_{idx_f}",
+                    )
+                sub_c, rest_c = calcular_rateio_percentual_centavos(fat["valor_cents"], pct_sub)
+                with cr2:
+                    nm_sub = st.text_input(
+                        "Nome da subfatia",
+                        value="",
+                        placeholder="Ex.: Retirada pessoal carro",
+                        key=f"rat_nom_{ed_ver}_{idx_f}",
+                    )
+                with cr3:
+                    cat_sub = st.selectbox(
+                        "Tipo de Pagamento",
+                        options=cats_validas,
+                        index=cats_validas.index("Retirada Raphael") if "Retirada Raphael" in cats_validas else 0,
+                        key=f"rat_cat_{ed_ver}_{idx_f}",
+                    )
+                grp_sug_sub = "Sócios" if obter_centro_custo_categoria(cat_sub) == "Sócios" else "Pronto"
+                with cr4:
+                    grp_sub = st.selectbox(
+                        "Aba",
+                        options=grupos_validos,
+                        index=grupos_validos.index(grp_sug_sub),
+                        key=f"rat_grp_{ed_ver}_{idx_f}",
+                    )
+                with cr5:
+                    st.caption(f"Subfatia: **{formatar_reais_br(centavos_para_valor(sub_c))}** · Resta: **{formatar_reais_br(centavos_para_valor(rest_c))}**")
+                    if st.button("Aplicar Rateio %", type="primary", use_container_width=True, key=f"btn_aplica_rat_{ed_ver}_{idx_f}"):
+                        if sub_c <= 0 or rest_c <= 0:
+                            st.warning("Percentual inválido para este valor.")
+                        else:
+                            fatias_ed[idx_f]["valor_cents"] = rest_c
+                            fatias_ed.insert(
+                                idx_f + 1,
+                                {
+                                    "nome": nm_sub.strip() or cat_sub,
+                                    "valor_cents": sub_c,
+                                    "categoria": cat_sub,
+                                    "grupo": grp_sub,
+                                },
+                            )
+                            st.session_state["div_rateio_idx_aberto"] = None
+                            st.session_state["div_editor_ver"] = ed_ver + 1
+                            st.session_state["div_expander_aberto"] = True
+                            st.rerun()
+                st.markdown("</div>", unsafe_allow_html=True)
+
+        if indice_remover is not None:
+            fatias_ed.pop(indice_remover)
+            st.session_state["div_rateio_idx_aberto"] = None
+            st.session_state["div_editor_ver"] = ed_ver + 1
+            st.session_state["div_expander_aberto"] = True
+            st.rerun()
+
+        # Validação em tempo real (100% em centavos inteiros)
+        ok_div, erros_div, resumo_div = validar_fatias_divisao(total_orig_val, fatias_ed, lista_categorias=lista_categorias)
+        restante_c = resumo_div["restante_cents"]
+        soma_c = resumo_div["soma_cents"]
+        pct_aloc = resumo_div["pct_alocado"]
+
+        st.divider()
+        m_d1, m_d2, m_d3 = st.columns(3)
+        m_d1.metric("Valor Original do Extrato", formatar_reais_br(total_orig_val))
+        m_d2.metric("Total Alocado", formatar_reais_br(centavos_para_valor(soma_c)), f"{pct_aloc:.2f}%")
+        m_d3.metric(
+            "Restante a Alocar",
+            formatar_reais_br(centavos_para_valor(restante_c)),
+            "100% fechado" if restante_c == 0 else f"{100.0 - pct_aloc:.2f}%",
+        )
+
+        if ok_div:
+            st.success("Fechamento 100% exato (R$ 0,00 restante). Pronto para confirmar a divisão!")
+        else:
+            for err_d in erros_div[:4]:
+                st.warning(err_d)
+
+        # Ações rápidas: Adicionar Fatia por R$ ou %, Preencher Restante, Confirmar Divisão
+        ca1, ca2, ca3, ca4 = st.columns([1.2, 1.3, 1.3, 1.5])
+        with ca1:
+            modo_add = st.radio(
+                "Modo de adição",
+                options=["Por R$", "Por %"],
+                horizontal=True,
+                key=f"div_modo_add_{ed_ver}",
+                label_visibility="collapsed",
+            )
+        with ca2:
+            if modo_add == "Por R$":
+                val_add_in = st.number_input(
+                    "Valor da nova fatia (R$)",
+                    min_value=0.01,
+                    max_value=float(total_orig_val * 2 if total_orig_val > 0 else 999999.0),
+                    value=float(centavos_para_valor(restante_c)) if restante_c > 0 else 100.0,
+                    step=10.0,
+                    format="%.2f",
+                    key=f"div_add_val_{ed_ver}",
+                    label_visibility="collapsed",
+                )
+                novo_add_c = valor_para_centavos(val_add_in)
+            else:
+                pct_add_in = st.number_input(
+                    "% do total original",
+                    min_value=0.01,
+                    max_value=100.0,
+                    value=min(100.0, max(1.0, round((restante_c / total_orig_c * 100.0), 2))) if (restante_c > 0 and total_orig_c > 0) else 50.0,
+                    step=5.0,
+                    format="%.2f",
+                    key=f"div_add_pct_{ed_ver}",
+                    label_visibility="collapsed",
+                )
+                novo_add_c, _ = calcular_rateio_percentual_centavos(total_orig_c, pct_add_in)
+        with ca3:
+            if st.button("+ Adicionar Fatia", use_container_width=True, key=f"btn_div_add_{ed_ver}"):
+                fatias_ed.append({
+                    "nome": "",
+                    "valor_cents": max(1, novo_add_c),
+                    "categoria": cats_validas[0],
+                    "grupo": "Pronto",
+                })
+                st.session_state["div_editor_ver"] = ed_ver + 1
+                st.session_state["div_expander_aberto"] = True
+                st.rerun()
+        with ca4:
+            if restante_c > 0:
+                if st.button(f"Preencher Restante ({formatar_reais_br(centavos_para_valor(restante_c))})", use_container_width=True, key=f"btn_div_rest_{ed_ver}"):
+                    fatias_ed.append({
+                        "nome": "",
+                        "valor_cents": restante_c,
+                        "categoria": cats_validas[0],
+                        "grupo": "Pronto",
+                    })
+                    st.session_state["div_editor_ver"] = ed_ver + 1
+                    st.session_state["div_expander_aberto"] = True
+                    st.rerun()
+
+        if st.button(
+            "Confirmar Divisão",
+            type="primary",
+            use_container_width=True,
+            disabled=not ok_div,
+            key=f"btn_confirmar_div_{ed_ver}",
+        ):
+            try:
+                df_atualizado, novo_div_id = aplicar_divisao_no_df_e_persistencia(
+                    st.session_state["df_master"],
+                    ch_pai_sel,
+                    fatias_ed,
+                    banco_nome=banco_chave_atual,
+                    nome_arquivo=nome_arquivo_ofx,
+                )
+                st.session_state["df_master"] = df_atualizado
+                st.session_state["div_editor_chave_ativa"] = None
+                st.session_state["div_rateio_idx_aberto"] = None
+                st.session_state["div_expander_aberto"] = False
+                limpar_bases_editores()
+                st.session_state["editor_ver"] = st.session_state.get("editor_ver", 0) + 1
+                st.session_state["aviso_shift_lote"] = (
+                    f"Divisão #{novo_div_id} confirmada com sucesso ({len(fatias_ed)} fatias · {formatar_reais_br(total_orig_val)})."
+                )
+                st.rerun()
+            except Exception as e_div:
+                st.error(f"Não foi possível confirmar a divisão: {e_div}")
+
+
 def renderizar_tela_principal(email_robo, senha_robo, incluir_obs, lista_categorias):
     """Renderiza a tela principal de controle de bancos, upload OFX, busca, abas de edição e disparo para o Web Locação."""
     container_painel_bancos = st.container()
@@ -1829,6 +2264,13 @@ def renderizar_tela_principal(email_robo, senha_robo, incluir_obs, lista_categor
                             st.session_state["editor_ver"] += 1
                             st.rerun()
 
+        # Painel dedicado de Subdivisão / Rateio de Lançamentos OFX
+        renderizar_painel_subdivisao_lancamento(
+            lista_categorias,
+            banco_chave_atual=banco_chave_atual,
+            nome_arquivo_ofx=arquivo_ofx.name,
+        )
+
         config_colunas = {
             "Nº": st.column_config.NumberColumn("Nº", disabled=True, width="small"),
             "Lançar?": st.column_config.CheckboxColumn("Autorizar?", default=True),
@@ -1996,12 +2438,26 @@ def renderizar_tela_principal(email_robo, senha_robo, incluir_obs, lista_categor
 
         st.markdown('<div class="action-box">', unsafe_allow_html=True)
         c_info, c_botao = st.columns([2.2, 1.2])
+        div_ids_prontos = []
+        if "Divisao_ID" in df_autorizados.columns:
+            div_ids_prontos = [
+                str(x).strip()
+                for x in df_autorizados["Divisao_ID"].dropna().unique().tolist()
+                if str(x).strip()
+            ]
+        ok_integridade_div, erros_integridade_div = validar_integridade_divisoes_para_envio(df_final, df_autorizados)
+
         with c_info:
             st.markdown("#### Resumo dos Lançamentos Autorizados para Envio")
             total_itens = len(df_autorizados)
             total_reais = df_autorizados["Valor (R$)"].sum() if not df_autorizados.empty else 0.0
             st.write(f"**Total autorizado:** `{total_itens}` despesas unitárias (`R$ {total_reais:,.2f}`)")
             st.caption(f"Prontos: {qtd_p} · Sócios: {qtd_s} · Equipe/Revisão: {qtd_r} · Duplicidades: {qtd_d}")
+            if div_ids_prontos:
+                st.caption(f"Inclui **{len(div_ids_prontos)} lançamento(s) subdividido(s)** (`{', '.join('#' + d for d in div_ids_prontos)}`) com tag rastreável nas Observações.")
+            if not ok_integridade_div:
+                for e_int in erros_integridade_div:
+                    st.error(e_int)
             if 0 < total_itens <= 10:
                 st.caption("Itens selecionados para envio imediato:")
                 for _, r_sel in df_autorizados.iterrows():
@@ -2009,7 +2465,12 @@ def renderizar_tela_principal(email_robo, senha_robo, incluir_obs, lista_categor
         with c_botao:
             st.write("")
             if usuario_tem_permissao("acao_lancar_weblocacao"):
-                disparar = st.button("Etapa 2 · Lançar no Web Locação", type="primary", use_container_width=True)
+                disparar = st.button(
+                    "Etapa 2 · Lançar no Web Locação",
+                    type="primary",
+                    use_container_width=True,
+                    disabled=not ok_integridade_div,
+                )
             else:
                 disparar = False
                 st.info("Seu perfil está em modo de consulta/revisão. O disparo para o Web Locação é restrito pelo Administrador Máximo.")
@@ -2018,21 +2479,35 @@ def renderizar_tela_principal(email_robo, senha_robo, incluir_obs, lista_categor
         if disparar:
             if df_autorizados.empty:
                 st.warning("Nenhum lançamento está marcado na coluna 'Autorizar?'. Marque os itens que deseja enviar.")
+            elif not ok_integridade_div:
+                for e_int in erros_integridade_div:
+                    st.error(e_int)
             else:
                 barra = st.progress(0)
                 status_box = st.empty()
+                indices_subiram = []
                 try:
-                    ok, falhas = lancar_no_weblocacao(df_autorizados, email_robo, senha_robo, barra, status_box, preencher_obs=incluir_obs)
+                    ok, falhas = lancar_no_weblocacao(
+                        df_autorizados,
+                        email_robo,
+                        senha_robo,
+                        barra,
+                        status_box,
+                        preencher_obs=incluir_obs,
+                        indices_sucesso_out=indices_subiram,
+                    )
                 except Exception as e_lanc:
                     ok, falhas = 0, []
                     status_box.error(f"Falha ao conectar/lançar no Web Locação: {e_lanc}")
                 else:
                     if ok > 0:
-                        atualizar_controle_apos_lancamento(banco_chave_atual, df_autorizados)
-                        st.session_state["df_master"].loc[df_autorizados.index, "Lançar?"] = False
-                        st.session_state["df_master"].loc[df_autorizados.index, "Grupo"] = "Duplicidade"
-                        st.session_state["df_master"].loc[df_autorizados.index, "Detalhe"] = "Já lançado no Web Locação nesta sessão"
-                        registrar_na_memoria_fitid(st.session_state["df_master"], df_autorizados.index, salvar_textos=True)
+                        idx_mover = indices_subiram if indices_subiram else list(df_autorizados.index)
+                        df_lancados_ok = st.session_state["df_master"].loc[idx_mover]
+                        atualizar_controle_apos_lancamento(banco_chave_atual, df_lancados_ok)
+                        st.session_state["df_master"].loc[idx_mover, "Lançar?"] = False
+                        st.session_state["df_master"].loc[idx_mover, "Grupo"] = "Duplicidade"
+                        st.session_state["df_master"].loc[idx_mover, "Detalhe"] = "Já lançado no Web Locação nesta sessão"
+                        registrar_na_memoria_fitid(st.session_state["df_master"], idx_mover, salvar_textos=True)
                         limpar_bases_editores()
                         st.session_state["editor_ver"] = st.session_state.get("editor_ver", 0) + 1
                         try:
@@ -2044,7 +2519,7 @@ def renderizar_tela_principal(email_robo, senha_robo, incluir_obs, lista_categor
                     else:
                         status_box.success(f"Envio concluído: {ok} lançamentos cadastrados no Web Locação.")
                     if falhas:
-                        st.error("Lançamentos com pendência:")
+                        st.error("Lançamentos com pendência (permanecem marcados para nova tentativa):")
                         for falha in falhas:
                             st.write(f"- {falha}")
                     elif ok > 0:

@@ -2,6 +2,8 @@ import os
 import re
 import json
 import time
+import hashlib
+from decimal import Decimal, ROUND_HALF_UP, InvalidOperation
 import pandas as pd
 import streamlit as st
 
@@ -17,6 +19,8 @@ from config import (
     EQUIPE,
     REGRAS_FORNECEDORES_BASE,
     REGRAS_SOCIOS,
+    COLUNAS_AUX_DIVISAO,
+    REGEX_TAG_DIVISAO,
     obter_centro_custo_categoria,
     sem_acentos
 )
@@ -257,10 +261,12 @@ def carregar_historico():
                     fitids_limpos = [x for x in fitids_orig if eh_fitid_unico_confiavel(x)]
                     registros = dados.get("registros_lancados", [])
                     chaves_dv = dados.get("chaves_data_valor", [])
+                    divisoes = dados.get("divisoes_lancadas", [])
                     resultado = {
                         "fitids": fitids_limpos,
                         "chaves_data_valor": chaves_dv if isinstance(chaves_dv, list) else [],
-                        "registros_lancados": registros if isinstance(registros, list) else []
+                        "registros_lancados": registros if isinstance(registros, list) else [],
+                        "divisoes_lancadas": divisoes if isinstance(divisoes, list) else []
                     }
                     # Se havia FITIDs curtos repetíveis do Bradesco poluindo o arquivo, limpa automaticamente em disco
                     if len(fitids_limpos) != len(fitids_orig):
@@ -272,14 +278,15 @@ def carregar_historico():
                     return resultado
         except Exception:
             pass
-    return {"fitids": [], "chaves_data_valor": [], "registros_lancados": []}
+    return {"fitids": [], "chaves_data_valor": [], "registros_lancados": [], "divisoes_lancadas": []}
 
 
-def salvar_no_historico_batch(novos_fitids, novas_chaves, novos_registros=None):
+def salvar_no_historico_batch(novos_fitids, novas_chaves, novos_registros=None, novas_divisoes=None):
     hist = carregar_historico()
     fitids_set = set(hist.get("fitids", []))
     chaves_set = set(hist.get("chaves_data_valor", []))
     registros_lista = list(hist.get("registros_lancados", []))
+    divisoes_lista = list(hist.get("divisoes_lancadas", []))
 
     for f in (novos_fitids or []):
         if eh_fitid_unico_confiavel(f):
@@ -298,10 +305,25 @@ def salvar_no_historico_batch(novos_fitids, novas_chaves, novos_registros=None):
                 if id_r not in chaves_reg_exist:
                     registros_lista.append(reg)
                     chaves_reg_exist.add(id_r)
+    if novas_divisoes:
+        mapa_div = {}
+        for idx_d, d_ex in enumerate(divisoes_lista):
+            if isinstance(d_ex, dict) and d_ex.get("div_id"):
+                mapa_div[f"{d_ex.get('data', '')}|{str(d_ex.get('div_id')).upper()}"] = idx_d
+        for d_nova in novas_divisoes:
+            if not isinstance(d_nova, dict) or not d_nova.get("div_id"):
+                continue
+            chave_d = f"{d_nova.get('data', '')}|{str(d_nova.get('div_id')).upper()}"
+            if chave_d in mapa_div:
+                divisoes_lista[mapa_div[chave_d]] = d_nova
+            else:
+                mapa_div[chave_d] = len(divisoes_lista)
+                divisoes_lista.append(d_nova)
 
     hist["fitids"] = list(fitids_set)
     hist["chaves_data_valor"] = list(chaves_set)
     hist["registros_lancados"] = registros_lista
+    hist["divisoes_lancadas"] = divisoes_lista
 
     for _ in range(3):
         try:
@@ -372,13 +394,263 @@ def salvar_rascunho_fitid(memoria_dict):
         except Exception:
             time.sleep(0.2)
 
+def valor_para_centavos(valor):
+    """Converte valor monetário (float/int/Decimal/str) em centavos inteiros exatos usando ROUND_HALF_UP."""
+    if valor is None or isinstance(valor, bool):
+        return 0
+    try:
+        if isinstance(valor, Decimal):
+            d = valor
+        else:
+            s = str(valor).strip().replace("R$", "").replace("\xa0", "").replace(" ", "")
+            if "," in s and "." in s:
+                s = s.replace(".", "").replace(",", ".")
+            elif "," in s:
+                s = s.replace(",", ".")
+            d = Decimal(s)
+        cents = (d.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) * Decimal("100")).to_integral_value(rounding=ROUND_HALF_UP)
+        return int(cents)
+    except (InvalidOperation, ValueError, TypeError):
+        return 0
+
+
+def centavos_para_valor(centavos):
+    """Converte centavos inteiros para float com 2 casas decimais exatas."""
+    return round(int(centavos) / 100.0, 2)
+
+
+def formatar_reais_br(valor):
+    """Formata um valor numérico como 'R$ 5.000,00'."""
+    v = centavos_para_valor(valor_para_centavos(valor))
+    return f"R$ {v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def calcular_rateio_percentual_centavos(valor_bloco_centavos, percentual):
+    """
+    Divide `valor_bloco_centavos` em `(fatia_pct_cents, restante_cents)` usando Decimal ROUND_HALF_UP.
+    Invariante garantido: `fatia_pct_cents + restante_cents == valor_bloco_centavos`.
+    """
+    total_c = int(valor_bloco_centavos)
+    if total_c <= 0:
+        return 0, 0
+    try:
+        pct_d = Decimal(str(percentual).replace(",", "."))
+    except (InvalidOperation, ValueError, TypeError):
+        return 0, total_c
+    if pct_d <= 0:
+        return 0, total_c
+    if pct_d >= 100:
+        return total_c, 0
+    sub_c = int(
+        (Decimal(total_c) * pct_d / Decimal("100")).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+    )
+    sub_c = max(0, min(total_c, sub_c))
+    return sub_c, total_c - sub_c
+
+
+def gerar_assinatura_estavel_divisao(data_br, valor_original, memo_original):
+    """
+    Gera assinatura determinística independente de FITID (crítico para o Bradesco, cujo FITID
+    muda entre exportações de períodos diferentes).
+    """
+    val_f = centavos_para_valor(valor_para_centavos(valor_original))
+    memo_norm = sem_acentos(memo_original or "").strip()[:40]
+    return f"{str(data_br or '').strip()}|{val_f:.2f}|{memo_norm}"
+
+
+def gerar_divisao_id(data_br, valor_original, memo_original):
+    """Gera hash curto determinístico (6 chars hex maiúsculos) da divisão sem depender de FITID."""
+    assinatura = gerar_assinatura_estavel_divisao(data_br, valor_original, memo_original)
+    return hashlib.sha1(assinatura.encode("utf-8")).hexdigest()[:6].upper()
+
+
+def montar_tag_divisao(div_id, valor_original, parte, total_partes):
+    """Monta a tag padronizada gravada no início do campo Observações (#notes) do Web Locação."""
+    val_f = centavos_para_valor(valor_para_centavos(valor_original))
+    return f"[DIV#{str(div_id).strip().upper()}|TOT:{val_f:.2f}|P{int(parte)}/{int(total_partes)}]"
+
+
+def extrair_tag_divisao(texto_obs):
+    """Extrai os metadados da tag `[DIV#...|TOT:...|P{i}/{n}]` de uma string de observação."""
+    if not texto_obs:
+        return None
+    m = re.search(REGEX_TAG_DIVISAO, str(texto_obs))
+    if not m:
+        return None
+    try:
+        return {
+            "div_id": m.group(1).upper(),
+            "valor_original": round(float(m.group(2)), 2),
+            "valor_original_cents": valor_para_centavos(m.group(2)),
+            "parte": int(m.group(3)),
+            "total_partes": int(m.group(4)),
+        }
+    except Exception:
+        return None
+
+
+def montar_observacao_weblocacao(row, preencher_obs=False):
+    """
+    Monta o texto final para o campo `#notes` (maxlength 499) do Web Locação.
+    Para fatias divididas, a tag `[DIV#...]` vem SEMPRE no início, independentemente de `preencher_obs`.
+    """
+    div_id = str(row.get("Divisao_ID", "") or "").strip()
+    obs_tag = str(row.get("Obs_WebLocacao", "") or "").strip()
+    fitid = str(row.get("FITID", "") or "").strip()
+    memo = str(row.get("Descrição Banco (MEMO)", "") or "").strip()
+
+    if div_id and not obs_tag:
+        obs_tag = montar_tag_divisao(
+            div_id,
+            row.get("Pai_Valor_Original", row.get("Valor (R$)", 0.0)),
+            int(row.get("Divisao_Parte", 1) or 1),
+            int(row.get("Divisao_Total_Partes", 1) or 1),
+        )
+
+    if obs_tag:
+        if preencher_obs and (fitid or memo):
+            extra = f" | OFX ID: {fitid} | {memo}"
+            return (obs_tag + extra)[:499]
+        return obs_tag[:499]
+
+    if preencher_obs and (fitid or memo):
+        return f"OFX ID: {fitid} | {memo}"[:499]
+    return ""
+
+
+def garantir_colunas_auxiliares_divisao(df):
+    """Garante a presença das colunas auxiliares de divisão sem alterar a ordem de COLUNAS_PADRAO_DF."""
+    defaults = {
+        "Divisao_ID": "",
+        "Pai_Chave_V2": "",
+        "Pai_Valor_Original": 0.0,
+        "Divisao_Parte": 0,
+        "Divisao_Total_Partes": 0,
+        "Obs_WebLocacao": "",
+    }
+    for col, val_def in defaults.items():
+        if col not in df.columns:
+            df[col] = val_def
+    return df
+
+
+def validar_fatias_divisao(valor_original, fatias, lista_categorias=None):
+    """
+    Valida uma proposta de divisão com aritmética exata em centavos inteiros.
+    Retorna `(valido: bool, erros: list[str], resumo: dict)`.
+    """
+    opcoes_cat = lista_categorias or carregar_tipos_pagamento()
+    cats_validas = {c for c in opcoes_cat if c != "Ignorar / Não Lançar"}
+    total_orig_c = valor_para_centavos(valor_original)
+    erros = []
+
+    if total_orig_c <= 0:
+        erros.append("O valor original do lançamento deve ser maior que zero.")
+    if not fatias or len(fatias) < 2:
+        erros.append("Informe pelo menos 2 fatias para subdividir o lançamento.")
+
+    soma_c = 0
+    for idx_f, fat in enumerate(fatias or [], start=1):
+        val_c = int(fat["valor_cents"]) if "valor_cents" in fat else valor_para_centavos(fat.get("valor", 0.0))
+        soma_c += val_c
+        nome_f = str(fat.get("nome", "") or "").strip()
+        cat_f = str(fat.get("categoria", "") or "").strip()
+        grp_f = str(fat.get("grupo", "Pronto") or "").strip()
+
+        if val_c <= 0:
+            erros.append(f"Fatia {idx_f}: o valor deve ser maior que R$ 0,00.")
+        if not nome_f:
+            erros.append(f"Fatia {idx_f}: informe o Nome no Web Locação.")
+        if not cat_f or cat_f == "Ignorar / Não Lançar" or cat_f not in cats_validas:
+            erros.append(f"Fatia {idx_f}: selecione um Tipo de Pagamento válido (diferente de 'Ignorar / Não Lançar').")
+        if grp_f not in ("Pronto", "Sócios", "Revisão"):
+            erros.append(f"Fatia {idx_f}: aba/grupo inválido ('{grp_f}').")
+
+    restante_c = total_orig_c - soma_c
+    if restante_c != 0:
+        if restante_c > 0:
+            erros.append(f"Faltam {formatar_reais_br(centavos_para_valor(restante_c))} para fechar 100% do lançamento original.")
+        else:
+            erros.append(f"A soma excede o valor original em {formatar_reais_br(centavos_para_valor(abs(restante_c)))}.")
+
+    resumo = {
+        "total_original_cents": total_orig_c,
+        "soma_cents": soma_c,
+        "restante_cents": restante_c,
+        "pct_alocado": (soma_c / total_orig_c * 100.0) if total_orig_c > 0 else 0.0,
+    }
+    return len(erros) == 0, erros, resumo
+
+
+def validar_integridade_divisoes_para_envio(df_master, df_autorizados):
+    """
+    Trava pré-envio da Etapa 2: verifica todos os `Divisao_ID` presentes em `df_autorizados`
+    e bloqueia se houver fatia irmã desmarcada, categoria inválida ou soma divergente do pai.
+    """
+    if df_autorizados is None or df_autorizados.empty or "Divisao_ID" not in df_autorizados.columns:
+        return True, []
+
+    div_ids_aut = [
+        str(x).strip()
+        for x in df_autorizados["Divisao_ID"].dropna().unique().tolist()
+        if str(x).strip()
+    ]
+    if not div_ids_aut:
+        return True, []
+
+    nomes_abas = {"Pronto": "Prontos", "Sócios": "Sócios", "Revisão": "Equipe & Revisão", "Duplicidade": "Duplicidades"}
+    erros = []
+    for div_id in div_ids_aut:
+        irmas_master = df_master[df_master["Divisao_ID"].astype(str).str.strip() == div_id]
+        irmas_aut = df_autorizados[df_autorizados["Divisao_ID"].astype(str).str.strip() == div_id]
+
+        total_partes = int(irmas_master["Divisao_Total_Partes"].max() or len(irmas_master))
+        pai_val_c = valor_para_centavos(irmas_master["Pai_Valor_Original"].max() or 0.0)
+        memo_pai = str(irmas_master.iloc[0].get("Descrição Banco (MEMO)", "")) if not irmas_master.empty else div_id
+
+        faltantes = irmas_master.loc[~irmas_master.index.isin(irmas_aut.index)]
+        if not faltantes.empty or len(irmas_aut) < total_partes:
+            detalhes_falt = []
+            for _, rf in faltantes.iterrows():
+                aba_nm = nomes_abas.get(str(rf.get("Grupo", "")), str(rf.get("Grupo", "")))
+                detalhes_falt.append(
+                    f"parte {int(rf.get('Divisao_Parte', 0))}/{total_partes} ('{rf.get('Nome no Sistema', '')}' · "
+                    f"{formatar_reais_br(rf.get('Valor (R$)', 0.0))}) na aba **{aba_nm}**"
+                )
+            info_falt = "; ".join(detalhes_falt) if detalhes_falt else f"apenas {len(irmas_aut)}/{total_partes} fatias selecionadas"
+            erros.append(
+                f"Divisão `#{div_id}` ({memo_pai[:35]} · {formatar_reais_br(centavos_para_valor(pai_val_c))}) está incompleta: "
+                f"marque também {info_falt}."
+            )
+            continue
+
+        soma_aut_c = sum(valor_para_centavos(v) for v in irmas_aut["Valor (R$)"].tolist())
+        if pai_val_c > 0 and soma_aut_c != pai_val_c:
+            erros.append(
+                f"Divisão `#{div_id}` ({memo_pai[:35]}): soma autorizada ({formatar_reais_br(centavos_para_valor(soma_aut_c))}) "
+                f"difere do valor original ({formatar_reais_br(centavos_para_valor(pai_val_c))})."
+            )
+
+    return len(erros) == 0, erros
+
+
 def obter_chave_fitid(row):
-    """Gera chave composta imutável (Data + Valor + FITID + Descrição) para que FITIDs repetidos pelo Bradesco nunca colidam."""
+    """
+    Gera chave composta imutável (Data + Valor + FITID + Descrição) para que FITIDs repetidos
+    pelo Bradesco nunca colidam. Para fatias de divisão, inclui `|DIV:{div_id}:{parte}/{total}`
+    impedindo colisão entre duas fatias de mesmo valor (ex: R$ 500 + R$ 500).
+    """
     fitid = str(row.get("FITID", "")).strip()
     data = str(row.get("Data", "")).strip()
-    valor = f"{float(row.get('Valor (R$)', 0.0)):.2f}"
+    valor = f"{centavos_para_valor(valor_para_centavos(row.get('Valor (R$)', 0.0))):.2f}"
     memo_norm = sem_acentos(row.get("Descrição Banco (MEMO)", "")).strip()[:40]
-    return f"V2|{data}|{valor}|{fitid}|{memo_norm}"
+    base = f"V2|{data}|{valor}|{fitid}|{memo_norm}"
+    div_id = str(row.get("Divisao_ID", "") or "").strip().upper()
+    parte = int(row.get("Divisao_Parte", 0) or 0)
+    total_p = int(row.get("Divisao_Total_Partes", 0) or 0)
+    if div_id and parte > 0 and total_p > 0:
+        return f"{base}|DIV:{div_id}:{parte}/{total_p}"
+    return base
 
 def registrar_na_memoria_fitid(df_m, indices=None, salvar_textos=False, salvar_grupo_manual=False):
     """Grava no session_state e em disco o estado dos itens. Ações de checkbox salvam apenas 'Lançar?'."""
@@ -406,8 +678,329 @@ def registrar_na_memoria_fitid(df_m, indices=None, salvar_textos=False, salvar_g
     except Exception:
         pass
 
+def construir_linhas_fatias_divisao(pai_snapshot, fatias, div_id=None, chave_v2_pai=None):
+    """Constrói a lista de dicts das N fatias filhas a partir do snapshot do lançamento pai."""
+    data_pai = str(pai_snapshot.get("Data", "")).strip()
+    memo_pai = str(pai_snapshot.get("Descrição Banco (MEMO)", "")).strip()
+    fitid_pai = str(pai_snapshot.get("FITID", "")).strip()
+    val_orig_c = valor_para_centavos(pai_snapshot.get("Valor (R$)", 0.0))
+    val_orig = centavos_para_valor(val_orig_c)
+    d_id = str(div_id or gerar_divisao_id(data_pai, val_orig, memo_pai)).strip().upper()
+    ch_pai = chave_v2_pai or obter_chave_fitid({
+        "Data": data_pai,
+        "Valor (R$)": val_orig,
+        "FITID": fitid_pai,
+        "Descrição Banco (MEMO)": memo_pai,
+    })
+
+    total_p = len(fatias)
+    val_br = formatar_reais_br(val_orig)
+    linhas = []
+    for idx_f, fat in enumerate(fatias, start=1):
+        val_c = int(fat["valor_cents"]) if "valor_cents" in fat else valor_para_centavos(fat.get("valor", 0.0))
+        val_f = centavos_para_valor(val_c)
+        nome_f = str(fat.get("nome", "") or "").strip()
+        cat_f = str(fat.get("categoria", "Gastos gerais") or "").strip()
+        grp_f = str(fat.get("grupo", "Pronto") or "Pronto").strip()
+        lancar_f = bool(fat.get("lancar", True))
+        tag_obs = montar_tag_divisao(d_id, val_orig, idx_f, total_p)
+        linhas.append({
+            "Lançar?": lancar_f,
+            "Data": data_pai,
+            "Descrição Banco (MEMO)": memo_pai,
+            "Nome no Sistema": nome_f,
+            "Valor (R$)": val_f,
+            "Categoria": cat_f,
+            "Grupo": grp_f,
+            "Detalhe": f"Dividido ({idx_f}/{total_p} de {val_br} · #{d_id})",
+            "FITID": fitid_pai,
+            "Divisao_ID": d_id,
+            "Pai_Chave_V2": ch_pai,
+            "Pai_Valor_Original": val_orig,
+            "Divisao_Parte": idx_f,
+            "Divisao_Total_Partes": total_p,
+            "Obs_WebLocacao": tag_obs,
+        })
+    return linhas
+
+
+def remover_rascunho_divisao(chave_v2_pai, div_id=None):
+    """Remove o rascunho de divisão (`Divisao_Rascunho`) da chave do pai e eventuais rascunhos das fatias."""
+    memoria = st.session_state.get("memoria_fitid")
+    if not isinstance(memoria, dict):
+        memoria = carregar_rascunho_fitid()
+    alterou = False
+    if chave_v2_pai and chave_v2_pai in memoria and isinstance(memoria[chave_v2_pai], dict):
+        if "Divisao_Rascunho" in memoria[chave_v2_pai]:
+            if not div_id:
+                div_id = memoria[chave_v2_pai]["Divisao_Rascunho"].get("div_id")
+            memoria[chave_v2_pai].pop("Divisao_Rascunho", None)
+            alterou = True
+    if div_id:
+        marcador = f"|DIV:{str(div_id).strip().upper()}:"
+        for k_m in list(memoria.keys()):
+            if marcador in k_m:
+                memoria.pop(k_m, None)
+                alterou = True
+    if alterou:
+        st.session_state["memoria_fitid"] = memoria
+        salvar_rascunho_fitid(memoria)
+
+
+def aplicar_divisao_no_df_e_persistencia(df_master, chave_v2_pai, fatias, banco_nome="OFX", nome_arquivo=""):
+    """
+    Aplica (ou atualiza) uma subdivisão validada em centavos sobre `df_master`,
+    persiste `Divisao_Rascunho` na chave `V2|...` do pai em `rascunho_edicoes_fitid.json`
+    e substitui o registro do pai pelas N fatias em `memoria_historica_atelier.json` (zero dupla contagem).
+    Retorna `(df_novo, div_id)`.
+    """
+    df_work = garantir_colunas_auxiliares_divisao(df_master.copy())
+    lista_categorias = carregar_tipos_pagamento()
+
+    memoria = st.session_state.get("memoria_fitid")
+    if not isinstance(memoria, dict):
+        memoria = carregar_rascunho_fitid()
+
+    # Localiza pai intacto OU fatias já existentes de uma divisão em edição
+    idx_pai = None
+    indices_remover = []
+    pai_snapshot = None
+
+    for idx_r, row_r in df_work.iterrows():
+        div_r = str(row_r.get("Divisao_ID", "") or "").strip()
+        pai_ch_r = str(row_r.get("Pai_Chave_V2", "") or "").strip()
+        if not div_r and obter_chave_fitid(row_r) == chave_v2_pai:
+            idx_pai = idx_r
+            indices_remover.append(idx_r)
+            pai_snapshot = {
+                "Lançar?": bool(row_r.get("Lançar?", True)),
+                "Data": str(row_r.get("Data", "")).strip(),
+                "Descrição Banco (MEMO)": str(row_r.get("Descrição Banco (MEMO)", "")).strip(),
+                "Nome no Sistema": str(row_r.get("Nome no Sistema", "")).strip(),
+                "Valor (R$)": centavos_para_valor(valor_para_centavos(row_r.get("Valor (R$)", 0.0))),
+                "Categoria": str(row_r.get("Categoria", "Gastos gerais")).strip(),
+                "Grupo": str(row_r.get("Grupo", "Revisão")).strip(),
+                "Detalhe": str(row_r.get("Detalhe", "")).strip(),
+                "FITID": str(row_r.get("FITID", "")).strip(),
+            }
+            break
+        if div_r and pai_ch_r == chave_v2_pai:
+            if idx_pai is None:
+                idx_pai = idx_r
+            indices_remover.append(idx_r)
+
+    if pai_snapshot is None:
+        reg_pai_mem = memoria.get(chave_v2_pai, {})
+        rasc_ant = reg_pai_mem.get("Divisao_Rascunho") if isinstance(reg_pai_mem, dict) else None
+        if isinstance(rasc_ant, dict) and isinstance(rasc_ant.get("pai_snapshot"), dict):
+            pai_snapshot = dict(rasc_ant["pai_snapshot"])
+        elif indices_remover:
+            r0 = df_work.loc[indices_remover[0]]
+            pai_snapshot = {
+                "Lançar?": True,
+                "Data": str(r0.get("Data", "")).strip(),
+                "Descrição Banco (MEMO)": str(r0.get("Descrição Banco (MEMO)", "")).strip(),
+                "Nome no Sistema": str(r0.get("Nome no Sistema", "")).strip(),
+                "Valor (R$)": centavos_para_valor(valor_para_centavos(r0.get("Pai_Valor_Original", 0.0))),
+                "Categoria": "Gastos gerais",
+                "Grupo": "Revisão",
+                "Detalhe": "Restaurado da divisão",
+                "FITID": str(r0.get("FITID", "")).strip(),
+            }
+        else:
+            raise ValueError("Lançamento original não encontrado no extrato atual.")
+
+    val_orig = centavos_para_valor(valor_para_centavos(pai_snapshot["Valor (R$)"]))
+    fatias_norm = []
+    for fat in fatias:
+        val_c = int(fat["valor_cents"]) if "valor_cents" in fat else valor_para_centavos(fat.get("valor", 0.0))
+        cat_n = normalizar_categoria_valida(fat.get("categoria", "Gastos gerais"), lista_categorias)
+        fatias_norm.append({
+            "nome": str(fat.get("nome", "") or "").strip(),
+            "valor": centavos_para_valor(val_c),
+            "valor_cents": val_c,
+            "categoria": cat_n,
+            "grupo": str(fat.get("grupo", "Pronto") or "Pronto").strip(),
+            "lancar": bool(fat.get("lancar", True)),
+        })
+
+    ok_val, erros_val, _ = validar_fatias_divisao(val_orig, fatias_norm, lista_categorias=lista_categorias)
+    if not ok_val:
+        raise ValueError(" | ".join(erros_val))
+
+    div_id = gerar_divisao_id(pai_snapshot["Data"], val_orig, pai_snapshot["Descrição Banco (MEMO)"])
+    linhas_filhas = construir_linhas_fatias_divisao(pai_snapshot, fatias_norm, div_id=div_id, chave_v2_pai=chave_v2_pai)
+
+    # Reconstrói DataFrame substituindo as linhas antigas pelas novas fatias na mesma posição
+    pos_insercao = df_work.index.get_loc(indices_remover[0]) if indices_remover else len(df_work)
+    df_sem_ant = df_work.drop(index=indices_remover)
+    df_antes = df_sem_ant.iloc[:pos_insercao]
+    df_depois = df_sem_ant.iloc[pos_insercao:]
+    df_filhas = pd.DataFrame(linhas_filhas)
+    for col in df_work.columns:
+        if col not in df_filhas.columns:
+            df_filhas[col] = ""
+    df_filhas = df_filhas[df_work.columns]
+    df_final = pd.concat([df_antes, df_filhas, df_depois], ignore_index=True)
+
+    # Persiste Divisao_Rascunho DENTRO da chave V2|... do pai em rascunho_edicoes_fitid.json
+    marcador_div = f"|DIV:{div_id}:"
+    for k_old in list(memoria.keys()):
+        if marcador_div in k_old:
+            memoria.pop(k_old, None)
+    reg_pai = dict(memoria.get(chave_v2_pai, {}))
+    reg_pai["Divisao_Rascunho"] = {
+        "div_id": div_id,
+        "assinatura_estavel": gerar_assinatura_estavel_divisao(pai_snapshot["Data"], val_orig, pai_snapshot["Descrição Banco (MEMO)"]),
+        "pai_snapshot": pai_snapshot,
+        "fatias": fatias_norm,
+        "atualizado_em": time.strftime("%d/%m/%Y %H:%M:%S"),
+    }
+    memoria[chave_v2_pai] = reg_pai
+    st.session_state["memoria_fitid"] = memoria
+    salvar_rascunho_fitid(memoria)
+
+    # Atualiza memória histórica da IA: remove o pai e substitui pelas N fatias (sem dupla contagem)
+    dados_ia = carregar_memoria_historica_ia()
+    transacoes = dados_ia.get("transacoes", {})
+    transacoes.pop(chave_v2_pai, None)
+    for k_t in list(transacoes.keys()):
+        t_v = transacoes.get(k_t)
+        if marcador_div in k_t or (isinstance(t_v, dict) and str(t_v.get("divisao_id", "")).upper() == div_id):
+            transacoes.pop(k_t, None)
+
+    for lf in linhas_filhas:
+        ch_f = obter_chave_fitid(lf)
+        comp_f, data_iso_f = _extrair_competencia(lf["Data"])
+        transacoes[ch_f] = {
+            "chave": ch_f,
+            "data": lf["Data"],
+            "data_iso": data_iso_f,
+            "competencia": comp_f,
+            "valor": lf["Valor (R$)"],
+            "memo": lf["Descrição Banco (MEMO)"],
+            "nome_sistema": lf["Nome no Sistema"],
+            "categoria": lf["Categoria"],
+            "centro_custo": obter_centro_custo_categoria(lf["Categoria"]),
+            "grupo": lf["Grupo"],
+            "banco": banco_nome or "OFX",
+            "arquivo": nome_arquivo,
+            "origem": f"OFX ({banco_nome}) · Dividido #{div_id}",
+            "divisao_id": div_id,
+            "pai_chave_v2": chave_v2_pai,
+            "pai_valor_original": val_orig,
+            "divisao_parte": lf["Divisao_Parte"],
+            "divisao_total_partes": lf["Divisao_Total_Partes"],
+        }
+    dados_ia["transacoes"] = transacoes
+    salvar_memoria_historica_ia(dados_ia)
+
+    return df_final, div_id
+
+
+def desfazer_divisao_no_df_e_persistencia(df_master, div_id, banco_nome="OFX", nome_arquivo=""):
+    """
+    Desfaz uma divisão ativa antes da Etapa 2: remove as N fatias filhas e restaura o lançamento pai
+    intacto no `df_master`, no `rascunho_edicoes_fitid.json` e na `memoria_historica_atelier.json`.
+    Retorna `(df_restaurado, pai_snapshot)`.
+    """
+    div_id_norm = str(div_id or "").strip().upper()
+    df_work = garantir_colunas_auxiliares_divisao(df_master.copy())
+
+    memoria = st.session_state.get("memoria_fitid")
+    if not isinstance(memoria, dict):
+        memoria = carregar_rascunho_fitid()
+
+    indices_filhos = df_work.index[df_work["Divisao_ID"].astype(str).str.strip().str.upper() == div_id_norm].tolist()
+    chave_v2_pai = ""
+    pai_snapshot = None
+
+    if indices_filhos:
+        chave_v2_pai = str(df_work.loc[indices_filhos[0], "Pai_Chave_V2"] or "").strip()
+
+    for k_m, v_m in memoria.items():
+        if isinstance(v_m, dict) and isinstance(v_m.get("Divisao_Rascunho"), dict):
+            if str(v_m["Divisao_Rascunho"].get("div_id", "")).upper() == div_id_norm:
+                chave_v2_pai = chave_v2_pai or k_m
+                pai_snapshot = dict(v_m["Divisao_Rascunho"].get("pai_snapshot", {}))
+                break
+
+    if not pai_snapshot and indices_filhos:
+        r0 = df_work.loc[indices_filhos[0]]
+        pai_snapshot = {
+            "Lançar?": True,
+            "Data": str(r0.get("Data", "")).strip(),
+            "Descrição Banco (MEMO)": str(r0.get("Descrição Banco (MEMO)", "")).strip(),
+            "Nome no Sistema": str(r0.get("Nome no Sistema", "")).strip(),
+            "Valor (R$)": centavos_para_valor(valor_para_centavos(r0.get("Pai_Valor_Original", 0.0))),
+            "Categoria": "Gastos gerais",
+            "Grupo": "Revisão",
+            "Detalhe": "Divisão desfeita",
+            "FITID": str(r0.get("FITID", "")).strip(),
+        }
+
+    if not pai_snapshot:
+        raise ValueError(f"Divisão #{div_id_norm} não encontrada para desfazer.")
+
+    # Restaura linha única do pai no DataFrame
+    linha_pai = dict(pai_snapshot)
+    linha_pai.update({
+        "Divisao_ID": "",
+        "Pai_Chave_V2": "",
+        "Pai_Valor_Original": 0.0,
+        "Divisao_Parte": 0,
+        "Divisao_Total_Partes": 0,
+        "Obs_WebLocacao": "",
+    })
+    pos_insercao = df_work.index.get_loc(indices_filhos[0]) if indices_filhos else len(df_work)
+    df_sem_filhos = df_work.drop(index=indices_filhos)
+    df_antes = df_sem_filhos.iloc[:pos_insercao]
+    df_depois = df_sem_filhos.iloc[pos_insercao:]
+    df_pai = pd.DataFrame([linha_pai])
+    for col in df_work.columns:
+        if col not in df_pai.columns:
+            df_pai[col] = ""
+    df_pai = df_pai[df_work.columns]
+    df_final = pd.concat([df_antes, df_pai, df_depois], ignore_index=True)
+
+    # Limpa Divisao_Rascunho e chaves filhas no rascunho
+    chave_pai_efetiva = chave_v2_pai or obter_chave_fitid(linha_pai)
+    remover_rascunho_divisao(chave_pai_efetiva, div_id=div_id_norm)
+
+    # Atualiza memória histórica da IA: remove as N fatias e restaura o registro único do pai
+    dados_ia = carregar_memoria_historica_ia()
+    transacoes = dados_ia.get("transacoes", {})
+    marcador_div = f"|DIV:{div_id_norm}:"
+    for k_t in list(transacoes.keys()):
+        t_v = transacoes.get(k_t)
+        if marcador_div in k_t or (isinstance(t_v, dict) and str(t_v.get("divisao_id", "")).upper() == div_id_norm):
+            transacoes.pop(k_t, None)
+
+    comp_p, data_iso_p = _extrair_competencia(linha_pai["Data"])
+    cat_p = linha_pai.get("Categoria") or "Gastos gerais"
+    transacoes[chave_pai_efetiva] = {
+        "chave": chave_pai_efetiva,
+        "data": linha_pai["Data"],
+        "data_iso": data_iso_p,
+        "competencia": comp_p,
+        "valor": centavos_para_valor(valor_para_centavos(linha_pai["Valor (R$)"])),
+        "memo": linha_pai["Descrição Banco (MEMO)"],
+        "nome_sistema": linha_pai.get("Nome no Sistema") or "Despesa",
+        "categoria": cat_p,
+        "centro_custo": obter_centro_custo_categoria(cat_p),
+        "grupo": linha_pai.get("Grupo") or "Revisão",
+        "banco": banco_nome or "OFX",
+        "arquivo": nome_arquivo,
+        "origem": f"OFX ({banco_nome})",
+    }
+    dados_ia["transacoes"] = transacoes
+    salvar_memoria_historica_ia(dados_ia)
+
+    return df_final, pai_snapshot
+
+
 def aplicar_memoria_fitid(df):
-    """Reaplica marcações, movimentações de aba ('Mover para') e edições manuais verificando a identidade completa da transação."""
+    """Reaplica marcações, movimentações de aba ('Mover para'), divisões em rascunho e edições manuais."""
     if df.empty:
         return df
     if "memoria_fitid" not in st.session_state:
@@ -415,6 +1008,64 @@ def aplicar_memoria_fitid(df):
 
     lista_categorias = carregar_tipos_pagamento()
     memoria = st.session_state["memoria_fitid"]
+
+    # 1. Expande automaticamente lançamentos pais que possuem Divisao_Rascunho salva (e não foram bloqueados como duplicidade)
+    tem_alguma_divisao = False
+    if memoria:
+        for _, row_chk in df.iterrows():
+            ch_chk = obter_chave_fitid(row_chk)
+            salvo_chk = memoria.get(ch_chk)
+            if isinstance(salvo_chk, dict) and isinstance(salvo_chk.get("Divisao_Rascunho"), dict):
+                det_chk = str(row_chk.get("Detalhe", ""))
+                bloqueado_dup = (
+                    row_chk.get("Grupo") == "Duplicidade"
+                    and (
+                        "Já consta no Web Locação" in det_chk
+                        or "Já lançado anteriormente" in det_chk
+                        or det_chk == "Estornado no mesmo dia"
+                    )
+                )
+                if not bloqueado_dup:
+                    tem_alguma_divisao = True
+                    break
+
+    if tem_alguma_divisao:
+        df = garantir_colunas_auxiliares_divisao(df.copy())
+        novas_linhas = []
+        for _, row_e in df.iterrows():
+            div_atual = str(row_e.get("Divisao_ID", "") or "").strip()
+            ch_e = obter_chave_fitid(row_e)
+            salvo_e = memoria.get(ch_e) if isinstance(memoria, dict) else None
+            det_e = str(row_e.get("Detalhe", ""))
+            bloqueado_dup = (
+                row_e.get("Grupo") == "Duplicidade"
+                and (
+                    "Já consta no Web Locação" in det_e
+                    or "Já lançado anteriormente" in det_e
+                    or det_e == "Estornado no mesmo dia"
+                )
+            )
+            if (
+                not div_atual
+                and not bloqueado_dup
+                and isinstance(salvo_e, dict)
+                and isinstance(salvo_e.get("Divisao_Rascunho"), dict)
+            ):
+                rasc = salvo_e["Divisao_Rascunho"]
+                fatias_salvas = rasc.get("fatias", [])
+                if len(fatias_salvas) >= 2:
+                    pai_snap = rasc.get("pai_snapshot") or row_e.to_dict()
+                    linhas_f = construir_linhas_fatias_divisao(
+                        pai_snap,
+                        fatias_salvas,
+                        div_id=rasc.get("div_id"),
+                        chave_v2_pai=ch_e,
+                    )
+                    novas_linhas.extend(linhas_f)
+                    continue
+            novas_linhas.append(row_e.to_dict())
+        df = pd.DataFrame(novas_linhas)
+        df = garantir_colunas_auxiliares_divisao(df)
 
     for idx, row in df.iterrows():
         ch = obter_chave_fitid(row)
@@ -454,7 +1105,7 @@ def aplicar_memoria_fitid(df):
             elif "Lançar?" in salvo:
                 df.at[idx, "Lançar?"] = bool(salvo["Lançar?"])
 
-        if eh_tarifa_pix:
+        if eh_tarifa_pix and not str(row.get("Divisao_ID", "") or "").strip():
             df.at[idx, "Nome no Sistema"] = "tarifa pix"
             df.at[idx, "Categoria"] = "Tarifa Pix"
         else:
@@ -553,9 +1204,30 @@ def carregar_memoria_historica_ia():
     # Retroalimentação automática a partir de rascunho_edicoes_fitid.json e historico_lancados.json
     rascunho = carregar_rascunho_fitid()
     hist = carregar_historico()
+
+    # Coleta chaves de lançamentos PAIS que possuem divisão ativa (rascunho) ou lançada (histórico),
+    # para NUNCA coexistir pai + filhos somados na memória histórica da IA (evita dupla contagem!)
+    chaves_pais_divididos = set()
+    for k_r, v_r in rascunho.items():
+        if isinstance(v_r, dict) and isinstance(v_r.get("Divisao_Rascunho"), dict):
+            chaves_pais_divididos.add(k_r)
+    for d_l in hist.get("divisoes_lancadas", []):
+        if isinstance(d_l, dict) and d_l.get("chave_v2_pai"):
+            chaves_pais_divididos.add(str(d_l["chave_v2_pai"]))
+    for t_ex in list(transacoes.values()):
+        if isinstance(t_ex, dict) and t_ex.get("pai_chave_v2"):
+            chaves_pais_divididos.add(str(t_ex["pai_chave_v2"]))
+
+    for ch_pai_rem in chaves_pais_divididos:
+        if ch_pai_rem in transacoes:
+            transacoes.pop(ch_pai_rem, None)
+            alterou = True
+
     todas_chaves_v2 = set(rascunho.keys()) | {x for x in hist.get("fitids", []) if str(x).startswith("V2|")}
 
     for ch_v2 in todas_chaves_v2:
+        if ch_v2 in chaves_pais_divididos:
+            continue
         if ch_v2 in transacoes:
             # Atualiza nome/categoria se foi editado manualmente no rascunho
             info_r = rascunho.get(ch_v2, {})
@@ -570,10 +1242,10 @@ def carregar_memoria_historica_ia():
                     alterou = True
             continue
 
-        partes = str(ch_v2).split("|", 4)
+        partes = str(ch_v2).split("|")
         if len(partes) < 5:
             continue
-        _, data_br, val_str, fitid_raw, memo_raw = partes
+        _, data_br, val_str, fitid_raw, memo_raw = partes[0], partes[1], partes[2], partes[3], partes[4]
         try:
             val_f = round(float(val_str), 2)
         except Exception:
@@ -612,6 +1284,8 @@ def carregar_memoria_historica_ia():
         if not isinstance(reg_l, dict):
             continue
         ch_l = reg_l.get("chave_v2") or f"WL|{reg_l.get('data')}|{float(reg_l.get('valor', 0)):.2f}|{sem_acentos(reg_l.get('nome', ''))[:30]}"
+        if ch_l in chaves_pais_divididos:
+            continue
         if ch_l not in transacoes:
             d_br = str(reg_l.get("data", "")).strip()
             v_f = round(float(reg_l.get("valor", 0.0)), 2)
@@ -670,7 +1344,7 @@ def registrar_df_ofx_na_memoria_historica(df_cat, banco_nome="OFX", nome_arquivo
             continue
         ch = obter_chave_fitid(row)
         data_br = str(row.get("Data", "")).strip()
-        val_f = round(float(row.get("Valor (R$)", 0.0)), 2)
+        val_f = centavos_para_valor(valor_para_centavos(row.get("Valor (R$)", 0.0)))
         if not data_br or val_f <= 0:
             continue
         comp, data_iso = _extrair_competencia(data_br)
@@ -678,8 +1352,13 @@ def registrar_df_ofx_na_memoria_historica(df_cat, banco_nome="OFX", nome_arquivo
         nome_s = str(row.get("Nome no Sistema", "")).strip()
         memo_s = str(row.get("Descrição Banco (MEMO)", "")).strip()
         grp_s = str(row.get("Grupo", "Pronto")).strip()
+        div_id_r = str(row.get("Divisao_ID", "") or "").strip().upper()
+        pai_ch_r = str(row.get("Pai_Chave_V2", "") or "").strip()
 
-        transacoes[ch] = {
+        if div_id_r and pai_ch_r:
+            transacoes.pop(pai_ch_r, None)
+
+        reg_mem = {
             "chave": ch,
             "data": data_br,
             "data_iso": data_iso,
@@ -692,8 +1371,16 @@ def registrar_df_ofx_na_memoria_historica(df_cat, banco_nome="OFX", nome_arquivo
             "grupo": grp_s,
             "banco": banco_nome or "OFX",
             "arquivo": nome_arquivo,
-            "origem": f"OFX ({banco_nome})"
+            "origem": f"OFX ({banco_nome}) · Dividido #{div_id_r}" if div_id_r else f"OFX ({banco_nome})"
         }
+        if div_id_r:
+            reg_mem["divisao_id"] = div_id_r
+            reg_mem["pai_chave_v2"] = pai_ch_r
+            reg_mem["pai_valor_original"] = centavos_para_valor(valor_para_centavos(row.get("Pai_Valor_Original", 0.0)))
+            reg_mem["divisao_parte"] = int(row.get("Divisao_Parte", 0) or 0)
+            reg_mem["divisao_total_partes"] = int(row.get("Divisao_Total_Partes", 0) or 0)
+
+        transacoes[ch] = reg_mem
         novos_ou_atualizados += 1
 
     if nome_arquivo and nome_arquivo not in arquivos:

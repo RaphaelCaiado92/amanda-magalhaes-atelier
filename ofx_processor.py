@@ -1,4 +1,5 @@
 import re
+import itertools
 import pandas as pd
 from datetime import datetime, date
 
@@ -8,6 +9,9 @@ from config import (
     EQUIPE,
     MESES_PT,
     COLUNAS_PADRAO_DF,
+    TOLERANCIA_SOMA_PCT,
+    TOLERANCIA_SOMA_MAX_REAIS,
+    TOLERANCIA_SOMA_MIN_REAIS,
     sem_acentos
 )
 from persistencia import (
@@ -19,7 +23,13 @@ from persistencia import (
     salvar_controle_bancos,
     carregar_rascunho_fitid,
     obter_chave_fitid,
-    eh_fitid_unico_confiavel
+    eh_fitid_unico_confiavel,
+    valor_para_centavos,
+    centavos_para_valor,
+    formatar_reais_br,
+    gerar_assinatura_estavel_divisao,
+    gerar_divisao_id,
+    extrair_tag_divisao
 )
 
 def decodificar_conteudo_ofx(raw_bytes):
@@ -453,61 +463,304 @@ def categorizar_transacoes(df, chaves_sistema_remoto=None):
 
         destinos_base[index] = (grupo_destino, detalhe_destino)
 
-    # --- ETAPA DE VERIFICAÇÃO PRECISA DE DUPLICIDADES ---
+    # --- ETAPA DE VERIFICAÇÃO PRECISA DE DUPLICIDADES (MOTOR EM 4 CAMADAS) ---
     varredura_remota_executada = chaves_sistema_remoto is not None
+    divisoes_lancadas = [d for d in hist.get("divisoes_lancadas", []) if isinstance(d, dict)]
+    registros_hist_lancados = [r for r in hist.get("registros_lancados", []) if isinstance(r, dict)]
+
+    def _buscar_divisao_no_historico(row_ofx, chave_v2_ofx):
+        fitid_r = str(row_ofx.get("FITID", "")).strip()
+        ass_r = gerar_assinatura_estavel_divisao(row_ofx["Data"], row_ofx["Valor (R$)"], row_ofx["Descrição Banco (MEMO)"])
+        div_id_r = gerar_divisao_id(row_ofx["Data"], row_ofx["Valor (R$)"], row_ofx["Descrição Banco (MEMO)"])
+        for d_reg in divisoes_lancadas:
+            if eh_fitid_unico_confiavel(fitid_r) and d_reg.get("fitid_pai") == fitid_r:
+                return d_reg
+            if d_reg.get("chave_v2_pai") == chave_v2_ofx:
+                return d_reg
+            if d_reg.get("assinatura_estavel") == ass_r:
+                return d_reg
+            if (
+                str(d_reg.get("data", "")).strip() == str(row_ofx["Data"]).strip()
+                and str(d_reg.get("div_id", "")).strip().upper() == div_id_r
+            ):
+                return d_reg
+        return None
 
     if varredura_remota_executada:
-        # Monta pool 1-para-1 dos registros reais encontrados em tempo real no Web Locação
-        pool_remoto = {}
+        # Monta pool mutável de registros reais encontrados em tempo real no Web Locação
+        pool_remoto_itens = []
         for item_rem in (chaves_sistema_remoto or []):
             if isinstance(item_rem, dict):
                 d_r = str(item_rem.get("data", "")).strip()
-                v_r = round(float(item_rem.get("valor", 0.0)), 2)
+                v_c = valor_para_centavos(item_rem.get("valor", 0.0))
+                v_r = centavos_para_valor(v_c)
                 nm_r = str(item_rem.get("nome", "")).strip()
-                if d_r and v_r > 0:
-                    pool_remoto.setdefault((d_r, v_r), []).append(nm_r)
+                obs_r = str(item_rem.get("observacoes", "") or "").strip()
+                if d_r and v_c > 0:
+                    pool_remoto_itens.append({
+                        "data": d_r,
+                        "valor": v_r,
+                        "valor_cents": v_c,
+                        "nome": nm_r,
+                        "observacoes": obs_r,
+                        "tag_div": extrair_tag_divisao(obs_r),
+                        "consumido": False,
+                    })
             elif isinstance(item_rem, str) and "_" in item_rem:
                 partes_r = item_rem.split("_", 1)
                 try:
-                    pool_remoto.setdefault((partes_r[0].strip(), round(float(partes_r[1]), 2)), []).append("")
+                    v_c = valor_para_centavos(partes_r[1])
+                    if v_c > 0:
+                        pool_remoto_itens.append({
+                            "data": partes_r[0].strip(),
+                            "valor": centavos_para_valor(v_c),
+                            "valor_cents": v_c,
+                            "nome": "",
+                            "observacoes": "",
+                            "tag_div": None,
+                            "consumido": False,
+                        })
                 except Exception:
                     pass
 
-        indices_casados_wl = {}
+        # resultado_camada[index] = (grupo_final, lancar_bool, detalhe_final)
+        resultado_camada = {}
 
-        # Passada 1: Casamento exato por (Data, Valor) + compatibilidade de Nome (1 para 1)
+        # =====================================================================
+        # CAMADA 1: Reconhecimento exato pela tag [DIV#...|TOT:...|P{i}/{n}] nas Observações
+        # =====================================================================
+        grupos_tag_remoto = {}
+        for it_p in pool_remoto_itens:
+            if it_p["tag_div"] is not None:
+                ch_grp = (it_p["data"], it_p["tag_div"]["div_id"])
+                grupos_tag_remoto.setdefault(ch_grp, []).append(it_p)
+
         for index, row in df.iterrows():
             if index not in destinos_base or destinos_base[index][0] == "Duplicidade":
                 continue
-            chave_dv = (str(row["Data"]).strip(), round(float(row["Valor (R$)"]), 2))
-            lista_nomes_wl = pool_remoto.get(chave_dv, [])
-            if not lista_nomes_wl:
-                continue
-            nome_sis = str(row["Nome no Sistema"])
-            memo_b = str(row["Descrição Banco (MEMO)"])
-            for pos_w, nm_w in enumerate(lista_nomes_wl):
-                if nm_w and _nomes_compativeis_weblocacao(nome_sis, memo_b, nm_w):
-                    escolhido = lista_nomes_wl.pop(pos_w)
-                    indices_casados_wl[index] = f"Já consta no Web Locação ({escolhido})"
-                    break
+            d_ofx = str(row["Data"]).strip()
+            v_ofx_c = valor_para_centavos(row["Valor (R$)"])
+            v_ofx = centavos_para_valor(v_ofx_c)
+            div_id_ofx = gerar_divisao_id(d_ofx, v_ofx, row["Descrição Banco (MEMO)"])
 
-        # Passada 2: Casamento residual 1-para-1 (quando o item foi lançado no Web Locação com nome manual diferente, sem conflito de pessoa)
+            # 1a. Match exato por (data, div_id)
+            grupo_encontrado = None
+            chave_grp_match = (d_ofx, div_id_ofx)
+            if chave_grp_match in grupos_tag_remoto:
+                cand_list = [x for x in grupos_tag_remoto[chave_grp_match] if not x["consumido"]]
+                if cand_list:
+                    grupo_encontrado = cand_list
+
+            # 1b. Fallback se o MEMO mudou ligeiramente entre exportações: mesma data e TOT == valor do OFX
+            if grupo_encontrado is None:
+                for (d_g, _id_g), itens_g in grupos_tag_remoto.items():
+                    if d_g != d_ofx:
+                        continue
+                    disp_g = [x for x in itens_g if not x["consumido"]]
+                    if not disp_g:
+                        continue
+                    tot_tag_c = disp_g[0]["tag_div"]["valor_original_cents"]
+                    if abs(tot_tag_c - v_ofx_c) <= 1:
+                        grupo_encontrado = disp_g
+                        break
+
+            if grupo_encontrado:
+                n_esp = max(x["tag_div"]["total_partes"] for x in grupo_encontrado)
+                soma_c = sum(x["valor_cents"] for x in grupo_encontrado)
+                resumo_partes = ", ".join(
+                    f"{x['nome'] or 'Fatia'} ({formatar_reais_br(x['valor'])})"
+                    for x in grupo_encontrado[:4]
+                )
+                for x in grupo_encontrado:
+                    x["consumido"] = True
+
+                if len(grupo_encontrado) == n_esp and abs(soma_c - v_ofx_c) <= 1:
+                    resultado_camada[index] = (
+                        "Duplicidade",
+                        False,
+                        f"Já consta no Web Locação (Dividido em {n_esp} partes: {resumo_partes})",
+                    )
+                else:
+                    resultado_camada[index] = (
+                        "Revisão",
+                        False,
+                        f"⚠️ Divisão incompleta no Web Locação: encontradas {len(grupo_encontrado)}/{n_esp} partes "
+                        f"({formatar_reais_br(centavos_para_valor(soma_c))} de {formatar_reais_br(v_ofx)})",
+                    )
+
+        # =====================================================================
+        # CAMADA 2: Reconhecimento via divisoes_lancadas local + confirmação no Web Locação
+        # =====================================================================
         for index, row in df.iterrows():
-            if index not in destinos_base or destinos_base[index][0] == "Duplicidade" or index in indices_casados_wl:
+            if index not in destinos_base or destinos_base[index][0] == "Duplicidade" or index in resultado_camada:
                 continue
-            chave_dv = (str(row["Data"]).strip(), round(float(row["Valor (R$)"]), 2))
-            lista_nomes_wl = pool_remoto.get(chave_dv, [])
-            if not lista_nomes_wl:
+            ch_v2_cur = obter_chave_fitid(row)
+            d_reg = _buscar_divisao_no_historico(row, ch_v2_cur)
+            if not d_reg:
                 continue
+            fatias_reg = [f for f in d_reg.get("fatias", []) if isinstance(f, dict)]
+            if not fatias_reg:
+                continue
+
+            d_ofx = str(row["Data"]).strip()
+            v_ofx_c = valor_para_centavos(row["Valor (R$)"])
+            v_ofx = centavos_para_valor(v_ofx_c)
+            itens_casados_c2 = []
+            usados_temp = set()
+
+            for fat_r in fatias_reg:
+                fv_c = valor_para_centavos(fat_r.get("valor", 0.0))
+                fnm = str(fat_r.get("nome", "") or "").strip()
+                # Prefere match por data + valor + nome compatível; fallback data + valor
+                escolhido_i = None
+                for i_p, it_p in enumerate(pool_remoto_itens):
+                    if it_p["consumido"] or i_p in usados_temp or it_p["data"] != d_ofx:
+                        continue
+                    if it_p["valor_cents"] == fv_c and _nomes_compativeis_weblocacao(fnm, fnm, it_p["nome"]):
+                        escolhido_i = i_p
+                        break
+                if escolhido_i is None:
+                    for i_p, it_p in enumerate(pool_remoto_itens):
+                        if it_p["consumido"] or i_p in usados_temp or it_p["data"] != d_ofx:
+                            continue
+                        if it_p["valor_cents"] == fv_c:
+                            escolhido_i = i_p
+                            break
+                if escolhido_i is not None:
+                    usados_temp.add(escolhido_i)
+                    itens_casados_c2.append(pool_remoto_itens[escolhido_i])
+
+            if itens_casados_c2:
+                soma_c2 = sum(x["valor_cents"] for x in itens_casados_c2)
+                for x in itens_casados_c2:
+                    x["consumido"] = True
+                if len(itens_casados_c2) == len(fatias_reg) and abs(soma_c2 - v_ofx_c) <= 1:
+                    resultado_camada[index] = (
+                        "Duplicidade",
+                        False,
+                        f"Já consta no Web Locação (Divisão confirmada pelo histórico · {len(fatias_reg)} partes)",
+                    )
+                else:
+                    resultado_camada[index] = (
+                        "Revisão",
+                        False,
+                        f"⚠️ Divisão incompleta no Web Locação (histórico): encontradas {len(itens_casados_c2)}/{len(fatias_reg)} partes "
+                        f"({formatar_reais_br(centavos_para_valor(soma_c2))} de {formatar_reais_br(v_ofx)})",
+                    )
+
+        # =====================================================================
+        # CAMADA 3: Casamento 1-para-1 Exato (Passada 1 por Nome + Passada 2 residual)
+        # =====================================================================
+        # Passada 1: Casamento exato por (Data, Valor) + compatibilidade de Nome (1 para 1)
+        for index, row in df.iterrows():
+            if index not in destinos_base or destinos_base[index][0] == "Duplicidade" or index in resultado_camada:
+                continue
+            d_ofx = str(row["Data"]).strip()
+            v_ofx_c = valor_para_centavos(row["Valor (R$)"])
             nome_sis = str(row["Nome no Sistema"])
             memo_b = str(row["Descrição Banco (MEMO)"])
-            for pos_w, nm_w in enumerate(lista_nomes_wl):
-                if not _ha_conflito_pessoa_conhecida(nome_sis, memo_b, nm_w):
-                    escolhido = lista_nomes_wl.pop(pos_w)
-                    sufixo_nm = f" ({escolhido})" if escolhido else ""
-                    indices_casados_wl[index] = f"Já consta no Web Locação{sufixo_nm}"
+            for it_p in pool_remoto_itens:
+                if it_p["consumido"] or it_p["data"] != d_ofx or it_p["valor_cents"] != v_ofx_c:
+                    continue
+                if it_p["nome"] and _nomes_compativeis_weblocacao(nome_sis, memo_b, it_p["nome"]):
+                    it_p["consumido"] = True
+                    resultado_camada[index] = ("Duplicidade", False, f"Já consta no Web Locação ({it_p['nome']})")
                     break
 
+        # Passada 2: Casamento residual 1-para-1 (quando lançado com nome manual diferente, sem conflito de pessoa)
+        for index, row in df.iterrows():
+            if index not in destinos_base or destinos_base[index][0] == "Duplicidade" or index in resultado_camada:
+                continue
+            d_ofx = str(row["Data"]).strip()
+            v_ofx_c = valor_para_centavos(row["Valor (R$)"])
+            nome_sis = str(row["Nome no Sistema"])
+            memo_b = str(row["Descrição Banco (MEMO)"])
+            for it_p in pool_remoto_itens:
+                if it_p["consumido"] or it_p["data"] != d_ofx or it_p["valor_cents"] != v_ofx_c:
+                    continue
+                if not _ha_conflito_pessoa_conhecida(nome_sis, memo_b, it_p["nome"]):
+                    it_p["consumido"] = True
+                    sufixo_nm = f" ({it_p['nome']})" if it_p["nome"] else ""
+                    resultado_camada[index] = ("Duplicidade", False, f"Já consta no Web Locação{sufixo_nm}")
+                    break
+
+        # =====================================================================
+        # CAMADA 4: Alerta Inteligente de Soma Aproximada / Divisão Manual Suspeita
+        # (COM FILTRO ANTI-FALSO-POSITIVO MULTI-BANCO — NUNCA marca como Duplicidade!)
+        # =====================================================================
+        # Monta pool consumível de lançamentos individuais já conhecidos em registros_lancados
+        # para excluir sobras legítimas de outros bancos na mesma data (ex.: 26 itens do Bradesco vs Stone).
+        hist_reg_usados = set()
+        candidatos_por_data = {}
+        for it_p in pool_remoto_itens:
+            if it_p["consumido"] or it_p["tag_div"] is not None:
+                continue
+            pertence_outro_lancamento = False
+            for idx_hr, hr in enumerate(registros_hist_lancados):
+                if idx_hr in hist_reg_usados:
+                    continue
+                if str(hr.get("data", "")).strip() != it_p["data"]:
+                    continue
+                if valor_para_centavos(hr.get("valor", 0.0)) != it_p["valor_cents"]:
+                    continue
+                nm_hr = str(hr.get("nome", "") or "").strip()
+                if _nomes_compativeis_weblocacao(nm_hr, nm_hr, it_p["nome"]):
+                    hist_reg_usados.add(idx_hr)
+                    pertence_outro_lancamento = True
+                    break
+            if not pertence_outro_lancamento:
+                candidatos_por_data.setdefault(it_p["data"], []).append(it_p)
+
+        for index, row in df.iterrows():
+            if index not in destinos_base or destinos_base[index][0] == "Duplicidade" or index in resultado_camada:
+                continue
+            v_ofx_c = valor_para_centavos(row["Valor (R$)"])
+            v_ofx = centavos_para_valor(v_ofx_c)
+            if v_ofx < 20.00:
+                continue
+            d_ofx = str(row["Data"]).strip()
+            cands = candidatos_por_data.get(d_ofx, [])
+            if not (2 <= len(cands) <= 12):
+                continue
+
+            tol_reais = max(
+                TOLERANCIA_SOMA_MIN_REAIS,
+                min(v_ofx * TOLERANCIA_SOMA_PCT, TOLERANCIA_SOMA_MAX_REAIS),
+            )
+            tol_c = valor_para_centavos(tol_reais)
+
+            melhor_comb = None
+            melhor_diff_c = None
+            melhor_soma_c = 0
+            max_k = min(4, len(cands))
+            for k in range(2, max_k + 1):
+                achou_neste_k = False
+                for comb in itertools.combinations(cands, k):
+                    s_c = sum(x["valor_cents"] for x in comb)
+                    diff_c = abs(s_c - v_ofx_c)
+                    if diff_c <= tol_c:
+                        if melhor_comb is None or diff_c < melhor_diff_c:
+                            melhor_comb = comb
+                            melhor_diff_c = diff_c
+                            melhor_soma_c = s_c
+                            achou_neste_k = True
+                if achou_neste_k:
+                    break
+
+            if melhor_comb is not None:
+                desc_partes = " + ".join(
+                    f"{x['nome'] or 'Item'} ({formatar_reais_br(x['valor'])})"
+                    for x in melhor_comb
+                )
+                resultado_camada[index] = (
+                    "Revisão",
+                    False,
+                    f"⚠️ Possível correspondência com soma no Web Locação: {desc_partes} = "
+                    f"{formatar_reais_br(centavos_para_valor(melhor_soma_c))} "
+                    f"(dif. {formatar_reais_br(centavos_para_valor(melhor_diff_c))})",
+                )
+
+        # Aplica resultados finais das 4 camadas no DataFrame
         for index, row in df.iterrows():
             if index not in destinos_base:
                 continue
@@ -515,15 +768,16 @@ def categorizar_transacoes(df, chaves_sistema_remoto=None):
             if g_base == "Duplicidade":
                 df.at[index, "Grupo"] = g_base
                 df.at[index, "Detalhe"] = det_base
-            elif index in indices_casados_wl:
-                df.at[index, "Lançar?"] = False
-                df.at[index, "Grupo"] = "Duplicidade"
-                df.at[index, "Detalhe"] = indices_casados_wl[index]
+            elif index in resultado_camada:
+                g_res, lanc_res, det_res = resultado_camada[index]
+                df.at[index, "Lançar?"] = lanc_res
+                df.at[index, "Grupo"] = g_res
+                df.at[index, "Detalhe"] = det_res
             else:
                 df.at[index, "Grupo"] = g_base
                 df.at[index, "Detalhe"] = det_base
     else:
-        # Antes da varredura remota: usa apenas identidade única comprovada (V2|Data|Valor|FITID|MEMO ou UUID >= 24 chars)
+        # Antes da varredura remota: usa identidade única comprovada + divisoes_lancadas (inclusive assinatura estável p/ Bradesco)
         for index, row in df.iterrows():
             if index not in destinos_base:
                 continue
@@ -535,6 +789,29 @@ def categorizar_transacoes(df, chaves_sistema_remoto=None):
 
             chave_v2 = obter_chave_fitid(row)
             fitid_raw = str(row["FITID"]).strip()
+
+            # Verifica primeiro divisoes_lancadas (suporta Bradesco com FITID mutável via assinatura_estavel)
+            d_hist = _buscar_divisao_no_historico(row, chave_v2)
+            if d_hist:
+                fatias_h = d_hist.get("fatias", [])
+                n_h = len(fatias_h)
+                if d_hist.get("status") == "completa":
+                    resumo_h = ", ".join(
+                        f"{f.get('nome', 'Fatia')} ({formatar_reais_br(f.get('valor', 0))})"
+                        for f in fatias_h[:4]
+                    )
+                    df.at[index, "Lançar?"] = False
+                    df.at[index, "Grupo"] = "Duplicidade"
+                    df.at[index, "Detalhe"] = f"Já lançado anteriormente (Dividido em {n_h} partes: {resumo_h})"
+                    continue
+                elif d_hist.get("status") == "parcial":
+                    qtd_ok = sum(1 for f in fatias_h if f.get("lancada"))
+                    df.at[index, "Lançar?"] = False
+                    df.at[index, "Grupo"] = "Revisão"
+                    df.at[index, "Detalhe"] = (
+                        f"⚠️ Divisão enviada parcialmente anteriormente ({qtd_ok}/{n_h} fatias — verifique)"
+                    )
+                    continue
 
             if chave_v2 in fitids_lancados or (eh_fitid_unico_confiavel(fitid_raw) and fitid_raw in fitids_lancados):
                 df.at[index, "Lançar?"] = False

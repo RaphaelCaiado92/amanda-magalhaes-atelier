@@ -3,7 +3,7 @@ import base64
 import unicodedata
 
 # --- VERSÃO OFICIAL DO SISTEMA ---
-VERSAO_SISTEMA = "v2.10"
+VERSAO_SISTEMA = "v2.11"
 
 # --- ARQUIVOS LOCAIS DE PERSISTÊNCIA ---
 ARQUIVO_HISTORICO = "historico_lancados.json"
@@ -469,3 +469,17 @@ COLUNAS_PADRAO_DF = [
     "Lançar?", "Data", "Descrição Banco (MEMO)", "Nome no Sistema",
     "Valor (R$)", "Categoria", "Grupo", "Detalhe", "FITID"
 ]
+
+# --- CONSTANTES DE SUBDIVISÃO / RATEIO DE LANÇAMENTOS OFX ---
+COLUNAS_AUX_DIVISAO = [
+    "Divisao_ID",
+    "Pai_Chave_V2",
+    "Pai_Valor_Original",
+    "Divisao_Parte",
+    "Divisao_Total_Partes",
+    "Obs_WebLocacao",
+]
+REGEX_TAG_DIVISAO = r"\[DIV#([0-9A-Fa-f]{6,12})\|TOT:(\d+\.\d{2})\|P(\d+)/(\d+)\]"
+TOLERANCIA_SOMA_PCT = 0.0025
+TOLERANCIA_SOMA_MAX_REAIS = 2.00
+TOLERANCIA_SOMA_MIN_REAIS = 0.05
