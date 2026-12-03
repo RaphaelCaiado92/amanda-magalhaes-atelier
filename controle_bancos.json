@@ -1,12 +1,12 @@
 {
   "Bradesco": {
-    "ultima_data_iso": "2026-11-30",
-    "ultima_data_br": "30/11/2026",
-    "periodo_ofx": "19/11/2026 até 30/11/2026",
+    "ultima_data_iso": "2026-12-03",
+    "ultima_data_br": "03/12/2026",
+    "periodo_ofx": "30/11/2026 até 03/12/2026",
     "conta": "51166",
-    "nome_arquivo": "Bradesco_30112026_170427.OFX",
-    "status_conciliacao": "Lançado no Web Locação",
-    "atualizado_em": "30/11/2026 18:05"
+    "nome_arquivo": "Bradesco_03122026_124437.OFX",
+    "status_conciliacao": "Lançado no Web Locação (48 itens)",
+    "atualizado_em": "03/12/2026 13:03"
   },
   "Stone": {
     "ultima_data_iso": "2026-11-30",
