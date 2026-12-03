@@ -10274,9 +10274,9 @@
       "valor": 227.24,
       "memo": "PIX ENVIADO DES: Jeissiane Caroline da 30/11",
       "nome_sistema": "Jeissiane",
-      "categoria": "Vale transporte",
+      "categoria": "13º,férias, recisões",
       "centro_custo": "RH",
-      "grupo": "Revisão",
+      "grupo": "Duplicidade",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10426,7 +10426,7 @@
       "nome_sistema": "tarifa pix",
       "categoria": "Tarifa Pix",
       "centro_custo": "Administrativo",
-      "grupo": "Pronto",
+      "grupo": "Duplicidade",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10501,7 +10501,7 @@
       "nome_sistema": "tarifa pix",
       "categoria": "Tarifa Pix",
       "centro_custo": "Administrativo",
-      "grupo": "Pronto",
+      "grupo": "Duplicidade",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10546,7 +10546,7 @@
       "nome_sistema": "motouber daniel",
       "categoria": "Transporte GRI - VIX -VIX - GRI",
       "centro_custo": "Logística",
-      "grupo": "Pronto",
+      "grupo": "Duplicidade",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10963,10 +10963,10 @@
       "competencia": "12/2026",
       "valor": 180.0,
       "memo": "PIX ENVIADO DES: DANIELA LIMA DOS SANT 03/12",
-      "nome_sistema": "Daniela Lima",
+      "nome_sistema": "Compra de Sandália",
       "categoria": "Gastos gerais",
       "centro_custo": "Administrativo",
-      "grupo": "Revisão",
+      "grupo": "Duplicidade",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10994,9 +10994,9 @@
       "valor": 19.99,
       "memo": "PIX QR CODE DINAMICO DES: ESPLANADA COMERCIO DE 03/12",
       "nome_sistema": "Esplanada Comercio De 03/12",
-      "categoria": "Gastos gerais",
-      "centro_custo": "Administrativo",
-      "grupo": "Revisão",
+      "categoria": "Retirada Amanda",
+      "centro_custo": "Sócios",
+      "grupo": "Duplicidade",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -11110,5 +11110,5 @@
     "extrato-A040F46F-D8A3-4C5E-B3E1-BA22C04EFC13.ofx",
     "Bradesco_03122026_124437.OFX"
   ],
-  "atualizado_em": "03/12/2026 13:03:23"
+  "atualizado_em": "03/12/2026 13:36:49"
 }

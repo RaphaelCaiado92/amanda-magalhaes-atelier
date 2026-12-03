@@ -3021,7 +3021,10 @@
   },
   "V2|30/11/2026|227.24|N103A6|PIX ENVIADO DES: JEISSIANE CAROLINE DA 3": {
     "Lançar?": false,
-    "Grupo_Salvo": "Revisão"
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Jeissiane",
+    "Categoria": "13º,férias, recisões",
+    "Editado_Manualmente": true
   },
   "V2|30/11/2026|100.00|N103BC|PIX ENVIADO DES: AMANDA DE MEIRA MAGAL 2": {
     "Lançar?": false,
@@ -3072,8 +3075,8 @@
     "Editado_Manualmente": true
   },
   "V2|01/12/2026|1.75|N10498|TARIFA BANCARIA TRANSF PGTO PIX": {
-    "Lançar?": true,
-    "Grupo_Salvo": "Pronto"
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
   },
   "V2|01/12/2026|1.75|N104AE|TARIFA BANCARIA TRANSF PGTO PIX": {
     "Lançar?": false,
@@ -3104,8 +3107,11 @@
     "Editado_Manualmente": true
   },
   "V2|01/12/2026|1.75|N10506|TARIFA BANCARIA TRANSF PGTO PIX": {
-    "Lançar?": true,
-    "Grupo_Salvo": "Pronto"
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
   },
   "V2|01/12/2026|1050.00|N1051C|PIX ENVIADO DES: DELZA ARAUJO LIMA     0": {
     "Lançar?": false,
@@ -3119,8 +3125,11 @@
     "Grupo_Salvo": "Revisão"
   },
   "V2|01/12/2026|120.00|N10548|PIX ENVIADO DES: DANIEL DE AZEVEDO MAR 0": {
-    "Lançar?": true,
-    "Grupo_Salvo": "Pronto"
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "motouber daniel",
+    "Categoria": "Transporte GRI - VIX -VIX - GRI",
+    "Editado_Manualmente": true
   },
   "V2|02/12/2026|0.90|N105C6|TARIFA BANCARIA LIQUIDACAO QRCODE PIX": {
     "Lançar?": false,
@@ -3305,7 +3314,7 @@
     "Editado_Manualmente": true
   },
   "V2|02/12/2026|150.00|N10800|PIX ENVIADO DES: MAYNAH EVELYN DA ROCH 0": {
-    "Lançar?": true,
+    "Lançar?": false,
     "Grupo_Salvo": "Pronto",
     "Grupo_Manual": "Pronto",
     "Detalhe_Manual": "Movido manualmente para Pronto",
@@ -3322,8 +3331,8 @@
   },
   "V2|03/12/2026|180.00|N1082C|PIX ENVIADO DES: DANIELA LIMA DOS SANT 0": {
     "Lançar?": false,
-    "Grupo_Salvo": "Revisão",
-    "Nome no Sistema": "Daniela Lima",
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Compra de Sandália",
     "Categoria": "Gastos gerais",
     "Editado_Manualmente": true
   },
@@ -3336,7 +3345,10 @@
   },
   "V2|03/12/2026|19.99|N10858|PIX QR CODE DINAMICO DES: ESPLANADA COME": {
     "Lançar?": false,
-    "Grupo_Salvo": "Revisão"
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Esplanada Comercio De 03/12",
+    "Categoria": "Retirada Amanda",
+    "Editado_Manualmente": true
   },
   "V2|02/12/2026|26.00|N10800|PIX ENVIADO DES: MAYNAH EVELYN DA ROCH 0|DIV:AC05EC:1/5": {
     "Lançar?": false,
