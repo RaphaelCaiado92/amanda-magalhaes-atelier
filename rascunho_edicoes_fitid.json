@@ -3384,5 +3384,223 @@
     "Nome no Sistema": "Café em grãos",
     "Categoria": "Recepção (biscoito, café e etc)",
     "Editado_Manualmente": true
+  },
+  "V2|03/12/2026|473.00|N10154|PAGTO ELETRON  COBRANCA TECIDOS SAO CAET": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tecidos sao caetano",
+    "Categoria": "Tecido para confecção de vestido",
+    "Editado_Manualmente": true
+  },
+  "V2|03/12/2026|1.75|N1016A|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|03/12/2026|1.75|N10180|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|03/12/2026|1.75|N10196|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|03/12/2026|180.00|N101AC|PIX ENVIADO DES: DANIELA LIMA DOS SANT 0": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|03/12/2026|342.00|N101C2|PIX ENVIADO DES: 39 830 664 RODRIGO NU 0": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|03/12/2026|100.00|N101D8|PIX ENVIADO DES: AMANDA DE MEIRA MAGAL 0": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Retirada Amanda",
+    "Categoria": "Retirada Amanda",
+    "Editado_Manualmente": true
+  },
+  "V2|03/12/2026|300.00|N101EE|PIX ENVIADO DES: WALDIRENE IONE DE MEI 0": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "salario wal",
+    "Categoria": "Folha de pagamento",
+    "Editado_Manualmente": true
+  },
+  "V2|03/12/2026|160.00|N10204|PIX ENVIADO DES: DANIEL DE AZEVEDO MAR 0": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "motouber daniel",
+    "Categoria": "Transporte GRI - VIX -VIX - GRI",
+    "Editado_Manualmente": true
+  },
+  "V2|03/12/2026|19.99|N1021A|PIX QR CODE DINAMICO DES: ESPLANADA COME": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|04/12/2026|323.00|N1031C|PAGTO ELETRON  COBRANCA TECIDO SAO CAETA": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tecidos sao caetano",
+    "Categoria": "Tecido para confecção de vestido",
+    "Editado_Manualmente": true
+  },
+  "V2|04/12/2026|2.70|N10332|TARIFA BANCARIA LIQUIDACAO QRCODE PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|04/12/2026|1.75|N10348|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|04/12/2026|1.75|N1035E|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|04/12/2026|1.75|N10374|TARIFA BANCARIA TRANSF PGTO PIX": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
+  },
+  "V2|04/12/2026|3707.98|N1038A|OPERACAO CAPITAL GIRO CONTR 017401665 PA": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Pronampe",
+    "Categoria": "Empréstimo",
+    "Editado_Manualmente": true
+  },
+  "V2|04/12/2026|180.00|N103A0|PIX ENVIADO DES: FARLEY JEFTER DE OLIV 0": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Farley Jefter De Oliv",
+    "Categoria": "Transporte GRI - VIX -VIX - GRI",
+    "Editado_Manualmente": true
+  },
+  "V2|04/12/2026|100.00|N103B6|PIX ENVIADO DES: MAGALHAES CAIADO LTDA 0": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|04/12/2026|2015.96|N103CC|PIX ENVIADO DES: AESHILEY ANDRADE FERR 0": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Aeshiley",
+    "Categoria": "Folha de pagamento",
+    "Editado_Manualmente": true
+  },
+  "V2|04/12/2026|2934.17|N103E2|PIX ENVIADO DES: DANIELA LIMA DOS SANT 0": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Daniela Lima",
+    "Categoria": "Folha de pagamento",
+    "Editado_Manualmente": true
+  },
+  "V2|04/12/2026|3049.12|N103F8|PIX ENVIADO DES: MAYNAH EVELYN DA ROCH 0": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Maynah",
+    "Categoria": "Folha de pagamento",
+    "Editado_Manualmente": true
+  },
+  "V2|04/12/2026|1611.18|N1040E|PIX ENVIADO DES: JEISSIANE CAROLINE DA 0": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Jeissiane",
+    "Categoria": "Folha de pagamento",
+    "Editado_Manualmente": true
+  },
+  "V2|04/12/2026|1805.64|N10424|PIX ENVIADO DES: JOSEANE LIMA DA SILVA 0": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Joseane Lima",
+    "Categoria": "Folha de pagamento",
+    "Editado_Manualmente": true
+  },
+  "V2|04/12/2026|1410.62|N1043A|PIX ENVIADO DES: JOSILENE SALES DA SIL 0": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Josilene",
+    "Categoria": "Folha de pagamento",
+    "Editado_Manualmente": true
+  },
+  "V2|04/12/2026|120.00|N10450|PIX ENVIADO DES: DANIEL DE AZEVEDO MAR 0": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "motouber daniel",
+    "Categoria": "Transporte GRI - VIX -VIX - GRI",
+    "Editado_Manualmente": true
+  },
+  "V2|04/12/2026|13.07|N10466|PIX QR CODE DINAMICO DES: UBER DO BRASIL": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|04/12/2026|8.98|N1047C|PIX QR CODE DINAMICO DES: UBER DO BRASIL": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "uber",
+    "Categoria": "Transporte GRI - VIX -VIX - GRI",
+    "Editado_Manualmente": true
+  },
+  "V2|04/12/2026|11.60|N10492|PIX QR CODE DINAMICO DES: 99 TECNOLOGIA ": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|04/12/2026|11.60|N104A8|PIX QR CODE DINAMICO DES: 99 TECNOLOGIA ": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|04/12/2026|263.59|N104BE|PIX QR CODE DINAMICO DES: RAIZEN SOLUCOE": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Shell Box",
+    "Categoria": "Combustível",
+    "Editado_Manualmente": true
+  },
+  "V2|07/12/2026|200.00|N10500|PIX ENVIADO DES: RAPHAEL FROZI CAIADO  0": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Retirada Raphael",
+    "Categoria": "Retirada Raphael",
+    "Editado_Manualmente": true
+  },
+  "V2|07/12/2026|1084.69|N10516|OPERACAO CAPITAL GIRO": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "emprestimo",
+    "Categoria": "Empréstimo",
+    "Editado_Manualmente": true
+  },
+  "V2|07/12/2026|100.00|N1052A|PIX ENVIADO DES: MAGALHAES CAIADO LTDA 0": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|07/12/2026|150.00|N10540|PIX ENVIADO DES: MAGALHAES CAIADO LTDA 0": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|07/12/2026|160.00|N10556|PIX ENVIADO DES: DANIEL DE AZEVEDO MAR 0": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "motouber daniel",
+    "Categoria": "Transporte GRI - VIX -VIX - GRI",
+    "Editado_Manualmente": true
   }
 }
