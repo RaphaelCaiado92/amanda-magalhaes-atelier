@@ -9,7 +9,7 @@
       "salt": "01630584621267631bfcd7051e8a24ee",
       "password_hash": "0f85ee6dd69049bc5a555cc01066c97faeda04c8c086d0ad877fbd044398e5ee",
       "senha_alterada_em": "Padrão Inicial",
-      "ultimo_acesso": "03/12/2026 12:43",
+      "ultimo_acesso": "07/12/2026 15:32",
       "permissoes": {
         "mod_conciliacao_ofx": true,
         "acao_lancar_weblocacao": true,
@@ -64,5 +64,5 @@
       }
     }
   },
-  "atualizado_em": "03/12/2026 12:43:53"
+  "atualizado_em": "07/12/2026 15:32:17"
 }

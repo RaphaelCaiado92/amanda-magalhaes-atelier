@@ -9916,7 +9916,7 @@
       "nome_sistema": "Capitalização",
       "categoria": "Retirada Raphael",
       "centro_custo": "Sócios",
-      "grupo": "Duplicidade",
+      "grupo": "Sócios",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10006,7 +10006,7 @@
       "nome_sistema": "emprestimo",
       "categoria": "Empréstimo",
       "centro_custo": "Administrativo",
-      "grupo": "Duplicidade",
+      "grupo": "Pronto",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10021,7 +10021,7 @@
       "nome_sistema": "Compras diversas pelo cartão do atelier",
       "categoria": "Alimentação na produção (café, lanches, água, etc)",
       "centro_custo": "RH",
-      "grupo": "Duplicidade",
+      "grupo": "Revisão",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10036,7 +10036,7 @@
       "nome_sistema": "Retirada Raphael",
       "categoria": "Retirada Raphael",
       "centro_custo": "Sócios",
-      "grupo": "Duplicidade",
+      "grupo": "Sócios",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10051,7 +10051,7 @@
       "nome_sistema": "Marcia Maria Zanon Al",
       "categoria": "Aviamentos",
       "centro_custo": "Produção",
-      "grupo": "Duplicidade",
+      "grupo": "Pronto",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10066,7 +10066,7 @@
       "nome_sistema": "Lesley Katthen",
       "categoria": "Vale transporte",
       "centro_custo": "RH",
-      "grupo": "Duplicidade",
+      "grupo": "Revisão",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10081,7 +10081,7 @@
       "nome_sistema": "Leila Pereira",
       "categoria": "Folha de pagamento",
       "centro_custo": "RH",
-      "grupo": "Duplicidade",
+      "grupo": "Revisão",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10096,7 +10096,7 @@
       "nome_sistema": "Maynah",
       "categoria": "Folha de pagamento",
       "centro_custo": "RH",
-      "grupo": "Duplicidade",
+      "grupo": "Revisão",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10111,7 +10111,7 @@
       "nome_sistema": "Joseane Lima",
       "categoria": "Folha de pagamento",
       "centro_custo": "RH",
-      "grupo": "Duplicidade",
+      "grupo": "Revisão",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10126,7 +10126,7 @@
       "nome_sistema": "Walclea Maria",
       "categoria": "Folha de pagamento",
       "centro_custo": "RH",
-      "grupo": "Duplicidade",
+      "grupo": "Revisão",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10141,7 +10141,7 @@
       "nome_sistema": "Aeshiley",
       "categoria": "Folha de pagamento",
       "centro_custo": "RH",
-      "grupo": "Duplicidade",
+      "grupo": "Revisão",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10156,7 +10156,7 @@
       "nome_sistema": "Odilaine",
       "categoria": "Folha de pagamento",
       "centro_custo": "RH",
-      "grupo": "Duplicidade",
+      "grupo": "Revisão",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10171,7 +10171,7 @@
       "nome_sistema": "Josilene",
       "categoria": "Folha de pagamento",
       "centro_custo": "RH",
-      "grupo": "Duplicidade",
+      "grupo": "Revisão",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10186,7 +10186,7 @@
       "nome_sistema": "Nicoly Silva",
       "categoria": "Folha de pagamento",
       "centro_custo": "RH",
-      "grupo": "Duplicidade",
+      "grupo": "Revisão",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10201,7 +10201,7 @@
       "nome_sistema": "Daniela Lima",
       "categoria": "Folha de pagamento",
       "centro_custo": "RH",
-      "grupo": "Duplicidade",
+      "grupo": "Revisão",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10216,7 +10216,7 @@
       "nome_sistema": "Vanderlea Guedes",
       "categoria": "Folha de pagamento",
       "centro_custo": "RH",
-      "grupo": "Duplicidade",
+      "grupo": "Revisão",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10231,7 +10231,7 @@
       "nome_sistema": "Maynah",
       "categoria": "Vale transporte",
       "centro_custo": "RH",
-      "grupo": "Duplicidade",
+      "grupo": "Revisão",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10246,7 +10246,7 @@
       "nome_sistema": "copo de agua",
       "categoria": "Recepção (biscoito, café e etc)",
       "centro_custo": "Administrativo",
-      "grupo": "Duplicidade",
+      "grupo": "Pronto",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10261,7 +10261,7 @@
       "nome_sistema": "Andrea Santos Trindad 30/11",
       "categoria": "Gastos gerais",
       "centro_custo": "Administrativo",
-      "grupo": "Duplicidade",
+      "grupo": "Revisão",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10291,7 +10291,7 @@
       "nome_sistema": "Retirada Amanda",
       "categoria": "Retirada Amanda",
       "centro_custo": "Sócios",
-      "grupo": "Duplicidade",
+      "grupo": "Sócios",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10306,7 +10306,7 @@
       "nome_sistema": "Retirada Raphael",
       "categoria": "Retirada Raphael",
       "centro_custo": "Sócios",
-      "grupo": "Duplicidade",
+      "grupo": "Sócios",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10336,7 +10336,7 @@
       "nome_sistema": "aviamentos fio a fio",
       "categoria": "Aviamentos",
       "centro_custo": "Produção",
-      "grupo": "Duplicidade",
+      "grupo": "Pronto",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10351,7 +10351,7 @@
       "nome_sistema": "internet produção",
       "categoria": "Telefone e internet",
       "centro_custo": "Administrativo",
-      "grupo": "Duplicidade",
+      "grupo": "Pronto",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10366,7 +10366,7 @@
       "nome_sistema": "Shell Box",
       "categoria": "Combustível",
       "centro_custo": "Logística",
-      "grupo": "Duplicidade",
+      "grupo": "Pronto",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -10426,7 +10426,7 @@
       "nome_sistema": "tarifa pix",
       "categoria": "Tarifa Pix",
       "centro_custo": "Administrativo",
-      "grupo": "Duplicidade",
+      "grupo": "Pronto",
       "banco": "Bradesco",
       "arquivo": "Bradesco_03122026_124437.OFX",
       "origem": "OFX (Bradesco)"
@@ -11110,5 +11110,5 @@
     "extrato-A040F46F-D8A3-4C5E-B3E1-BA22C04EFC13.ofx",
     "Bradesco_03122026_124437.OFX"
   ],
-  "atualizado_em": "03/12/2026 13:36:49"
+  "atualizado_em": "04/12/2026 14:40:29"
 }

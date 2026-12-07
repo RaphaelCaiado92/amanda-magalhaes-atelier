@@ -348,16 +348,21 @@ def sincronizar_tipos_weblocacao(email_login, senha_login, status_texto=None):
                 pass
     return novos, total_lidos
 
-def varrer_duplicidades_weblocacao(email_login, senha_login, data_inicio, data_fim, status_texto=None):
+def varrer_duplicidades_weblocacao(email_login, senha_login, data_inicio, data_fim, status_texto=None, datas_alvo=None):
     """
     Consulta em tempo real o Contas a Pagar (/Charge) do Web Locação no período do extrato OFX
     e retorna a lista exata de lançamentos existentes:
-    [{"data": "dd/mm/aaaa", "valor": float, "nome": "nome no sistema"}, ...]
+    [{"data": "dd/mm/aaaa", "valor": float, "nome": "nome no sistema", "observacoes": str, "codigo": str}, ...]
+
+    `datas_alvo` (opcional): datas "dd/mm/aaaa" do OFX. Quando informado, lê as Observações
+    (tag [DIV#...]) apenas dos lançamentos dessas datas via /Charge/edit?Id={codigo}.
     """
     from playwright.sync_api import sync_playwright
 
     registros_encontrados = []
     pasta_sessao = os.path.join(os.getcwd(), "sessao_weblocacao")
+    ULTIMO_DIAGNOSTICO_VARREDURA.clear()
+    ULTIMO_DIAGNOSTICO_VARREDURA.update({"enriquecimento": None, "motivo_excel": "", "excel_usado": False})
 
     with sync_playwright() as p:
         context = abrir_navegador_persistente(p, pasta_sessao, status_texto=status_texto)
@@ -491,15 +496,35 @@ def varrer_duplicidades_weblocacao(email_login, senha_login, data_inicio, data_f
             if html_tabela:
                 regs_html = extrair_registros_weblocacao(html_tabela)
                 if len(regs_html) > len(registros_encontrados):
+                    # Preserva o código interno (vindo do JSON) nas linhas HTML, casando 1-para-1 por data + valor
+                    pool_cod = [r for r in registros_encontrados if r.get("codigo")]
+                    for reg_h in regs_html:
+                        if reg_h.get("codigo"):
+                            continue
+                        for i_c, reg_c in enumerate(pool_cod):
+                            if reg_c["data"] == reg_h["data"] and abs(float(reg_c["valor"]) - float(reg_h["valor"])) < 0.01:
+                                reg_h["codigo"] = reg_c["codigo"]
+                                pool_cod.pop(i_c)
+                                break
                     registros_encontrados = regs_html
         except Exception:
             pass
 
-        # 6. Enriquecimento com Observações (tag [DIV#...]) via exportação Excel da tela /Charge
+        # 6. Enriquecimento com Observações (tag [DIV#...]) lendo /Charge/edit?Id={codigo} das datas do OFX
+        if datas_alvo:
+            try:
+                ULTIMO_DIAGNOSTICO_VARREDURA["enriquecimento"] = _enriquecer_observacoes_por_codigo(
+                    page, registros_encontrados, datas_alvo, status_texto=status_texto
+                )
+            except Exception:
+                ULTIMO_DIAGNOSTICO_VARREDURA["enriquecimento"] = {"consultados": 0, "com_obs": 0, "falhas": 0}
+
+        # 7. Fallback: Observações via exportação Excel da tela /Charge (apenas se ainda não houver nenhuma)
         tem_obs_populada = any(str(r.get("observacoes", "") or "").strip() for r in registros_encontrados)
         if not tem_obs_populada:
             try:
-                regs_excel = _extrair_registros_excel_charge(page)
+                ULTIMO_DIAGNOSTICO_VARREDURA["excel_usado"] = True
+                regs_excel = _extrair_registros_excel_charge(page, diagnostico=ULTIMO_DIAGNOSTICO_VARREDURA)
                 if regs_excel:
                     if len(regs_excel) >= len(registros_encontrados):
                         registros_encontrados = regs_excel
@@ -516,35 +541,150 @@ def varrer_duplicidades_weblocacao(email_login, senha_login, data_inicio, data_f
                                         reg_r["observacoes"] = reg_ex["observacoes"]
                                     pool_ex.pop(i_ex)
                                     break
-            except Exception:
-                pass
+            except Exception as e_ex:
+                ULTIMO_DIAGNOSTICO_VARREDURA["motivo_excel"] = f"erro inesperado no fallback Excel ({type(e_ex).__name__})"
 
         context.close()
     return registros_encontrados
 
 
-def _extrair_registros_excel_charge(page):
+ULTIMO_DIAGNOSTICO_VARREDURA = {}
+
+_JS_LER_OBSERVACOES_POR_CODIGO = """async ([codigos, lote, timeoutMs]) => {
+    const resultados = [];
+    const lerUm = async (cod) => {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+            const resp = await fetch('/Charge/edit?Id=' + encodeURIComponent(cod), {
+                credentials: 'include', signal: ctrl.signal
+            });
+            if (!resp.ok) return {codigo: cod, ok: false, notes: '', erro: 'HTTP ' + resp.status};
+            const html = await resp.text();
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            const el = doc.querySelector('#notes, textarea[name="Notes"]');
+            const txt = el ? (el.value || el.textContent || el.getAttribute('value') || '') : '';
+            return {codigo: cod, ok: true, notes: txt};
+        } catch (e) {
+            return {codigo: cod, ok: false, notes: '', erro: String(e)};
+        } finally {
+            clearTimeout(timer);
+        }
+    };
+    for (let i = 0; i < codigos.length; i += lote) {
+        const fatia = codigos.slice(i, i + lote);
+        const parcial = await Promise.all(fatia.map(lerUm));
+        resultados.push(...parcial);
+    }
+    return resultados;
+}"""
+
+
+def obter_ultimo_diagnostico_varredura():
+    """Retorna uma cópia do diagnóstico da última varredura (enriquecimento + motivo do fallback Excel)."""
+    return dict(ULTIMO_DIAGNOSTICO_VARREDURA)
+
+
+def _enriquecer_observacoes_por_codigo(page, registros, datas_alvo, status_texto=None, limite=400, lote=8):
+    """
+    Lê o campo Observações (#notes) de cada lançamento do Web Locação via /Charge/edit?Id={codigo}
+    (rota validada) para recuperar a tag [DIV#...|TOT:...|Pi/n] das fatias subdivididas.
+
+    - Consulta APENAS registros com `codigo`, sem `observacoes` e com `data` em `datas_alvo`.
+    - Requisições em lotes paralelos (Promise.all) num único page.evaluate, com timeout por item.
+    - Falha em um item não interrompe os demais.
+    Retorna {"consultados": n, "com_obs": m, "falhas": k}.
+    """
+    resumo = {"consultados": 0, "com_obs": 0, "falhas": 0}
+    datas_set = {str(d).strip() for d in (datas_alvo or []) if str(d).strip()}
+    if not datas_set or not registros:
+        return resumo
+
+    alvos = [
+        r for r in registros
+        if isinstance(r, dict)
+        and str(r.get("codigo", "") or "").strip()
+        and not str(r.get("observacoes", "") or "").strip()
+        and str(r.get("data", "")).strip() in datas_set
+    ][: max(0, int(limite))]
+    if not alvos:
+        return resumo
+
+    if status_texto:
+        try:
+            status_texto.info(f"🔎 Lendo observações de {len(alvos)} lançamentos do Web Locação...")
+        except Exception:
+            pass
+
+    codigos = list(dict.fromkeys(str(r["codigo"]).strip() for r in alvos))
+    resumo["consultados"] = len(codigos)
+    try:
+        resultados = page.evaluate(_JS_LER_OBSERVACOES_POR_CODIGO, [codigos, max(1, int(lote)), 10000]) or []
+    except Exception:
+        resumo["falhas"] = len(codigos)
+        return resumo
+
+    por_codigo = {}
+    for res in resultados:
+        if not isinstance(res, dict):
+            continue
+        cod = str(res.get("codigo", "")).strip()
+        if not cod:
+            continue
+        if not res.get("ok"):
+            resumo["falhas"] += 1
+            continue
+        por_codigo[cod] = str(res.get("notes", "") or "").strip()
+
+    # Códigos sem nenhuma resposta também contam como falha
+    respondidos = {str(r.get("codigo", "")).strip() for r in resultados if isinstance(r, dict)}
+    resumo["falhas"] += sum(1 for c in codigos if c not in respondidos)
+
+    for reg in alvos:
+        obs_lida = por_codigo.get(str(reg["codigo"]).strip(), "")
+        if obs_lida:
+            reg["observacoes"] = obs_lida
+    resumo["com_obs"] = sum(1 for c in codigos if por_codigo.get(c))
+    return resumo
+
+
+def _extrair_registros_excel_charge(page, diagnostico=None):
     """
     Tenta baixar o Excel da página /Charge (Contas a Pagar) que contém a coluna `Observacoes`
     (oculta na tabela visual #dt_basic) e devolve [{"data", "valor", "nome", "tipo", "observacoes"}].
-    Em caso de indisponibilidade ou timeout, retorna lista vazia (fallback silencioso).
+    Em caso de indisponibilidade ou timeout, retorna lista vazia e registra o motivo em
+    `diagnostico["motivo_excel"]` (quando um dict for informado).
     """
     import pandas as pd
+
+    def _falha(motivo):
+        if isinstance(diagnostico, dict):
+            diagnostico["motivo_excel"] = motivo
+        return []
+
     btn_excel = page.locator(
         'a#btnExcel, button#btnExcel, a[href*="Excel" i], a:has(.fa-file-excel-o), button:has(.fa-file-excel-o)'
     ).first
-    if not btn_excel.is_visible():
-        return []
+    try:
+        visivel = btn_excel.is_visible()
+    except Exception:
+        visivel = False
+    if not visivel:
+        return _falha("botão Excel não encontrado na tela /Charge")
 
     caminho_tmp = os.path.join(tempfile.gettempdir(), f"weblocacao_charge_varredura_{int(time.time() * 1000)}.xlsx")
     try:
-        with page.expect_download(timeout=15000) as dl_info:
-            btn_excel.click()
-        dl = dl_info.value
-        dl.save_as(caminho_tmp)
-        df_ex = pd.read_excel(caminho_tmp)
-    except Exception:
-        return []
+        try:
+            with page.expect_download(timeout=15000) as dl_info:
+                btn_excel.click()
+            dl = dl_info.value
+            dl.save_as(caminho_tmp)
+        except Exception as e_dl:
+            return _falha(f"timeout/erro no download do Excel ({type(e_dl).__name__})")
+        try:
+            df_ex = pd.read_excel(caminho_tmp)
+        except Exception as e_rd:
+            return _falha(f"Excel baixado mas ilegível ({type(e_rd).__name__})")
     finally:
         try:
             if os.path.exists(caminho_tmp):
@@ -553,7 +693,7 @@ def _extrair_registros_excel_charge(page):
             pass
 
     if df_ex is None or df_ex.empty:
-        return []
+        return _falha("Excel baixado sem linhas")
 
     cols_map = {re.sub(r"\s+", "", str(c)).lower(): c for c in df_ex.columns}
     col_data = (
@@ -568,7 +708,9 @@ def _extrair_registros_excel_charge(page):
     col_obs = cols_map.get("observacoes") or cols_map.get("observacao") or cols_map.get("notes") or cols_map.get("obs")
 
     if not col_data or not col_valor:
-        return []
+        return _falha("colunas de Data/Valor ausentes no Excel")
+    if not col_obs and isinstance(diagnostico, dict):
+        diagnostico["motivo_excel"] = "coluna de Observações ausente no Excel"
 
     saida = []
     for _, r in df_ex.iterrows():
@@ -648,8 +790,15 @@ def _extrair_um_registro_estruturado(registro):
     valor_enc = None
     nome_enc = ""
     obs_enc = ""
+    codigo_enc = ""
 
     if isinstance(registro, dict):
+        # Código interno do lançamento (usado para ler as Observações em /Charge/edit?Id=...)
+        for k_cod in ("Id", "ChargeId", "Codigo"):
+            v_cod = str(registro.get(k_cod, "") or "").strip()
+            if v_cod.isdigit() and v_cod != "0":
+                codigo_enc = v_cod
+                break
         # Prioriza DueDate (Vencimento exibido na tabela Contas a Pagar)
         for k_pref in ("DueDate", "DueDateString", "PaymentDate", "Date", "Vencimento", "DataPagamento"):
             if k_pref in registro:
@@ -680,6 +829,9 @@ def _extrair_um_registro_estruturado(registro):
     elif isinstance(registro, (list, tuple)):
         # Na tabela Contas a Pagar do Web Locação: Col 0 = Vencimento, Col 1 = Nome, Col 5 = Valor
         textos = [re.sub(r"<[^>]+>", "", str(c or "")).strip() for c in registro]
+        # Col 7 = Código do lançamento no payload /Charge/getajaxdata (ex.: "354117")
+        if len(textos) > 7 and textos[7].isdigit():
+            codigo_enc = textos[7]
         for idx_c, txt in enumerate(textos):
             if not txt:
                 continue
@@ -699,7 +851,13 @@ def _extrair_um_registro_estruturado(registro):
                 nome_enc = txt
 
     if data_enc and valor_enc is not None and valor_enc > 0:
-        return {"data": data_enc, "valor": round(float(valor_enc), 2), "nome": nome_enc, "observacoes": obs_enc}
+        return {
+            "data": data_enc,
+            "valor": round(float(valor_enc), 2),
+            "nome": nome_enc,
+            "observacoes": obs_enc,
+            "codigo": codigo_enc,
+        }
     return None
 
 

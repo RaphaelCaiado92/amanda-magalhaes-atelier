@@ -60,6 +60,7 @@ from ofx_processor import (
 from weblocacao_service import (
     sincronizar_tipos_weblocacao,
     varrer_duplicidades_weblocacao,
+    obter_ultimo_diagnostico_varredura,
     lancar_no_weblocacao
 )
 from gemini_service import (
@@ -2104,12 +2105,16 @@ def renderizar_tela_principal(email_robo, senha_robo, incluir_obs, lista_categor
                 datas_extrato = pd.to_datetime(df_temp["Data"], format="%d/%m/%Y", errors="coerce").dropna()
                 d_ini = datas_extrato.min().strftime("%d/%m/%Y")
                 d_fim = datas_extrato.max().strftime("%d/%m/%Y")
+                datas_alvo_ofx = sorted(set(datas_extrato.dt.strftime("%d/%m/%Y")))
                 aviso_varredura = st.empty()
                 with st.spinner(f"Verificando Web Locação de {d_ini} a {d_fim} (suas seleções atuais serão preservadas)..."):
                     try:
                         registrar_na_memoria_fitid(st.session_state["df_master"], salvar_textos=False)
-                        encontrados = varrer_duplicidades_weblocacao(email_robo, senha_robo, d_ini, d_fim, aviso_varredura)
+                        encontrados = varrer_duplicidades_weblocacao(
+                            email_robo, senha_robo, d_ini, d_fim, aviso_varredura, datas_alvo=datas_alvo_ofx
+                        )
                         st.session_state["chaves_remotas"] = encontrados
+                        st.session_state["diag_varredura"] = obter_ultimo_diagnostico_varredura()
                         st.session_state.pop("df_master", None)
                         aviso_varredura.success(f"Varredura concluída: {len(encontrados)} lançamentos verificados no Web Locação.")
                         st.rerun()
@@ -2129,6 +2134,21 @@ def renderizar_tela_principal(email_robo, senha_robo, incluir_obs, lista_categor
                 limpar_bases_editores()
                 st.session_state["editor_ver"] += 1
                 st.rerun()
+
+        diag_varr = st.session_state.get("diag_varredura")
+        if isinstance(diag_varr, dict):
+            partes_diag = []
+            enriq = diag_varr.get("enriquecimento")
+            if isinstance(enriq, dict):
+                partes_diag.append(
+                    f"Observações lidas no Web Locação: {enriq.get('consultados', 0)} consultado(s), "
+                    f"{enriq.get('com_obs', 0)} com observação, {enriq.get('falhas', 0)} falha(s)"
+                )
+            motivo_ex = str(diag_varr.get("motivo_excel", "") or "").strip()
+            if motivo_ex:
+                partes_diag.append(f"Fallback Excel: {motivo_ex}")
+            if partes_diag:
+                st.caption("🔎 " + " · ".join(partes_diag))
 
         df_master = st.session_state["df_master"]
 
