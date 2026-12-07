@@ -2858,7 +2858,7 @@
     "Grupo_Salvo": "Duplicidade"
   },
   "V2|30/11/2026|2742.44|f370729c-9750-5dcc-9f69-5282707a93cb|FATURA CARTAO STONE - PAGAMENTO": {
-    "Lançar?": true,
+    "Lançar?": false,
     "Grupo_Salvo": "Pronto"
   },
   "V2|25/11/2026|220.00|01a214aa-f68a-76ed-babf-f524ca168978|ATELIER AMANDA MAGALHAES LTDA - TRANSFER": {
@@ -3602,5 +3602,63 @@
     "Nome no Sistema": "motouber daniel",
     "Categoria": "Transporte GRI - VIX -VIX - GRI",
     "Editado_Manualmente": true
+  },
+  "V2|04/12/2026|2800.76|01a242b9-55c6-79aa-b01c-f59dcafaea8d|WALCLEA MARIA CRISTO - TRANSFERENCIA | P": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|04/12/2026|1280.45|01a242b7-f0a0-7124-91e0-499d0183ceb3|VANDERLEA GUEDES PINTO ERPES - TRANSFERE": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Vanderlea Guedes",
+    "Categoria": "Folha de pagamento",
+    "Editado_Manualmente": true
+  },
+  "V2|04/12/2026|1042.69|01a242b6-9f5b-7235-ae27-d03b19e84ff4|REGIANE FELIX DOS SANTOS - TRANSFERENCIA": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Regiane Felix",
+    "Categoria": "Folha de pagamento",
+    "Editado_Manualmente": true
+  },
+  "V2|04/12/2026|1637.07|01a242b0-5158-7336-9449-1b1ef20b6733|ODILAINE PEREIRA BARROS - TRANSFERENCIA ": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Odilaine",
+    "Categoria": "Folha de pagamento",
+    "Editado_Manualmente": true
+  },
+  "V2|04/12/2026|2311.87|01a242ae-8092-7da9-9c9a-8442ccb731c2|NICOLY SILVA ALVES BARBOSA - TRANSFERENC": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Nicoly Silva",
+    "Categoria": "Folha de pagamento",
+    "Editado_Manualmente": true
+  },
+  "V2|04/12/2026|1808.68|01a242ac-88fc-7e32-92f6-d67116ed541d|LESLEY KATTHEN DOMINGOS BITENCOURT SANTO": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Lesley Katthen",
+    "Categoria": "Folha de pagamento",
+    "Editado_Manualmente": true
+  },
+  "V2|04/12/2026|2113.23|01a242ab-6e70-7bbd-b681-f220b842f075|LEILA PEREIRA BATISTA - TRANSFERENCIA | ": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Leila Pereira",
+    "Categoria": "Folha de pagamento",
+    "Editado_Manualmente": true
+  },
+  "V2|03/12/2026|100.00|01a23d53-9240-7fec-855f-b7657a214eb2|MAGALHAES CAIADO LTDA - TRANSFERENCIA | ": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|03/12/2026|200.00|01a23cb5-5423-760a-aeda-1fb769c99184|MAGALHAES CAIADO LTDA - TRANSFERENCIA | ": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|02/12/2026|200.00|01a2372b-8280-7b23-8bb0-87562da408f4|MAGALHAES CAIADO LTDA - TRANSFERENCIA | ": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Revisão"
   }
 }
