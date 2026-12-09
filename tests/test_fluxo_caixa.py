@@ -215,3 +215,20 @@ def test_app_weblocacao_inicializa_e_renderiza_aba_fluxo_de_caixa_sem_excecoes(t
     assert "Projeção & Lançamentos" in titulos_tabs
     assert "Sugestões Recorrentes (12 meses)" in titulos_tabs
     assert "Novo Boleto / Lançamento Futuro" in titulos_tabs
+
+
+def test_gerar_blocos_datas_charge_respeita_limite_185_dias():
+    # 12 meses (09/12/2025 até 09/12/2026 = 366 dias) -> exatamente 2 blocos contíguos, sem sobreposição
+    blocos_12m = fc.gerar_blocos_datas_charge(date(2025, 12, 9), date(2026, 12, 9))
+    assert len(blocos_12m) == 2
+    assert blocos_12m[0][0] == date(2025, 12, 9)
+    assert blocos_12m[-1][1] == date(2026, 12, 9)
+    for dt_i, dt_f, _, _ in blocos_12m:
+        assert (dt_f - dt_i).days + 1 <= 185
+    # Contiguidade exata (bloco 2 começa no dia seguinte ao fim do bloco 1)
+    assert (blocos_12m[1][0] - blocos_12m[0][1]).days == 1
+
+    # Período curto (<= 185 dias) -> 1 único bloco
+    blocos_curto = fc.gerar_blocos_datas_charge(date(2026, 7, 1), date(2026, 12, 9))
+    assert len(blocos_curto) == 1
+    assert (blocos_curto[0][1] - blocos_curto[0][0]).days + 1 <= 185

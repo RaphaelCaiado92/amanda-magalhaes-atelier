@@ -9,7 +9,7 @@
       "salt": "01630584621267631bfcd7051e8a24ee",
       "password_hash": "0f85ee6dd69049bc5a555cc01066c97faeda04c8c086d0ad877fbd044398e5ee",
       "senha_alterada_em": "Padrão Inicial",
-      "ultimo_acesso": "09/12/2026 09:17",
+      "ultimo_acesso": "09/12/2026 09:37",
       "permissoes": {
         "mod_conciliacao_ofx": true,
         "acao_lancar_weblocacao": true,
@@ -53,9 +53,9 @@
       "senha_alterada_em": "30/11/2026 14:37",
       "ultimo_acesso": "30/11/2026 14:37",
       "permissoes": {
-        "mod_conciliacao_ofx": false,
-        "acao_lancar_weblocacao": false,
-        "acao_gerenciar_regras": false,
+        "mod_conciliacao_ofx": true,
+        "acao_lancar_weblocacao": true,
+        "acao_gerenciar_regras": true,
         "mod_relatorio_dre": true,
         "acao_extrair_dre_weblocacao": true,
         "acao_compartilhar_relatorio": true,
@@ -64,5 +64,5 @@
       }
     }
   },
-  "atualizado_em": "09/12/2026 09:17:58"
+  "atualizado_em": "09/12/2026 09:58:01"
 }
