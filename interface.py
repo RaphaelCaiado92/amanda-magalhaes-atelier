@@ -81,7 +81,8 @@ OPCOES_MENU_SISTEMA = [
     "01 · Conciliação Bancária (OFX)",
     "02 · DRE & Fluxo de Caixa",
     "03 · Consultoria Executiva IA",
-    "04 · Configurações & Preferências"
+    "04 · Configurações & Preferências",
+    "05 · Fluxo de Caixa"
 ]
 
 
@@ -1212,9 +1213,10 @@ def renderizar_sidebar(lista_categorias):
     mapa_perm = {
         OPCOES_MENU_SISTEMA[0]: "mod_conciliacao_ofx",
         OPCOES_MENU_SISTEMA[1]: "mod_relatorio_dre",
-        OPCOES_MENU_SISTEMA[2]: "mod_consultoria_ia"
+        OPCOES_MENU_SISTEMA[2]: "mod_consultoria_ia",
+        OPCOES_MENU_SISTEMA[4]: "mod_relatorio_dre"
     }
-    opcoes_menu = [m for m in OPCOES_MENU_SISTEMA[:3] if usuario_tem_permissao(mapa_perm[m])]
+    opcoes_menu = [m for m in (OPCOES_MENU_SISTEMA[0], OPCOES_MENU_SISTEMA[1], OPCOES_MENU_SISTEMA[2], OPCOES_MENU_SISTEMA[4]) if usuario_tem_permissao(mapa_perm[m])]
     if eh_adm_max:
         opcoes_menu.append(OPCOES_MENU_SISTEMA[3])
     if not opcoes_menu:

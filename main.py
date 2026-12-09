@@ -25,6 +25,7 @@ from interface import (
     renderizar_tela_configuracoes_e_preferencias
 )
 from relatorios import renderizar_tela_relatorios
+from interface_fluxo_caixa import renderizar_fluxo_caixa
 from gemini_service import (
     renderizar_tela_consultor_gemini,
     renderizar_botao_flutuante_voz_raphinha
@@ -34,14 +35,16 @@ MAPA_MODULO_PERMISSAO = {
     OPCOES_MENU_SISTEMA[0]: "mod_conciliacao_ofx",
     OPCOES_MENU_SISTEMA[1]: "mod_relatorio_dre",
     OPCOES_MENU_SISTEMA[2]: "mod_consultoria_ia",
-    OPCOES_MENU_SISTEMA[3]: "acao_config_sistema"
+    OPCOES_MENU_SISTEMA[3]: "acao_config_sistema",
+    OPCOES_MENU_SISTEMA[4]: "mod_relatorio_dre"
 }
 
 ROTULOS_CURTOS_WINDOWS = {
     OPCOES_MENU_SISTEMA[0]: "Conciliação Bancária (OFX)",
     OPCOES_MENU_SISTEMA[1]: "Relatório DRE & Caixa",
     OPCOES_MENU_SISTEMA[2]: "Consultoria Executiva IA",
-    OPCOES_MENU_SISTEMA[3]: "Configurações & Preferências"
+    OPCOES_MENU_SISTEMA[3]: "Configurações & Preferências",
+    OPCOES_MENU_SISTEMA[4]: "Fluxo de Caixa"
 }
 
 
@@ -171,6 +174,8 @@ def main():
         renderizar_tela_consultor_gemini(email_robo, senha_robo)
     elif modulo_atual == OPCOES_MENU_SISTEMA[3] and eh_adm_max:
         renderizar_tela_configuracoes_e_preferencias(lista_categorias)
+    elif modulo_atual == OPCOES_MENU_SISTEMA[4]:
+        renderizar_fluxo_caixa(email_robo=email_robo, senha_robo=senha_robo)
     else:
         renderizar_tela_principal(email_robo, senha_robo, incluir_obs, lista_categorias)
 

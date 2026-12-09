@@ -16,6 +16,8 @@ for _mod_name in (
     "weblocacao_service",
     "gemini_service",
     "relatorios",
+    "fluxo_caixa_service",
+    "interface_fluxo_caixa",
     "interface",
     "main"
 ):
