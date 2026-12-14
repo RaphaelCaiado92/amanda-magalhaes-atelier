@@ -61,6 +61,7 @@
     "V2|23/11/2026|300.00|N1029A|PIX ENVIADO DES: WALDIRENE IONE DE MEI 2",
     "7a2d62a9-3a5f-47ee-895c-d519c84674e2",
     "V2|03/12/2026|1.75|N10196|TARIFA BANCARIA TRANSF PGTO PIX",
+    "01a26822-76c2-727e-a6e4-6fe3fe5fce3d",
     "V2|27/11/2026|1.75|N10B2C|TARIFA BANCARIA TRANSF PGTO PIX",
     "V2|23/11/2026|42.00|N104BA|PIX ENVIADO DES: DANIELA LIMA DOS SANT 2",
     "066c1866-3928-48f9-ada8-7271b9821b5b",
@@ -71,6 +72,7 @@
     "V2|23/11/2026|1043.44|N103F4|PAGTO ELETRON  COBRANCA TECIDOS SAO CAET",
     "V2|09/12/2026|160.00|N10650|PIX ENVIADO DES: DANIEL DE AZEVEDO MAR 0",
     "V2|09/12/2026|66.30|N106BE|PIX ENVIADO DES: DANIELA LIMA DOS SANT 0",
+    "01a2675d-24ae-777d-8eb9-e7cf30924510",
     "6b047e26-41d7-4f72-8ef8-ccd8edb81f1c",
     "6adf9c2f-f55a-4793-ba43-2ef0888eb185",
     "V2|30/11/2026|56.90|6b0d71a9-a5d7-4d30-9e9d-63f8ff16e15b|COMPRA NO DEBITO - COMPLETA",
@@ -94,6 +96,7 @@
     "V2|07/12/2026|103.10|N10272|PIX ENVIADO DES: REGIANE FELIX DOS SAN 0",
     "V2|26/11/2026|300.00|N1097A|PIX ENVIADO DES: MARISMAR DAS GRACAS F 2",
     "V2|03/12/2026|19.99|N10858|PIX QR CODE DINAMICO DES: ESPLANADA COME",
+    "01a25b05-7c2f-7901-9e87-91c761361d42",
     "V2|11/12/2026|1.75|N1089A|TARIFA BANCARIA TRANSF PGTO PIX",
     "V2|11/12/2026|1.75|N10934|TARIFA BANCARIA TRANSF PGTO PIX",
     "6b06e3f4-35f5-4ec9-ac21-ff5f15a51c12",
@@ -105,6 +108,7 @@
     "6ae23109-8f21-4b46-a76b-80e73dee660a",
     "V2|30/11/2026|1979.71|N10DA6|PIX ENVIADO DES: MAYNAH EVELYN DA ROCH 3",
     "V2|24/11/2026|13.80|6b058cdc-0690-4010-a9e2-1caa4a0dd8db|COMPRA NO DEBITO - CENTER PANOS GUARAPAR",
+    "V2|11/12/2026|226.00|01a2675d-24ae-777d-8eb9-e7cf30924510|REGIANE FELIX DOS SANTOS - TRANSFERENCIA",
     "V2|23/11/2026|1.75|N10200|TARIFA BANCARIA TRANSF PGTO PIX",
     "V2|25/11/2026|1.75|N10754|TARIFA BANCARIA TRANSF PGTO PIX",
     "01a242b6-9f5b-7235-ae27-d03b19e84ff4",
@@ -146,6 +150,7 @@
     "V2|09/12/2026|39.00|N104C4|PIX ENVIADO DES: ODILAINE PEREIRA BARR 0",
     "V2|25/11/2026|1.75|N1076A|TARIFA BANCARIA TRANSF PGTO PIX",
     "V2|10/12/2026|115.88|N10782|PIX ENVIADO DES: MAYNAH EVELYN DA ROCH 1",
+    "01a267e5-a054-72bc-8efb-527bb2e95e63",
     "V2|25/11/2026|1.80|N105F4|TARIFA BANCARIA LIQUIDACAO QRCODE PIX",
     "V2|25/11/2026|2170.00|N107C2|PIX ENVIADO DES: REGIANE FELIX DOS SAN 2",
     "6af20ab3-a311-4fd6-bad2-5cf9a7b5cc80",
@@ -203,7 +208,9 @@
     "6afdaa53-374e-41ae-9cf7-e4fc44de9f9c",
     "6b042aed-eff6-4855-a7ed-607cfe911142",
     "V2|09/12/2026|1.75|N103BC|TARIFA BANCARIA TRANSF PGTO PIX",
+    "V2|11/12/2026|912.00|01a267e5-a054-72bc-8efb-527bb2e95e63|LIVIA DE SOUZA SANT ANA - TRANSFERENCIA",
     "V2|27/11/2026|150.00|N10BC6|PIX ENVIADO DES: MAGALHAES CAIADO LTDA 2",
+    "V2|11/12/2026|20.00|01a26709-9955-7d4b-ae67-238208284612|YASMIN RAMIRO SOUZA - TRANSFERENCIA | PI",
     "V2|02/12/2026|1.75|N107AA|TARIFA BANCARIA TRANSF PGTO PIX",
     "V2|19/11/2026|150.00|N1029E|PIX ENVIADO DES: VANDERLEA GUEDES PINT 1",
     "V2|02/12/2026|1.75|N106CE|TARIFA BANCARIA TRANSF PGTO PIX",
@@ -231,7 +238,9 @@
     "6aea294f-03c0-400f-b15a-1b596bcb2af4",
     "6b058cdc-0690-4010-a9e2-1caa4a0dd8db",
     "V2|02/12/2026|0.90|N105DC|TARIFA BANCARIA LIQUIDACAO QRCODE PIX",
+    "V2|08/12/2026|262.21|01a25836-2a87-79aa-8073-3aa85e37f1d0|RAIZEN SOLUCOES DE PAGAMENTOS S A - TRAN",
     "V2|27/11/2026|1.75|N10B42|TARIFA BANCARIA TRANSF PGTO PIX",
+    "V2|11/12/2026|180.00|01a267e5-a054-72bc-8efb-527bb2e95e63|LIVIA DE SOUZA SANT ANA - TRANSFERENCIA |DIV:08B60E:1/2",
     "6afaf975-4239-43d6-a430-b56598bf4ce4",
     "V2|01/12/2026|1.75|N104AE|TARIFA BANCARIA TRANSF PGTO PIX",
     "V2|23/11/2026|200.00|N10554|PIX ENVIADO DES: LORENA SILVA LEAO     2",
@@ -290,6 +299,7 @@
     "V2|14/12/2026|50.00|N10A7E|PIX ENVIADO DES: AMANDA DE MEIRA MAGAL 1",
     "6aec76ca-d372-42cc-9931-e1663a63a09f",
     "V2|09/12/2026|3500.00|N1030C|PAGTO ELETRON  COBRANCA ALUGUEL BLUE CHI",
+    "V2|09/12/2026|127.00|01a25b05-7c2f-7901-9e87-91c761361d42|FIO A FIO COMERCIAL LTDA - TRANSFERENCIA",
     "126a986f-4573-481f-b2f5-ccd55a9a7218",
     "V2|09/12/2026|132.20|N1058A|PIX ENVIADO DES: WALCLEA MARIA CRISTO  0",
     "6afb1baa-7948-434d-8544-1e45f761bc33",
@@ -343,6 +353,7 @@
     "V2|03/12/2026|300.00|N101EE|PIX ENVIADO DES: WALDIRENE IONE DE MEI 0",
     "V2|23/11/2026|150.00|N10258|PIX ENVIADO DES: MARIA CORREA DA ROCHA 2",
     "V2|25/11/2026|1.75|N1068E|TARIFA BANCARIA TRANSF PGTO PIX",
+    "01a25836-2a87-79aa-8073-3aa85e37f1d0",
     "V2|23/11/2026|10.00|N10580|PIX ENVIADO DES: ODILAINE PEREIRA BARR 2",
     "V2|09/12/2026|132.60|N10574|PIX ENVIADO DES: ODILAINE PEREIRA BARR 0",
     "V2|30/11/2026|440.00|N10CA2|PIX ENVIADO DES: RAPHAEL FROZI CAIADO  2",
@@ -379,6 +390,7 @@
     "6aecce27-4f35-41a5-9a21-8a3b031ee17b",
     "V2|25/11/2026|1.75|N1060A|TARIFA BANCARIA TRANSF PGTO PIX",
     "V2|23/11/2026|240.00|N1026E|PIX ENVIADO DES: LIVIA DE SOUZA SANT A 2",
+    "V2|11/12/2026|303.57|01a26822-76c2-727e-a6e4-6fe3fe5fce3d|AEG COMERCIO ATACADISTA E VARE - PAGAMEN",
     "V2|11/12/2026|1.75|N10A26|TARIFA BANCARIA TRANSF PGTO PIX",
     "6af32e3e-c5c7-4792-8036-23162b7b9238",
     "V2|09/12/2026|1.75|N10482|TARIFA BANCARIA TRANSF PGTO PIX",
@@ -406,7 +418,9 @@
     "V2|30/11/2026|103.50|N10D4E|PIX QR CODE ESTATICO DES: FIO A FIO COME",
     "6adf9a01-7df9-4a86-93b5-09157a52e859",
     "01a2099a-c97c-7f62-ae84-7945566febc3",
+    "01a26709-9955-7d4b-ae67-238208284612",
     "01a242ab-6e70-7bbd-b681-f220b842f075",
+    "V2|11/12/2026|732.00|01a267e5-a054-72bc-8efb-527bb2e95e63|LIVIA DE SOUZA SANT ANA - TRANSFERENCIA |DIV:08B60E:2/2",
     "V2|23/11/2026|150.00|N1048E|PIX ENVIADO DES: MARIA CORREA DA ROCHA 2",
     "V2|09/12/2026|100.00|N10692|PIX ENVIADO DES: MILHOLI AGUAS LTDA    0",
     "V2|07/12/2026|160.00|N10556|PIX ENVIADO DES: DANIEL DE AZEVEDO MAR 0",
@@ -489,8 +503,8 @@
     "15/09/2026_119.90",
     "30/03/2026_100.00",
     "23/11/2026_1.75",
-    "06/10/2026_28.48",
     "01/10/2026_8.80",
+    "06/10/2026_28.48",
     "09/09/2026_140.00",
     "04/11/2026_1.75",
     "29/10/2026_0.90",
@@ -3747,6 +3761,69 @@
       "chave_v2": "V2|14/12/2026|50.00|N10A7E|PIX ENVIADO DES: AMANDA DE MEIRA MAGAL 1",
       "observacoes": "",
       "divisao_id": ""
+    },
+    {
+      "data": "11/12/2026",
+      "valor": 303.57,
+      "nome": "Aeg Comercio Atacadista E Vare - Pa",
+      "categoria": "Tecido para confecção de vestido",
+      "chave_v2": "V2|11/12/2026|303.57|01a26822-76c2-727e-a6e4-6fe3fe5fce3d|AEG COMERCIO ATACADISTA E VARE - PAGAMEN",
+      "observacoes": "",
+      "divisao_id": ""
+    },
+    {
+      "data": "11/12/2026",
+      "valor": 180.0,
+      "nome": "Faxina pessoal",
+      "categoria": "Retirada Amanda",
+      "chave_v2": "V2|11/12/2026|180.00|01a267e5-a054-72bc-8efb-527bb2e95e63|LIVIA DE SOUZA SANT ANA - TRANSFERENCIA |DIV:08B60E:1/2",
+      "observacoes": "[DIV#08B60E|TOT:912.00|P1/2]",
+      "divisao_id": "08B60E"
+    },
+    {
+      "data": "11/12/2026",
+      "valor": 732.0,
+      "nome": "Diárias e passagens atelier",
+      "categoria": "Prestadores de serviços",
+      "chave_v2": "V2|11/12/2026|732.00|01a267e5-a054-72bc-8efb-527bb2e95e63|LIVIA DE SOUZA SANT ANA - TRANSFERENCIA |DIV:08B60E:2/2",
+      "observacoes": "[DIV#08B60E|TOT:912.00|P2/2]",
+      "divisao_id": "08B60E"
+    },
+    {
+      "data": "11/12/2026",
+      "valor": 226.0,
+      "nome": "Correção salário Regiane",
+      "categoria": "Folha de pagamento",
+      "chave_v2": "V2|11/12/2026|226.00|01a2675d-24ae-777d-8eb9-e7cf30924510|REGIANE FELIX DOS SANTOS - TRANSFERENCIA",
+      "observacoes": "",
+      "divisao_id": ""
+    },
+    {
+      "data": "11/12/2026",
+      "valor": 20.0,
+      "nome": "Yasmin Ramiro Souza",
+      "categoria": "Gastos gerais",
+      "chave_v2": "V2|11/12/2026|20.00|01a26709-9955-7d4b-ae67-238208284612|YASMIN RAMIRO SOUZA - TRANSFERENCIA | PI",
+      "observacoes": "",
+      "divisao_id": ""
+    },
+    {
+      "data": "09/12/2026",
+      "valor": 127.0,
+      "nome": "aviamentos fio a fio",
+      "categoria": "Aviamentos",
+      "chave_v2": "V2|09/12/2026|127.00|01a25b05-7c2f-7901-9e87-91c761361d42|FIO A FIO COMERCIAL LTDA - TRANSFERENCIA",
+      "observacoes": "",
+      "divisao_id": ""
+    },
+    {
+      "data": "08/12/2026",
+      "valor": 262.21,
+      "nome": "Shell Box",
+      "categoria": "Combustível",
+      "chave_v2": "V2|08/12/2026|262.21|01a25836-2a87-79aa-8073-3aa85e37f1d0|RAIZEN SOLUCOES DE PAGAMENTOS S A - TRAN",
+      "observacoes": "",
+      "divisao_id": ""
     }
   ],
   "divisoes_lancadas": [
@@ -3878,6 +3955,37 @@
         }
       ],
       "lancado_em": "14/12/2026 09:52:53"
+    },
+    {
+      "div_id": "08B60E",
+      "assinatura_estavel": "11/12/2026|912.00|LIVIA DE SOUZA SANT ANA - TRANSFERENCIA ",
+      "chave_v2_pai": "V2|11/12/2026|912.00|01a267e5-a054-72bc-8efb-527bb2e95e63|LIVIA DE SOUZA SANT ANA - TRANSFERENCIA",
+      "fitid_pai": "01a267e5-a054-72bc-8efb-527bb2e95e63",
+      "data": "11/12/2026",
+      "valor_original": 912.0,
+      "memo_original": "LIVIA DE SOUZA SANT ANA - Transferência | Pix",
+      "status": "completa",
+      "fatias": [
+        {
+          "parte": 1,
+          "total_partes": 2,
+          "nome": "Faxina pessoal",
+          "valor": 180.0,
+          "categoria": "Retirada Amanda",
+          "grupo": "Sócios",
+          "lancada": true
+        },
+        {
+          "parte": 2,
+          "total_partes": 2,
+          "nome": "Diárias e passagens atelier",
+          "valor": 732.0,
+          "categoria": "Prestadores de serviços",
+          "grupo": "Pronto",
+          "lancada": true
+        }
+      ],
+      "lancado_em": "14/12/2026 11:44:29"
     }
   ]
 }

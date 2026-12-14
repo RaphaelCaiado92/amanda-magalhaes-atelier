@@ -4337,5 +4337,104 @@
     "Nome no Sistema": "Retirada pessoal carro",
     "Categoria": "Retirada Raphael",
     "Editado_Manualmente": true
+  },
+  "V2|11/12/2026|303.57|01a26822-76c2-727e-a6e4-6fe3fe5fce3d|AEG COMERCIO ATACADISTA E VARE - PAGAMEN": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Aeg Comercio Atacadista E Vare - Pa",
+    "Categoria": "Tecido para confecção de vestido",
+    "Editado_Manualmente": true
+  },
+  "V2|11/12/2026|912.00|01a267e5-a054-72bc-8efb-527bb2e95e63|LIVIA DE SOUZA SANT ANA - TRANSFERENCIA ": {
+    "Lançar?": true,
+    "Grupo_Salvo": "Pronto",
+    "Divisao_Rascunho": {
+      "div_id": "08B60E",
+      "assinatura_estavel": "11/12/2026|912.00|LIVIA DE SOUZA SANT ANA - TRANSFERENCIA ",
+      "pai_snapshot": {
+        "Lançar?": true,
+        "Data": "11/12/2026",
+        "Descrição Banco (MEMO)": "LIVIA DE SOUZA SANT ANA - Transferência | Pix",
+        "Nome no Sistema": "Livia De Souza Sant A 11/12",
+        "Valor (R$)": 912.0,
+        "Categoria": "Prestadores de serviços",
+        "Grupo": "Pronto",
+        "Detalhe": "Reconhecido Automaticamente",
+        "FITID": "01a267e5-a054-72bc-8efb-527bb2e95e63"
+      },
+      "fatias": [
+        {
+          "nome": "Faxina pessoal",
+          "valor": 180.0,
+          "valor_cents": 18000,
+          "categoria": "Retirada Amanda",
+          "grupo": "Sócios",
+          "lancar": true
+        },
+        {
+          "nome": "Diárias e passagens atelier",
+          "valor": 732.0,
+          "valor_cents": 73200,
+          "categoria": "Prestadores de serviços",
+          "grupo": "Pronto",
+          "lancar": true
+        }
+      ],
+      "atualizado_em": "14/12/2026 11:43:25"
+    }
+  },
+  "V2|11/12/2026|226.00|01a2675d-24ae-777d-8eb9-e7cf30924510|REGIANE FELIX DOS SANTOS - TRANSFERENCIA": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Correção salário Regiane",
+    "Categoria": "Folha de pagamento",
+    "Editado_Manualmente": true
+  },
+  "V2|11/12/2026|20.00|01a26709-9955-7d4b-ae67-238208284612|YASMIN RAMIRO SOUZA - TRANSFERENCIA | PI": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Yasmin Ramiro Souza",
+    "Categoria": "Gastos gerais",
+    "Editado_Manualmente": true
+  },
+  "V2|10/12/2026|6000.00|01a260ff-cb4e-7a2b-b31d-2f0388536230|ATELIER AMANDA MAGALHAES LTDA - TRANSFER": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|10/12/2026|50.00|01a2602a-4588-72e0-894a-50484336bbe7|MAGALHAES CAIADO LTDA - TRANSFERENCIA | ": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Revisão"
+  },
+  "V2|09/12/2026|127.00|01a25b05-7c2f-7901-9e87-91c761361d42|FIO A FIO COMERCIAL LTDA - TRANSFERENCIA": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "aviamentos fio a fio",
+    "Categoria": "Aviamentos",
+    "Editado_Manualmente": true
+  },
+  "V2|08/12/2026|262.21|01a25836-2a87-79aa-8073-3aa85e37f1d0|RAIZEN SOLUCOES DE PAGAMENTOS S A - TRAN": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Shell Box",
+    "Categoria": "Combustível",
+    "Editado_Manualmente": true
+  },
+  "V2|07/12/2026|2647.00|01a252b9-85ed-7fa6-ae50-6dd0750ba881|ATELIER AMANDA MAGALHAES LTDA - TRANSFER": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade"
+  },
+  "V2|11/12/2026|180.00|01a267e5-a054-72bc-8efb-527bb2e95e63|LIVIA DE SOUZA SANT ANA - TRANSFERENCIA |DIV:08B60E:1/2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Faxina pessoal",
+    "Categoria": "Retirada Amanda",
+    "Editado_Manualmente": true
+  },
+  "V2|11/12/2026|732.00|01a267e5-a054-72bc-8efb-527bb2e95e63|LIVIA DE SOUZA SANT ANA - TRANSFERENCIA |DIV:08B60E:2/2": {
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Diárias e passagens atelier",
+    "Categoria": "Prestadores de serviços",
+    "Editado_Manualmente": true
   }
 }
