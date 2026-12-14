@@ -3766,8 +3766,11 @@
     "Editado_Manualmente": true
   },
   "V2|09/12/2026|3.60|N10338|TARIFA BANCARIA LIQUIDACAO QRCODE PIX": {
-    "Lançar?": true,
-    "Grupo_Salvo": "Pronto"
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
   },
   "V2|09/12/2026|1.75|N1034E|TARIFA BANCARIA TRANSF PGTO PIX": {
     "Lançar?": false,
@@ -3868,8 +3871,11 @@
     "Editado_Manualmente": true
   },
   "V2|09/12/2026|1.75|N10482|TARIFA BANCARIA TRANSF PGTO PIX": {
-    "Lançar?": true,
-    "Grupo_Salvo": "Pronto"
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "tarifa pix",
+    "Categoria": "Tarifa Pix",
+    "Editado_Manualmente": true
   },
   "V2|09/12/2026|1.75|N10498|TARIFA BANCARIA TRANSF PGTO PIX": {
     "Lançar?": false,
@@ -4063,7 +4069,7 @@
   },
   "V2|10/12/2026|2349.06|N1072C|PAGTO ELETRON  COBRANCA BOLETO MOVIDA": {
     "Lançar?": false,
-    "Grupo_Salvo": "Revisão"
+    "Grupo_Salvo": "Duplicidade"
   },
   "V2|10/12/2026|2836.83|N10742|GASTOS CARTAO DE CREDITO": {
     "Lançar?": false,
@@ -4280,8 +4286,11 @@
     "Editado_Manualmente": true
   },
   "V2|14/12/2026|50.00|N10A7E|PIX ENVIADO DES: AMANDA DE MEIRA MAGAL 1": {
-    "Lançar?": true,
-    "Grupo_Salvo": "Sócios"
+    "Lançar?": false,
+    "Grupo_Salvo": "Duplicidade",
+    "Nome no Sistema": "Retirada Amanda",
+    "Categoria": "Retirada Amanda",
+    "Editado_Manualmente": true
   },
   "V2|14/12/2026|20.00|N10A94|PIX ENVIADO DES: AMANDA DE MEIRA MAGAL 1": {
     "Lançar?": false,

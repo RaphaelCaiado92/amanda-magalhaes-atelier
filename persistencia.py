@@ -652,6 +652,22 @@ def obter_chave_fitid(row):
         return f"{base}|DIV:{div_id}:{parte}/{total_p}"
     return base
 
+
+def extrair_memo_de_chave_v2(chave_v2):
+    """
+    Extrai o trecho de MEMO normalizado (5ª parte) de uma chave composta 'V2|data|valor|fitid|memo[|DIV:...]'.
+    Retorna string vazia se a chave não estiver no formato V2 esperado.
+    """
+    if not chave_v2:
+        return ""
+    s = str(chave_v2).strip()
+    if not s.startswith("V2|"):
+        return ""
+    partes = s.split("|")
+    if len(partes) < 5:
+        return ""
+    return sem_acentos(partes[4]).strip()[:40]
+
 def registrar_na_memoria_fitid(df_m, indices=None, salvar_textos=False, salvar_grupo_manual=False):
     """Grava no session_state e em disco o estado dos itens. Ações de checkbox salvam apenas 'Lançar?'."""
     if "memoria_fitid" not in st.session_state:
@@ -1021,6 +1037,7 @@ def aplicar_memoria_fitid(df):
                     row_chk.get("Grupo") == "Duplicidade"
                     and (
                         "Já consta no Web Locação" in det_chk
+                        or "Já consta no Histórico Local" in det_chk
                         or "Já lançado anteriormente" in det_chk
                         or det_chk == "Estornado no mesmo dia"
                     )
@@ -1041,6 +1058,7 @@ def aplicar_memoria_fitid(df):
                 row_e.get("Grupo") == "Duplicidade"
                 and (
                     "Já consta no Web Locação" in det_e
+                    or "Já consta no Histórico Local" in det_e
                     or "Já lançado anteriormente" in det_e
                     or det_e == "Estornado no mesmo dia"
                 )
@@ -1071,8 +1089,6 @@ def aplicar_memoria_fitid(df):
         ch = obter_chave_fitid(row)
         desc_norm = sem_acentos(row.get("Descrição Banco (MEMO)", ""))
         eh_tarifa_pix = ("TARIFA BANCARIA" in desc_norm and "PIX" in desc_norm)
-        detalhe_atual = str(row.get("Detalhe", ""))
-        confirmado_wl_agora = (row["Grupo"] == "Duplicidade" and "Já consta no Web Locação" in detalhe_atual)
 
         if memoria and ch in memoria:
             salvo = memoria[ch]
@@ -1082,28 +1098,26 @@ def aplicar_memoria_fitid(df):
                 if salvo.get("Categoria"):
                     df.at[idx, "Categoria"] = normalizar_categoria_valida(salvo["Categoria"], lista_categorias)
 
-            # Se a varredura em tempo real do Web Locação acabou de detectar que o item JÁ CONSTA no Web Locação,
-            # ele vai obrigatoriamente para Duplicidades (a menos que o usuário tenha forçado 'Grupo_Manual' diferente após a varredura)
-            if confirmado_wl_agora and salvo.get("Grupo_Manual") not in ("Pronto", "Sócios", "Revisão"):
-                df.at[idx, "Grupo"] = "Duplicidade"
-                df.at[idx, "Lançar?"] = False
-                salvo["Lançar?"] = False
-                salvo["Grupo_Salvo"] = "Duplicidade"
-            elif salvo.get("Grupo_Manual") in ("Pronto", "Sócios", "Revisão", "Duplicidade"):
+            # Precedência conservadora:
+            # 1) Decisão manual explícita (Grupo_Manual) sempre prevalece (permite liberar manualmente se apagado no WL)
+            # 2) Duplicidade vinda do Web Locação OU do Histórico Local força Lançar? = False
+            # 3) Nunca auto-autoriza Lançar? de False para True sem ação explícita do usuário
+            if salvo.get("Grupo_Manual") in ("Pronto", "Sócios", "Revisão", "Duplicidade"):
                 grp_m = salvo["Grupo_Manual"]
                 df.at[idx, "Grupo"] = grp_m
                 if salvo.get("Detalhe_Manual"):
                     df.at[idx, "Detalhe"] = salvo["Detalhe_Manual"]
                 if "Lançar?" in salvo:
                     df.at[idx, "Lançar?"] = bool(salvo["Lançar?"])
-            elif row["Grupo"] == "Duplicidade" and salvo.get("Grupo_Salvo") != "Duplicidade":
+            elif row["Grupo"] == "Duplicidade":
+                df.at[idx, "Grupo"] = "Duplicidade"
                 df.at[idx, "Lançar?"] = False
-            elif row["Grupo"] != "Duplicidade" and salvo.get("Grupo_Salvo") == "Duplicidade":
-                df.at[idx, "Lançar?"] = True
-                salvo["Lançar?"] = True
-                salvo["Grupo_Salvo"] = str(row["Grupo"])
+                salvo["Lançar?"] = False
+                salvo["Grupo_Salvo"] = "Duplicidade"
             elif "Lançar?" in salvo:
-                df.at[idx, "Lançar?"] = bool(salvo["Lançar?"])
+                # Preserva desmarcação do usuário, sem jamais promover False -> True automaticamente
+                if bool(df.at[idx, "Lançar?"]):
+                    df.at[idx, "Lançar?"] = bool(salvo["Lançar?"])
 
         if eh_tarifa_pix and not str(row.get("Divisao_ID", "") or "").strip():
             df.at[idx, "Nome no Sistema"] = "tarifa pix"

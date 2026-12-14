@@ -12066,7 +12066,7 @@
       "nome_sistema": "tarifa pix",
       "categoria": "Tarifa Pix",
       "centro_custo": "Administrativo",
-      "grupo": "Pronto",
+      "grupo": "Duplicidade",
       "banco": "Bradesco",
       "arquivo": "Bradesco_14122026_090753.OFX",
       "origem": "OFX (Bradesco)"
@@ -12291,7 +12291,7 @@
       "nome_sistema": "tarifa pix",
       "categoria": "Tarifa Pix",
       "centro_custo": "Administrativo",
-      "grupo": "Pronto",
+      "grupo": "Duplicidade",
       "banco": "Bradesco",
       "arquivo": "Bradesco_14122026_090753.OFX",
       "origem": "OFX (Bradesco)"
@@ -13191,7 +13191,7 @@
       "nome_sistema": "Retirada Amanda",
       "categoria": "Retirada Amanda",
       "centro_custo": "Sócios",
-      "grupo": "Sócios",
+      "grupo": "Duplicidade",
       "banco": "Bradesco",
       "arquivo": "Bradesco_14122026_090753.OFX",
       "origem": "OFX (Bradesco)"
@@ -13323,5 +13323,5 @@
     "36dc6855-e0e7-46f4-ab26-c201e9e3a8b5-1796669434.ofx",
     "Bradesco_14122026_090753.OFX"
   ],
-  "atualizado_em": "14/12/2026 09:52:54"
+  "atualizado_em": "14/12/2026 11:25:27"
 }

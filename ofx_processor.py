@@ -23,6 +23,7 @@ from persistencia import (
     salvar_controle_bancos,
     carregar_rascunho_fitid,
     obter_chave_fitid,
+    extrair_memo_de_chave_v2,
     eh_fitid_unico_confiavel,
     valor_para_centavos,
     centavos_para_valor,
@@ -339,10 +340,266 @@ def _ha_conflito_pessoa_conhecida(nome_sistema, memo_banco, nome_wl):
     return False
 
 
+def _buscar_divisao_no_historico(row_ofx, chave_v2_ofx, divisoes_lancadas):
+    """Localiza uma divisão já lançada no histórico por FITID confiável, chave_v2, assinatura estável ou (data, div_id)."""
+    fitid_r = str(row_ofx.get("FITID", "")).strip()
+    ass_r = gerar_assinatura_estavel_divisao(row_ofx["Data"], row_ofx["Valor (R$)"], row_ofx["Descrição Banco (MEMO)"])
+    div_id_r = gerar_divisao_id(row_ofx["Data"], row_ofx["Valor (R$)"], row_ofx["Descrição Banco (MEMO)"])
+    for d_reg in divisoes_lancadas:
+        if eh_fitid_unico_confiavel(fitid_r) and d_reg.get("fitid_pai") == fitid_r:
+            return d_reg
+        if d_reg.get("chave_v2_pai") == chave_v2_ofx:
+            return d_reg
+        if d_reg.get("assinatura_estavel") == ass_r:
+            return d_reg
+        if (
+            str(d_reg.get("data", "")).strip() == str(row_ofx["Data"]).strip()
+            and str(d_reg.get("div_id", "")).strip().upper() == div_id_r
+        ):
+            return d_reg
+    return None
+
+
+def _montar_pool_historico_local(hist):
+    """
+    Constrói o pool consumível 1-para-1 a partir de `hist['registros_lancados']`,
+    ignorando registros que pertencem a divisões (`divisao_id` preenchido).
+    Também inclui chaves `V2|...` (sem `|DIV:`) presentes apenas em `hist['fitids']`
+    por retrocompatibilidade com históricos antigos.
+    """
+    pool = []
+    chaves_v2_no_pool = set()
+
+    for reg in (hist.get("registros_lancados", []) or []):
+        if not isinstance(reg, dict):
+            continue
+        if str(reg.get("divisao_id", "") or "").strip():
+            continue
+        d_r = str(reg.get("data", "")).strip()
+        v_c = valor_para_centavos(reg.get("valor", 0.0))
+        if not d_r or v_c <= 0:
+            continue
+        ch_v2 = str(reg.get("chave_v2", "") or "").strip()
+        if "|DIV:" in ch_v2:
+            continue
+        memo_40 = extrair_memo_de_chave_v2(ch_v2)
+        pool.append({
+            "data": d_r,
+            "valor_cents": v_c,
+            "chave_v2": ch_v2,
+            "memo_norm_40": memo_40,
+            "nome": str(reg.get("nome", "") or "").strip(),
+            "consumido": False,
+        })
+        if ch_v2:
+            chaves_v2_no_pool.add(ch_v2)
+
+    for f_item in (hist.get("fitids", []) or []):
+        ch_f = str(f_item or "").strip()
+        if not ch_f.startswith("V2|") or "|DIV:" in ch_f or ch_f in chaves_v2_no_pool:
+            continue
+        partes = ch_f.split("|")
+        if len(partes) < 5:
+            continue
+        d_f = partes[1].strip()
+        v_c = valor_para_centavos(partes[2])
+        if not d_f or v_c <= 0:
+            continue
+        pool.append({
+            "data": d_f,
+            "valor_cents": v_c,
+            "chave_v2": ch_f,
+            "memo_norm_40": extrair_memo_de_chave_v2(ch_f),
+            "nome": "",
+            "consumido": False,
+        })
+        chaves_v2_no_pool.add(ch_f)
+
+    return pool
+
+
+def _consumir_item_pool_local(pool_local, data_str, valor_cents, chave_v2="", memo_norm_40="", nome_sis="", memo_b="", permitir_sem_chave_exata=True):
+    """
+    Consome no máximo 1 item livre no pool local seguindo ordem estrita de prioridade:
+    1) Mesma `chave_v2` exata;
+    2) Mesma `(data, valor_cents, memo_norm_40)` (quando `memo_norm_40` presente em ambos);
+    3) Mesma `(data, valor_cents)` + nome compatível sem conflito de pessoa (fallback quando o registro não tem `chave_v2`).
+    """
+    if chave_v2:
+        for it in pool_local:
+            if not it["consumido"] and it["chave_v2"] and it["chave_v2"] == chave_v2:
+                it["consumido"] = True
+                return it
+
+    if not permitir_sem_chave_exata:
+        return None
+
+    if memo_norm_40:
+        # Prioridade 2a: MEMO normalizado exatamente igual
+        for it in pool_local:
+            if (
+                not it["consumido"]
+                and it["data"] == data_str
+                and it["valor_cents"] == valor_cents
+                and it["memo_norm_40"]
+                and it["memo_norm_40"] == memo_norm_40
+            ):
+                it["consumido"] = True
+                return it
+
+        # Prioridade 2b: MEMO por prefixo (>= 12 chars), ex: Bradesco D+0 'OPERACAO CAPITAL GIRO'
+        # vs D+1 'OPERACAO CAPITAL GIRO CONTR 016564442 PA' na mesma data e valor exato
+        for it in pool_local:
+            m_it = it["memo_norm_40"]
+            if (
+                not it["consumido"]
+                and it["data"] == data_str
+                and it["valor_cents"] == valor_cents
+                and m_it
+                and min(len(m_it), len(memo_norm_40)) >= 12
+                and (memo_norm_40.startswith(m_it) or m_it.startswith(memo_norm_40))
+            ):
+                it["consumido"] = True
+                return it
+
+    for it in pool_local:
+        if it["consumido"] or it["data"] != data_str or it["valor_cents"] != valor_cents:
+            continue
+        if it["memo_norm_40"]:
+            continue
+        if _nomes_compativeis_weblocacao(nome_sis, memo_b, it["nome"]) and not _ha_conflito_pessoa_conhecida(nome_sis, memo_b, it["nome"]):
+            it["consumido"] = True
+            return it
+
+    return None
+
+
+def _verificar_duplicidades_historico_local(df, destinos_base, hist, indices_ja_resolvidos=None, modo_pos_varredura=False):
+    """
+    Motor único e conservador de verificação contra o Histórico Local (`historico_lancados.json`).
+    Usado tanto na importação inicial quanto após as Camadas 1-3 da varredura remota (união conservadora).
+    Retorna dict `{index: (grupo, lancar_bool, detalhe)}`.
+    """
+    resolvidos = set(indices_ja_resolvidos or set())
+    divisoes_lancadas = [d for d in (hist.get("divisoes_lancadas", []) or []) if isinstance(d, dict)]
+    fitids_lancados = {str(x).strip() for x in (hist.get("fitids", []) or []) if eh_fitid_unico_confiavel(x)}
+    pool_local = _montar_pool_historico_local(hist)
+    resultados_local = {}
+
+    # Pré-consome no pool local os itens já casados nas Camadas 1-3 da varredura remota
+    # para manter o consumo estritamente 1-para-1 em dias com múltiplas transações iguais (ex: 16 tarifas PIX)
+    if resolvidos:
+        for index in resolvidos:
+            if index not in df.index:
+                continue
+            row_r = df.loc[index]
+            ch_r = obter_chave_fitid(row_r)
+            if _buscar_divisao_no_historico(row_r, ch_r, divisoes_lancadas):
+                continue
+            d_r = str(row_r["Data"]).strip()
+            v_c = valor_para_centavos(row_r["Valor (R$)"])
+            memo_b = str(row_r.get("Descrição Banco (MEMO)", "")).strip()
+            memo_40 = sem_acentos(memo_b).strip()[:40]
+            nome_sis = str(row_r.get("Nome no Sistema", "")).strip()
+            _consumir_item_pool_local(
+                pool_local, d_r, v_c, chave_v2=ch_r, memo_norm_40=memo_40, nome_sis=nome_sis, memo_b=memo_b
+            )
+
+    det_simples_pos = "Já consta no Histórico Local (não localizado na varredura do Web Locação — verifique se foi excluído lá)"
+
+    # PASSADA A: Divisões lançadas + Identidade exata (`chave_v2` ou UUID confiável)
+    for index, row in df.iterrows():
+        if index not in destinos_base or destinos_base[index][0] == "Duplicidade" or index in resolvidos:
+            continue
+
+        chave_v2 = obter_chave_fitid(row)
+        fitid_raw = str(row.get("FITID", "")).strip()
+
+        # a. Divisões lançadas
+        d_hist = _buscar_divisao_no_historico(row, chave_v2, divisoes_lancadas)
+        if d_hist:
+            fatias_h = d_hist.get("fatias", [])
+            n_h = len(fatias_h)
+            if d_hist.get("status") == "completa":
+                resumo_h = ", ".join(
+                    f"{f.get('nome', 'Fatia')} ({formatar_reais_br(f.get('valor', 0))})"
+                    for f in fatias_h[:4]
+                )
+                det_div = (
+                    f"Já consta no Histórico Local (Dividido em {n_h} partes: {resumo_h} — não localizado na varredura do Web Locação)"
+                    if modo_pos_varredura
+                    else f"Já lançado anteriormente (Dividido em {n_h} partes: {resumo_h})"
+                )
+                resultados_local[index] = ("Duplicidade", False, det_div)
+                resolvidos.add(index)
+                continue
+            elif d_hist.get("status") == "parcial":
+                qtd_ok = sum(1 for f in fatias_h if f.get("lancada"))
+                resultados_local[index] = (
+                    "Revisão",
+                    False,
+                    f"⚠️ Divisão enviada parcialmente anteriormente ({qtd_ok}/{n_h} fatias — verifique)",
+                )
+                resolvidos.add(index)
+                continue
+
+        # b. Identidade exata / UUID confiável
+        if chave_v2 in fitids_lancados or (eh_fitid_unico_confiavel(fitid_raw) and fitid_raw in fitids_lancados):
+            d_ofx = str(row["Data"]).strip()
+            v_c = valor_para_centavos(row["Valor (R$)"])
+            memo_b = str(row.get("Descrição Banco (MEMO)", "")).strip()
+            memo_40 = sem_acentos(memo_b).strip()[:40]
+            nome_sis = str(row.get("Nome no Sistema", "")).strip()
+            _consumir_item_pool_local(
+                pool_local, d_ofx, v_c, chave_v2=chave_v2, memo_norm_40=memo_40, nome_sis=nome_sis, memo_b=memo_b
+            )
+            det_ex = det_simples_pos if modo_pos_varredura else "Já lançado anteriormente pelo App"
+            resultados_local[index] = ("Duplicidade", False, det_ex)
+            resolvidos.add(index)
+            continue
+
+    # PASSADA B: Fallback 1-para-1 consumível para FITIDs não confiáveis/posicionais (ex: Bradesco N10xxx)
+    for index, row in df.iterrows():
+        if index not in destinos_base or destinos_base[index][0] == "Duplicidade" or index in resolvidos:
+            continue
+
+        fitid_raw = str(row.get("FITID", "")).strip()
+        if eh_fitid_unico_confiavel(fitid_raw):
+            continue
+
+        d_ofx = str(row["Data"]).strip()
+        v_c = valor_para_centavos(row["Valor (R$)"])
+        memo_b = str(row.get("Descrição Banco (MEMO)", "")).strip()
+        memo_40 = sem_acentos(memo_b).strip()[:40]
+        nome_sis = str(row.get("Nome no Sistema", "")).strip()
+
+        casou = _consumir_item_pool_local(
+            pool_local, d_ofx, v_c, chave_v2="", memo_norm_40=memo_40, nome_sis=nome_sis, memo_b=memo_b
+        )
+        if casou is not None:
+            det_fb = det_simples_pos if modo_pos_varredura else "Já lançado anteriormente pelo App (Histórico Local)"
+            resultados_local[index] = ("Duplicidade", False, det_fb)
+            resolvidos.add(index)
+
+    # PASSADA C: Duplicado no mesmo arquivo OFX (apenas pela chave_v2 completa com FITID)
+    if not modo_pos_varredura:
+        chaves_v2_vistas = set()
+        for index, row in df.iterrows():
+            if index not in destinos_base or destinos_base[index][0] == "Duplicidade" or index in resolvidos:
+                continue
+            chave_v2 = obter_chave_fitid(row)
+            if chave_v2 in chaves_v2_vistas:
+                resultados_local[index] = ("Duplicidade", False, "Registro duplicado no mesmo arquivo OFX")
+                resolvidos.add(index)
+            else:
+                chaves_v2_vistas.add(chave_v2)
+
+    return resultados_local
+
+
 def categorizar_transacoes(df, chaves_sistema_remoto=None):
     lista_categorias = carregar_tipos_pagamento()
     hist = carregar_historico()
-    fitids_lancados = {str(x).strip() for x in hist.get("fitids", []) if eh_fitid_unico_confiavel(x)}
     memoria_edicoes = carregar_rascunho_fitid()
 
     # Regras customizadas (criadas/editadas pelo usuário) têm prioridade máxima sobre as regras de fábrica
@@ -354,7 +611,6 @@ def categorizar_transacoes(df, chaves_sistema_remoto=None):
         if k_base not in regras_fornecedores:
             regras_fornecedores[k_base] = (n_base, c_base)
 
-    chaves_v2_vistas_no_arquivo = set()
     destinos_base = {}
 
     for index, row in df.iterrows():
@@ -463,28 +719,10 @@ def categorizar_transacoes(df, chaves_sistema_remoto=None):
 
         destinos_base[index] = (grupo_destino, detalhe_destino)
 
-    # --- ETAPA DE VERIFICAÇÃO PRECISA DE DUPLICIDADES (MOTOR EM 4 CAMADAS) ---
+    # --- ETAPA DE VERIFICAÇÃO PRECISA DE DUPLICIDADES (MOTOR EM 4 CAMADAS + UNIÃO CONSERVADORA) ---
     varredura_remota_executada = chaves_sistema_remoto is not None
     divisoes_lancadas = [d for d in hist.get("divisoes_lancadas", []) if isinstance(d, dict)]
     registros_hist_lancados = [r for r in hist.get("registros_lancados", []) if isinstance(r, dict)]
-
-    def _buscar_divisao_no_historico(row_ofx, chave_v2_ofx):
-        fitid_r = str(row_ofx.get("FITID", "")).strip()
-        ass_r = gerar_assinatura_estavel_divisao(row_ofx["Data"], row_ofx["Valor (R$)"], row_ofx["Descrição Banco (MEMO)"])
-        div_id_r = gerar_divisao_id(row_ofx["Data"], row_ofx["Valor (R$)"], row_ofx["Descrição Banco (MEMO)"])
-        for d_reg in divisoes_lancadas:
-            if eh_fitid_unico_confiavel(fitid_r) and d_reg.get("fitid_pai") == fitid_r:
-                return d_reg
-            if d_reg.get("chave_v2_pai") == chave_v2_ofx:
-                return d_reg
-            if d_reg.get("assinatura_estavel") == ass_r:
-                return d_reg
-            if (
-                str(d_reg.get("data", "")).strip() == str(row_ofx["Data"]).strip()
-                and str(d_reg.get("div_id", "")).strip().upper() == div_id_r
-            ):
-                return d_reg
-        return None
 
     if varredura_remota_executada:
         # Monta pool mutável de registros reais encontrados em tempo real no Web Locação
@@ -595,7 +833,7 @@ def categorizar_transacoes(df, chaves_sistema_remoto=None):
             if index not in destinos_base or destinos_base[index][0] == "Duplicidade" or index in resultado_camada:
                 continue
             ch_v2_cur = obter_chave_fitid(row)
-            d_reg = _buscar_divisao_no_historico(row, ch_v2_cur)
+            d_reg = _buscar_divisao_no_historico(row, ch_v2_cur, divisoes_lancadas)
             if not d_reg:
                 continue
             fatias_reg = [f for f in d_reg.get("fatias", []) if isinstance(f, dict)]
@@ -683,6 +921,19 @@ def categorizar_transacoes(df, chaves_sistema_remoto=None):
                     sufixo_nm = f" ({it_p['nome']})" if it_p["nome"] else ""
                     resultado_camada[index] = ("Duplicidade", False, f"Já consta no Web Locação{sufixo_nm}")
                     break
+
+        # =====================================================================
+        # UNIÃO CONSERVADORA (ANTES DA CAMADA 4): Histórico Local
+        # Garante que a varredura remota nunca ressuscite lançamentos já bloqueados localmente
+        # =====================================================================
+        res_hist_pos = _verificar_duplicidades_historico_local(
+            df,
+            destinos_base,
+            hist,
+            indices_ja_resolvidos=set(resultado_camada.keys()),
+            modo_pos_varredura=True,
+        )
+        resultado_camada.update(res_hist_pos)
 
         # =====================================================================
         # CAMADA 4: Alerta Inteligente de Soma Aproximada / Divisão Manual Suspeita
@@ -777,7 +1028,14 @@ def categorizar_transacoes(df, chaves_sistema_remoto=None):
                 df.at[index, "Grupo"] = g_base
                 df.at[index, "Detalhe"] = det_base
     else:
-        # Antes da varredura remota: usa identidade única comprovada + divisoes_lancadas (inclusive assinatura estável p/ Bradesco)
+        # Antes da varredura remota: motor único de Histórico Local (divisões + identidade exata + fallback 1-para-1)
+        res_hist_pre = _verificar_duplicidades_historico_local(
+            df,
+            destinos_base,
+            hist,
+            indices_ja_resolvidos=None,
+            modo_pos_varredura=False,
+        )
         for index, row in df.iterrows():
             if index not in destinos_base:
                 continue
@@ -785,49 +1043,14 @@ def categorizar_transacoes(df, chaves_sistema_remoto=None):
             if g_base == "Duplicidade":
                 df.at[index, "Grupo"] = g_base
                 df.at[index, "Detalhe"] = det_base
-                continue
-
-            chave_v2 = obter_chave_fitid(row)
-            fitid_raw = str(row["FITID"]).strip()
-
-            # Verifica primeiro divisoes_lancadas (suporta Bradesco com FITID mutável via assinatura_estavel)
-            d_hist = _buscar_divisao_no_historico(row, chave_v2)
-            if d_hist:
-                fatias_h = d_hist.get("fatias", [])
-                n_h = len(fatias_h)
-                if d_hist.get("status") == "completa":
-                    resumo_h = ", ".join(
-                        f"{f.get('nome', 'Fatia')} ({formatar_reais_br(f.get('valor', 0))})"
-                        for f in fatias_h[:4]
-                    )
-                    df.at[index, "Lançar?"] = False
-                    df.at[index, "Grupo"] = "Duplicidade"
-                    df.at[index, "Detalhe"] = f"Já lançado anteriormente (Dividido em {n_h} partes: {resumo_h})"
-                    continue
-                elif d_hist.get("status") == "parcial":
-                    qtd_ok = sum(1 for f in fatias_h if f.get("lancada"))
-                    df.at[index, "Lançar?"] = False
-                    df.at[index, "Grupo"] = "Revisão"
-                    df.at[index, "Detalhe"] = (
-                        f"⚠️ Divisão enviada parcialmente anteriormente ({qtd_ok}/{n_h} fatias — verifique)"
-                    )
-                    continue
-
-            if chave_v2 in fitids_lancados or (eh_fitid_unico_confiavel(fitid_raw) and fitid_raw in fitids_lancados):
-                df.at[index, "Lançar?"] = False
-                df.at[index, "Grupo"] = "Duplicidade"
-                df.at[index, "Detalhe"] = "Já lançado anteriormente pelo App"
-                continue
-
-            if chave_v2 in chaves_v2_vistas_no_arquivo:
-                df.at[index, "Lançar?"] = False
-                df.at[index, "Grupo"] = "Duplicidade"
-                df.at[index, "Detalhe"] = "Registro duplicado no mesmo arquivo OFX"
-                continue
-            chaves_v2_vistas_no_arquivo.add(chave_v2)
-
-            df.at[index, "Grupo"] = g_base
-            df.at[index, "Detalhe"] = det_base
+            elif index in res_hist_pre:
+                g_res, lanc_res, det_res = res_hist_pre[index]
+                df.at[index, "Lançar?"] = lanc_res
+                df.at[index, "Grupo"] = g_res
+                df.at[index, "Detalhe"] = det_res
+            else:
+                df.at[index, "Grupo"] = g_base
+                df.at[index, "Detalhe"] = det_base
 
     return df
 
