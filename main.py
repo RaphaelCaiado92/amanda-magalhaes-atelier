@@ -155,12 +155,13 @@ def main():
         for idx_m, mod_nome in enumerate(opcoes_liberadas):
             rotulo_win = ROTULOS_CURTOS_WINDOWS.get(mod_nome, mod_nome)
             ativo_m = (modulo_atual == mod_nome)
+            idx_real_mod = OPCOES_MENU_SISTEMA.index(mod_nome) if mod_nome in OPCOES_MENU_SISTEMA else idx_m
             with cols_nav[idx_m]:
                 if st.button(
                     rotulo_win,
                     type="primary" if ativo_m else "secondary",
                     use_container_width=True,
-                    key=f"btn_topo_mod_{idx_m}"
+                    key=f"btn_topo_mod_{idx_real_mod}"
                 ):
                     st.session_state["modulo_navegacao"] = mod_nome
                     st.rerun()

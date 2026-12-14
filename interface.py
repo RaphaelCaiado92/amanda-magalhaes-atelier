@@ -1829,14 +1829,24 @@ def renderizar_painel_subdivisao_lancamento(lista_categorias, banco_chave_atual=
                     label_visibility="collapsed",
                 )
             with col_v:
+                max_val_fatia = float(max(total_orig_val * 2, val_atual_f, 0.01) if total_orig_val > 0 else 999999.0)
+                val_init_fatia = float(min(max(val_atual_f, 0.0), max_val_fatia))
+                key_val_fatia = f"div_val_{ed_ver}_{idx_f}"
+                if key_val_fatia in st.session_state:
+                    try:
+                        v_ss = float(st.session_state[key_val_fatia])
+                        if v_ss > max_val_fatia or v_ss < 0.0:
+                            st.session_state[key_val_fatia] = val_init_fatia
+                    except (TypeError, ValueError):
+                        st.session_state[key_val_fatia] = val_init_fatia
                 novo_val = st.number_input(
                     "Valor (R$)",
                     min_value=0.0,
-                    max_value=float(total_orig_val * 2 if total_orig_val > 0 else 999999.0),
-                    value=float(val_atual_f),
+                    max_value=max_val_fatia,
+                    value=val_init_fatia,
                     step=10.0,
                     format="%.2f",
-                    key=f"div_val_{ed_ver}_{idx_f}",
+                    key=key_val_fatia,
                     label_visibility="collapsed",
                 )
             with col_act:
@@ -1962,14 +1972,29 @@ def renderizar_painel_subdivisao_lancamento(lista_categorias, banco_chave_atual=
             )
         with ca2:
             if modo_add == "Por R$":
+                max_val_add = float(max(total_orig_val * 2, 0.01) if total_orig_val > 0 else 999999.0)
+                sug_val_add = (
+                    float(centavos_para_valor(restante_c))
+                    if restante_c > 0
+                    else min(100.0, float(total_orig_val) if total_orig_val > 0 else max_val_add)
+                )
+                val_init_add = float(min(max(sug_val_add, 0.01), max_val_add))
+                key_add_val = f"div_add_val_{ed_ver}"
+                if key_add_val in st.session_state:
+                    try:
+                        v_add_ss = float(st.session_state[key_add_val])
+                        if v_add_ss > max_val_add or v_add_ss < 0.01:
+                            st.session_state[key_add_val] = val_init_add
+                    except (TypeError, ValueError):
+                        st.session_state[key_add_val] = val_init_add
                 val_add_in = st.number_input(
                     "Valor da nova fatia (R$)",
                     min_value=0.01,
-                    max_value=float(total_orig_val * 2 if total_orig_val > 0 else 999999.0),
-                    value=float(centavos_para_valor(restante_c)) if restante_c > 0 else 100.0,
+                    max_value=max_val_add,
+                    value=val_init_add,
                     step=10.0,
                     format="%.2f",
-                    key=f"div_add_val_{ed_ver}",
+                    key=key_add_val,
                     label_visibility="collapsed",
                 )
                 novo_add_c = valor_para_centavos(val_add_in)

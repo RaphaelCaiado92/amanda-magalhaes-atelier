@@ -362,3 +362,35 @@ def test_bloqueio_envio_parcial_etapa_2_quando_fatia_irma_desmarcada(tmp_path, m
     ok_parc, errs_parc = persistencia.validar_integridade_divisoes_para_envio(df_div, df_aut)
     assert ok_parc is False
     assert any(div_id in e and "Sócios" in e for e in errs_parc)
+
+
+def test_painel_subdivisao_nao_quebra_com_lancamento_de_valor_pequeno():
+    from streamlit.testing.v1 import AppTest
+
+    def _run_painel_pequeno():
+        import pandas as pd
+        import streamlit as st
+        import interface
+
+        st.session_state["df_master"] = pd.DataFrame([
+            {
+                "Lançar?": True,
+                "Data": "14/12/2026",
+                "Descrição Banco (MEMO)": "TARIFA BANCARIA PIX",
+                "Nome no Sistema": "Tarifa Bancária",
+                "Valor (R$)": 0.90,
+                "Categoria": "Tarifas bancárias",
+                "Grupo": "Pronto",
+                "Detalhe": "",
+                "FITID": "N109AA",
+            }
+        ])
+        interface.renderizar_painel_subdivisao_lancamento(
+            lista_categorias=["Tarifas bancárias", "Gastos gerais", "Retirada Raphael"],
+            banco_chave_atual="bradesco",
+            nome_arquivo_ofx="Bradesco_test.OFX",
+        )
+
+    at = AppTest.from_function(_run_painel_pequeno)
+    at.run(timeout=20)
+    assert not at.exception
